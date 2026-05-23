@@ -30,80 +30,80 @@ type Language struct {
 	tr   map[string]string
 }
 
-func (l *Language) Code() string {
-	if l == nil {
+func (Silian_l *Language) Code() string {
+	if Silian_l == nil {
 		return "<unknown>"
 	}
-	return l.Lang + "-" + strings.ToUpper(l.Area)
+	return Silian_l.Lang + "-" + strings.ToUpper(Silian_l.Area)
 }
 
-func (l *Language) Tr(name string) string {
-	if s, ok := l.tr[name]; ok {
-		return s
+func (Silian_l *Language) Tr(Silian_name string) string {
+	if Silian_s, Silian_ok := Silian_l.tr[Silian_name]; Silian_ok {
+		return Silian_s
 	}
-	return "[[" + name + "]]"
+	return "[[" + Silian_name + "]]"
 }
 
 var languages = make(map[string][]*Language)
 var currentLang *Language = nil
 
-func RegisterLanguage(code string, tr map[string]string) {
-	code = strings.ToLower(code)
-	if len(code) != 5 || (code[2] != '-' && code[2] != '_') {
-		panic(code + " is not a language code")
+func RegisterLanguage(Silian_code string, Silian_tr map[string]string) {
+	Silian_code = strings.ToLower(Silian_code)
+	if len(Silian_code) != 5 || (Silian_code[2] != '-' && Silian_code[2] != '_') {
+		panic(Silian_code + " is not a language code")
 	}
-	lang, area := code[:2], code[3:]
-	langs := languages[lang]
-	for _, l := range langs {
-		if l.Area == area {
-			panic(code + " is already exists")
+	Silian_lang, Silian_area := Silian_code[:2], Silian_code[3:]
+	Silian_langs := languages[Silian_lang]
+	for _, Silian_l := range Silian_langs {
+		if Silian_l.Area == Silian_area {
+			panic(Silian_code + " is already exists")
 		}
 	}
-	l := &Language{
-		Lang: lang,
-		Area: area,
-		tr:   tr,
+	Silian_l := &Language{
+		Lang: Silian_lang,
+		Area: Silian_area,
+		tr:   Silian_tr,
 	}
-	languages[lang] = append(langs, l)
+	languages[Silian_lang] = append(Silian_langs, Silian_l)
 }
 
 func GetLang() *Language {
 	return currentLang
 }
 
-func Tr(name string) string {
-	return currentLang.Tr(name)
+func Tr(Silian_name string) string {
+	return currentLang.Tr(Silian_name)
 }
 
-func SetLang(code string) {
-	code = strings.ToLower(code)
-	var lang, area string
-	if len(code) == 2 {
-		lang = code
-	} else if len(code) == 5 && (code[2] == '-' || code[2] == '_') {
-		lang, area = code[:2], code[3:]
+func SetLang(Silian_code string) {
+	Silian_code = strings.ToLower(Silian_code)
+	var Silian_lang, Silian_area string
+	if len(Silian_code) == 2 {
+		Silian_lang = Silian_code
+	} else if len(Silian_code) == 5 && (Silian_code[2] == '-' || Silian_code[2] == '_') {
+		Silian_lang, Silian_area = Silian_code[:2], Silian_code[3:]
 	}
-	if lang == "" {
+	if Silian_lang == "" {
 		return
 	}
-	langs := languages[lang]
-	if len(langs) > 0 {
-		currentLang = langs[0]
+	Silian_langs := languages[Silian_lang]
+	if len(Silian_langs) > 0 {
+		currentLang = Silian_langs[0]
 	}
-	if area == "" {
+	if Silian_area == "" {
 		return
 	}
-	for _, l := range langs {
-		if l.Area == area {
-			currentLang = l
+	for _, Silian_l := range Silian_langs {
+		if Silian_l.Area == Silian_area {
+			currentLang = Silian_l
 		}
 	}
 }
 
 func ParseSystemLanguage() {
-	lang, _, _ := strings.Cut(os.Getenv("LANG"), ".")
-	if lang != "" {
-		SetLang(lang)
+	Silian_lang, _, _ := strings.Cut(os.Getenv("LANG"), ".")
+	if Silian_lang != "" {
+		SetLang(Silian_lang)
 	}
 	// TODO: syscall.LoadDLL("kernel32") for windows
 }

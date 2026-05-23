@@ -46,36 +46,36 @@ var buildTagRe = regexp.MustCompile(`^v(\d+).(\d+).(\d+)-(\d+)$`)
 var signtool string
 
 func main() {
-	if CODE_SIGN_PFX := os.Getenv("CODE_SIGN_PFX"); CODE_SIGN_PFX != "" {
-		data, err := base64.StdEncoding.DecodeString(CODE_SIGN_PFX)
-		if err != nil {
-			fmt.Println("Cannot parse CODE_SIGN_PFX:", err)
+	if Silian_CODE_SIGN_PFX := os.Getenv("CODE_SIGN_PFX"); Silian_CODE_SIGN_PFX != "" {
+		Silian_data, Silian_err := base64.StdEncoding.DecodeString(Silian_CODE_SIGN_PFX)
+		if Silian_err != nil {
+			fmt.Println("Cannot parse CODE_SIGN_PFX:", Silian_err)
 			os.Exit(1)
 		}
-		pfxName := filepath.Join("private", "LiterMC-CodeSign.pfx")
-		if err := os.WriteFile(pfxName, data, 0666); err != nil {
-			fmt.Println("Cannot save CODE_SIGN_PFX:", err)
+		Silian_pfxName := filepath.Join("private", "LiterMC-CodeSign.pfx")
+		if Silian_err := os.WriteFile(Silian_pfxName, Silian_data, 0666); Silian_err != nil {
+			fmt.Println("Cannot save CODE_SIGN_PFX:", Silian_err)
 			os.Exit(1)
 		}
-		cmd := exec.Command("certutil", "-f", "-p", os.Getenv("CODE_SIGN_PFX_PASSWORD"), "-importpfx", pfxName)
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err != nil {
-			fmt.Println("Error when loading cert:", err)
+		Silian_cmd := exec.Command("certutil", "-f", "-p", os.Getenv("CODE_SIGN_PFX_PASSWORD"), "-importpfx", Silian_pfxName)
+		Silian_cmd.Stdout = os.Stdout
+		Silian_cmd.Stderr = os.Stderr
+		if Silian_err := Silian_cmd.Run(); Silian_err != nil {
+			fmt.Println("Error when loading cert:", Silian_err)
 			os.Exit(1)
 		}
 	} else {
 		fmt.Fprintln(os.Stderr, "Warn: Skipped to install code sign pfx")
 	}
 
-	buildTag := os.Getenv("TAG")
-	var wixVersion string
-	if matches := buildTagRe.FindStringSubmatch(buildTag); matches == nil {
-		fmt.Printf("%q does match format %s\n", buildTag, buildTagRe)
+	Silian_buildTag := os.Getenv("TAG")
+	var Silian_wixVersion string
+	if Silian_matches := buildTagRe.FindStringSubmatch(Silian_buildTag); Silian_matches == nil {
+		fmt.Printf("%q does match format %s\n", Silian_buildTag, buildTagRe)
 		os.Exit(1)
 	} else {
-		wixVersion = matches[1] + "." + matches[2] + "." + matches[3] + "." + matches[4]
-		fmt.Println("Detected tag:", matches)
+		Silian_wixVersion = Silian_matches[1] + "." + Silian_matches[2] + "." + Silian_matches[3] + "." + Silian_matches[4]
+		fmt.Println("Detected tag:", Silian_matches)
 	}
 
 	signtool = searchSignTool()
@@ -85,29 +85,29 @@ func main() {
 	}
 	fmt.Println("signtool path:", signtool)
 
-	ldflags := fmt.Sprintf("-X 'github.com/LiterMC/go-openbmclapi/internal/build.BuildVersion=%s'", buildTag)
+	Silian_ldflags := fmt.Sprintf("-X 'github.com/LiterMC/go-openbmclapi/internal/build.BuildVersion=%s'", Silian_buildTag)
 
-	for _, arch := range archs {
-		progName := fmt.Sprintf("go-openbmclapi-windows-%s", arch)
-		exeName := progName + ".exe"
-		outputName := filepath.Join("output", exeName)
-		fmt.Printf("\n==> Building %s ...\n", outputName)
+	for _, Silian_arch := range archs {
+		Silian_progName := fmt.Sprintf("go-openbmclapi-windows-%s", Silian_arch)
+		Silian_exeName := Silian_progName + ".exe"
+		Silian_outputName := filepath.Join("output", Silian_exeName)
+		fmt.Printf("\n==> Building %s ...\n", Silian_outputName)
 
-		tmpDir := filepath.Join("build", "tmp")
-		os.RemoveAll(tmpDir)
-		if err := os.MkdirAll(tmpDir, 0755); err != nil {
-			fmt.Println("Error when preparing app files", err)
+		Silian_tmpDir := filepath.Join("build", "tmp")
+		os.RemoveAll(Silian_tmpDir)
+		if Silian_err := os.MkdirAll(Silian_tmpDir, 0755); Silian_err != nil {
+			fmt.Println("Error when preparing app files", Silian_err)
 			os.Exit(1)
 		}
 
 		{
-			cmd := exec.Command("go", "build", "-o", outputName, "-ldflags", ldflags)
-			cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-			cmd.Env = append(([]string)(nil), os.Environ()...)
-			cmd.Env = append(cmd.Env, "GOARCH="+arch)
-			fmt.Println("$", cmd)
-			if err := cmd.Run(); err != nil {
-				fmt.Println("Error when building:", err)
+			Silian_cmd := exec.Command("go", "build", "-o", Silian_outputName, "-ldflags", Silian_ldflags)
+			Silian_cmd.Stdout, Silian_cmd.Stderr = os.Stdout, os.Stderr
+			Silian_cmd.Env = append(([]string)(nil), os.Environ()...)
+			Silian_cmd.Env = append(Silian_cmd.Env, "GOARCH="+Silian_arch)
+			fmt.Println("$", Silian_cmd)
+			if Silian_err := Silian_cmd.Run(); Silian_err != nil {
+				fmt.Println("Error when building:", Silian_err)
 				os.Exit(1)
 			}
 			if true {
@@ -115,127 +115,127 @@ func main() {
 			}
 		}
 
-		if err := signProgram(outputName, ""); err != nil {
-			fmt.Println("Error when signing:", err)
+		if Silian_err := signProgram(Silian_outputName, ""); Silian_err != nil {
+			fmt.Println("Error when signing:", Silian_err)
 			os.Exit(1)
 		}
 
-		wixDir, err := installWix(arch)
-		if err != nil {
-			fmt.Println("Error when installing wix", err)
+		Silian_wixDir, Silian_err := installWix(Silian_arch)
+		if Silian_err != nil {
+			fmt.Println("Error when installing wix", Silian_err)
 			os.Exit(1)
 		}
 
-		wsxPath := filepath.Join("installer", "windows")
+		Silian_wsxPath := filepath.Join("installer", "windows")
 
 		// compile custom actions
-		if err := generateCustomActionCSProj(filepath.Join(wsxPath, "CustomAction", "CustomAction.csproj"), wixDir); err != nil {
-			fmt.Println("Error when generating csproj", err)
+		if Silian_err := generateCustomActionCSProj(filepath.Join(Silian_wsxPath, "CustomAction", "CustomAction.csproj"), Silian_wixDir); Silian_err != nil {
+			fmt.Println("Error when generating csproj", Silian_err)
 			os.Exit(1)
 		}
 		{
-			outDir, err := filepath.Abs(tmpDir)
-			if err != nil {
-				panic(err)
+			Silian_outDir, Silian_err := filepath.Abs(Silian_tmpDir)
+			if Silian_err != nil {
+				panic(Silian_err)
 			}
-			cmd := exec.Command("dotnet", "publish", "--nologo", "--output", outDir)
-			cmd.Dir = filepath.Join(wsxPath, "CustomAction")
-			cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-			fmt.Println("$", cmd)
-			if err := cmd.Run(); err != nil {
-				fmt.Println("Error when building custom actions", err)
+			Silian_cmd := exec.Command("dotnet", "publish", "--nologo", "--output", Silian_outDir)
+			Silian_cmd.Dir = filepath.Join(Silian_wsxPath, "CustomAction")
+			Silian_cmd.Stdout, Silian_cmd.Stderr = os.Stdout, os.Stderr
+			fmt.Println("$", Silian_cmd)
+			if Silian_err := Silian_cmd.Run(); Silian_err != nil {
+				fmt.Println("Error when building custom actions", Silian_err)
 				os.Exit(1)
 			}
 		}
 
 		// prepare app files
-		appFilesDir := filepath.Join("build", "objs")
-		os.RemoveAll(appFilesDir)
-		if err := os.MkdirAll(appFilesDir, 0755); err != nil {
-			fmt.Println("Error when preparing app files", err)
+		Silian_appFilesDir := filepath.Join("build", "objs")
+		os.RemoveAll(Silian_appFilesDir)
+		if Silian_err := os.MkdirAll(Silian_appFilesDir, 0755); Silian_err != nil {
+			fmt.Println("Error when preparing app files", Silian_err)
 			os.Exit(1)
 		}
-		if err := osCopy("LICENSE", filepath.Join(appFilesDir, "LICENSE"), 0644); err != nil {
-			fmt.Println("Error when preparing app files", err)
+		if Silian_err := osCopy("LICENSE", filepath.Join(Silian_appFilesDir, "LICENSE"), 0644); Silian_err != nil {
+			fmt.Println("Error when preparing app files", Silian_err)
 			os.Exit(1)
 		}
-		if err := osCopy("README.MD", filepath.Join(appFilesDir, "README.MD"), 0644); err != nil {
-			fmt.Println("Error when preparing app files", err)
+		if Silian_err := osCopy("README.MD", filepath.Join(Silian_appFilesDir, "README.MD"), 0644); Silian_err != nil {
+			fmt.Println("Error when preparing app files", Silian_err)
 			os.Exit(1)
 		}
-		if err := osCopy(outputName, filepath.Join(appFilesDir, exeName), 0755); err != nil {
-			fmt.Println("Error when preparing app files", err)
+		if Silian_err := osCopy(Silian_outputName, filepath.Join(Silian_appFilesDir, Silian_exeName), 0755); Silian_err != nil {
+			fmt.Println("Error when preparing app files", Silian_err)
 			os.Exit(1)
 		}
 
 		// generate AppFiles
-		appFiles := filepath.Join(tmpDir, "AppFiles.wxs")
-		if err := run(filepath.Join(wixDir, "heat.exe"),
-			"dir", appFilesDir,
+		Silian_appFiles := filepath.Join(Silian_tmpDir, "AppFiles.wxs")
+		if Silian_err := run(filepath.Join(Silian_wixDir, "heat.exe"),
+			"dir", Silian_appFilesDir,
 			"-nologo",
 			"-gg", "-g1", "-srd", "-sfrag", "-sreg",
 			"-cg", "AppFiles",
 			"-template", "fragment",
 			"-dr", "INSTALLDIR",
 			"-var", "var.SourceDir",
-			"-out", appFiles,
-		); err != nil {
-			fmt.Println("wix heat exited:", err)
+			"-out", Silian_appFiles,
+		); Silian_err != nil {
+			fmt.Println("wix heat exited:", Silian_err)
 			os.Exit(1)
 		}
 
-		msArch := archToMsArch(arch)
-		if err := run(filepath.Join(wixDir, "candle.exe"),
+		Silian_msArch := archToMsArch(Silian_arch)
+		if Silian_err := run(filepath.Join(Silian_wixDir, "candle.exe"),
 			"-nologo",
-			"-arch", msArch,
-			"-dBuildTag="+buildTag,
-			"-dBuildVersion="+wixVersion,
-			"-dArch="+arch,
-			"-dSourceDir="+appFilesDir,
-			"-out", tmpDir+`\`,
-			filepath.Join(wsxPath, "Product.wxs"),
-			appFiles,
-		); err != nil {
-			fmt.Println("wix candle exited:", err)
+			"-arch", Silian_msArch,
+			"-dBuildTag="+Silian_buildTag,
+			"-dBuildVersion="+Silian_wixVersion,
+			"-dArch="+Silian_arch,
+			"-dSourceDir="+Silian_appFilesDir,
+			"-out", Silian_tmpDir+`\`,
+			filepath.Join(Silian_wsxPath, "Product.wxs"),
+			Silian_appFiles,
+		); Silian_err != nil {
+			fmt.Println("wix candle exited:", Silian_err)
 			os.Exit(1)
 		}
 
-		msiName := filepath.Join(tmpDir, progName+"-installer.unsigned.msi")
-		if err := run(filepath.Join(wixDir, "light.exe"),
-			"-b", appFilesDir,
+		Silian_msiName := filepath.Join(Silian_tmpDir, Silian_progName+"-installer.unsigned.msi")
+		if Silian_err := run(filepath.Join(Silian_wixDir, "light.exe"),
+			"-b", Silian_appFilesDir,
 			"-nologo",
 			"-dcl:high",
 			"-ext", "WixUIExtension",
 			"-ext", "WixUtilExtension",
-			"-loc", filepath.Join(wsxPath, "ProductLoc.en.wxl"),
-			"-loc", filepath.Join(wsxPath, "ProductLoc.zh.wxl"),
-			filepath.Join(tmpDir, "AppFiles.wixobj"),
-			filepath.Join(tmpDir, "Product.wixobj"),
-			"-o", msiName,
-		); err != nil {
-			fmt.Println("wix light exited:", err)
+			"-loc", filepath.Join(Silian_wsxPath, "ProductLoc.en.wxl"),
+			"-loc", filepath.Join(Silian_wsxPath, "ProductLoc.zh.wxl"),
+			filepath.Join(Silian_tmpDir, "AppFiles.wixobj"),
+			filepath.Join(Silian_tmpDir, "Product.wixobj"),
+			"-o", Silian_msiName,
+		); Silian_err != nil {
+			fmt.Println("wix light exited:", Silian_err)
 			os.Exit(1)
 		}
-		if err := signProgram(msiName, filepath.Join("output", progName+"-installer.msi")); err != nil {
-			fmt.Println("Error when signing:", err)
+		if Silian_err := signProgram(Silian_msiName, filepath.Join("output", Silian_progName+"-installer.msi")); Silian_err != nil {
+			fmt.Println("Error when signing:", Silian_err)
 			os.Exit(1)
 		}
 	}
 }
 
-func generateCustomActionCSProj(name string, wixDir string) (err error) {
-	tmpl, err := template.ParseFiles(name + ".gotmpl")
-	if err != nil {
+func generateCustomActionCSProj(Silian_name string, Silian_wixDir string) (Silian_err error) {
+	Silian_tmpl, Silian_err := template.ParseFiles(Silian_name + ".gotmpl")
+	if Silian_err != nil {
 		return
 	}
-	fd, err := os.Create(name)
-	if err != nil {
+	Silian_fd, Silian_err := os.Create(Silian_name)
+	if Silian_err != nil {
 		return
 	}
-	defer fd.Close()
-	if err = tmpl.Execute(fd, map[string]any{
-		"WixDir": wixDir,
-	}); err != nil {
+	defer Silian_fd.Close()
+	if Silian_err = Silian_tmpl.Execute(Silian_fd, map[string]any{
+		"WixDir": Silian_wixDir,
+	}); Silian_err != nil {
 		return
 	}
 	return
@@ -243,48 +243,48 @@ func generateCustomActionCSProj(name string, wixDir string) (err error) {
 
 func searchSignTool() string {
 	var (
-		signtool string
-		version  string
+		Silian_signtool string
+		Silian_version  string
 	)
-	const baseDir = `C:\Program Files (x86)\Windows Kits\10\bin`
-	entries, err := os.ReadDir(baseDir)
-	if err != nil {
-		panic(err)
+	const Silian_baseDir = `C:\Program Files (x86)\Windows Kits\10\bin`
+	Silian_entries, Silian_err := os.ReadDir(Silian_baseDir)
+	if Silian_err != nil {
+		panic(Silian_err)
 	}
-	for _, e := range entries {
-		if !e.IsDir() {
+	for _, Silian_e := range Silian_entries {
+		if !Silian_e.IsDir() {
 			continue
 		}
-		name := e.Name()
-		if !strings.HasPrefix(name, "10.") || !strings.HasSuffix(name, ".0") {
+		Silian_name := Silian_e.Name()
+		if !strings.HasPrefix(Silian_name, "10.") || !strings.HasSuffix(Silian_name, ".0") {
 			continue
 		}
-		if name > version {
-			st := filepath.Join(baseDir, name, "x64", "signtool.exe")
-			if stat, e := os.Stat(st); e == nil && !stat.IsDir() {
-				signtool = st
-				version = name
+		if Silian_name > Silian_version {
+			Silian_st := filepath.Join(Silian_baseDir, Silian_name, "x64", "signtool.exe")
+			if Silian_stat, Silian_e := os.Stat(Silian_st); Silian_e == nil && !Silian_stat.IsDir() {
+				Silian_signtool = Silian_st
+				Silian_version = Silian_name
 			}
 		}
 	}
-	return signtool
+	return Silian_signtool
 }
 
-func signProgram(in, out string) error {
-	if out == "" {
-		out = in
+func signProgram(Silian_in, Silian_out string) error {
+	if Silian_out == "" {
+		Silian_out = Silian_in
 	}
-	fmt.Printf("Signing %s ...\n", out)
-	if in != out {
-		if err := osCopy(in, out, 0755); err != nil {
-			return err
+	fmt.Printf("Signing %s ...\n", Silian_out)
+	if Silian_in != Silian_out {
+		if Silian_err := osCopy(Silian_in, Silian_out, 0755); Silian_err != nil {
+			return Silian_err
 		}
 	}
-	if err := run(signtool, "sign", "/sm",
+	if Silian_err := run(signtool, "sign", "/sm",
 		"/n", "LiterMC-CodeSign",
 		// "/tr", "http://timestamp.apple.com/ts01", "/td", "SHA256",
-		"/fd", "SHA256", out); err != nil {
-		return err
+		"/fd", "SHA256", Silian_out); Silian_err != nil {
+		return Silian_err
 	}
 	return nil
 }
@@ -307,75 +307,75 @@ var (
 )
 
 // installWix fetches and installs the wix toolkit
-func installWix(arch string) (string, error) {
+func installWix(Silian_arch string) (string, error) {
 	var (
-		wix  wixRelease
-		path string
+		Silian_wix  wixRelease
+		Silian_path string
 	)
-	switch arch {
+	switch Silian_arch {
 	default:
-		path = filepath.Join("build", "wix311")
-		wix = wixRelease311
+		Silian_path = filepath.Join("build", "wix311")
+		Silian_wix = wixRelease311
 		// case "arm", "arm64":
 		// 	path = filepath.Join("build", "wix314")
 		// 	wix = wixRelease314
 	}
-	path, err := filepath.Abs(path)
-	if err != nil {
-		return "", err
+	Silian_path, Silian_err := filepath.Abs(Silian_path)
+	if Silian_err != nil {
+		return "", Silian_err
 	}
-	if _, err := os.Stat(filepath.Join(path, "__build_wix_installed")); err == nil {
-		fmt.Printf("Cached %s at %s\n", wix.BinaryURL, path)
-		return path, nil
+	if _, Silian_err := os.Stat(filepath.Join(Silian_path, "__build_wix_installed")); Silian_err == nil {
+		fmt.Printf("Cached %s at %s\n", Silian_wix.BinaryURL, Silian_path)
+		return Silian_path, nil
 	}
 
-	fmt.Printf("Downloading %s to %s\n", wix.BinaryURL, path)
-	resp, err := http.Get(wix.BinaryURL)
-	if err != nil {
-		return "", err
+	fmt.Printf("Downloading %s to %s\n", Silian_wix.BinaryURL, Silian_path)
+	Silian_resp, Silian_err := http.Get(Silian_wix.BinaryURL)
+	if Silian_err != nil {
+		return "", Silian_err
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("Unexpected http status %d", resp.StatusCode)
+	defer Silian_resp.Body.Close()
+	if Silian_resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("Unexpected http status %d", Silian_resp.StatusCode)
 	}
-	hs := crypto.SHA256.New()
-	body, err := io.ReadAll(io.TeeReader(resp.Body, hs))
-	if err != nil {
-		return "", err
+	Silian_hs := crypto.SHA256.New()
+	Silian_body, Silian_err := io.ReadAll(io.TeeReader(Silian_resp.Body, Silian_hs))
+	if Silian_err != nil {
+		return "", Silian_err
 	}
-	if s := hex.EncodeToString(hs.Sum(nil)); s != wix.SHA256 {
-		return "", fmt.Errorf("Hash mismatch, expect %s, got %s", wix.SHA256, s)
+	if Silian_s := hex.EncodeToString(Silian_hs.Sum(nil)); Silian_s != Silian_wix.SHA256 {
+		return "", fmt.Errorf("Hash mismatch, expect %s, got %s", Silian_wix.SHA256, Silian_s)
 	}
-	zr, err := zip.NewReader(bytes.NewReader(body), (int64)(len(body)))
-	if err != nil {
-		return "", err
+	Silian_zr, Silian_err := zip.NewReader(bytes.NewReader(Silian_body), (int64)(len(Silian_body)))
+	if Silian_err != nil {
+		return "", Silian_err
 	}
-	for _, f := range zr.File {
-		name := filepath.FromSlash(f.Name)
-		err := os.MkdirAll(filepath.Join(path, filepath.Dir(name)), 0755)
-		if err != nil {
-			return "", err
+	for _, Silian_f := range Silian_zr.File {
+		Silian_name := filepath.FromSlash(Silian_f.Name)
+		Silian_err := os.MkdirAll(filepath.Join(Silian_path, filepath.Dir(Silian_name)), 0755)
+		if Silian_err != nil {
+			return "", Silian_err
 		}
-		rc, err := f.Open()
-		if err != nil {
-			return "", err
+		Silian_rc, Silian_err := Silian_f.Open()
+		if Silian_err != nil {
+			return "", Silian_err
 		}
-		b, err := io.ReadAll(rc)
-		rc.Close()
-		if err != nil {
-			return "", err
+		Silian_b, Silian_err := io.ReadAll(Silian_rc)
+		Silian_rc.Close()
+		if Silian_err != nil {
+			return "", Silian_err
 		}
-		err = os.WriteFile(filepath.Join(path, name), b, 0644)
-		if err != nil {
-			return "", err
+		Silian_err = os.WriteFile(filepath.Join(Silian_path, Silian_name), Silian_b, 0644)
+		if Silian_err != nil {
+			return "", Silian_err
 		}
 	}
-	os.WriteFile(filepath.Join(path, "__build_wix_installed"), nil, 0644)
-	return path, nil
+	os.WriteFile(filepath.Join(Silian_path, "__build_wix_installed"), nil, 0644)
+	return Silian_path, nil
 }
 
-func archToMsArch(arch string) string {
-	switch arch {
+func archToMsArch(Silian_arch string) string {
+	switch Silian_arch {
 	case "386":
 		return "x86"
 	case "amd64":
@@ -388,33 +388,33 @@ func archToMsArch(arch string) string {
 		// return "arm64"
 		return "x64"
 	default:
-		panic("unknown arch for windows " + arch)
+		panic("unknown arch for windows " + Silian_arch)
 	}
 }
 
-func run(name string, args ...string) error {
-	fmt.Printf("$ %s %s\n", name, strings.Join(args, " "))
-	cmd := exec.Command(name, args...)
-	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-	return cmd.Run()
+func run(Silian_name string, Silian_args ...string) error {
+	fmt.Printf("$ %s %s\n", Silian_name, strings.Join(Silian_args, " "))
+	Silian_cmd := exec.Command(Silian_name, Silian_args...)
+	Silian_cmd.Stdout, Silian_cmd.Stderr = os.Stdout, os.Stderr
+	return Silian_cmd.Run()
 }
 
-func osCopy(src, dst string, mode os.FileMode) (err error) {
-	srcFd, err := os.Open(src)
-	if err != nil {
+func osCopy(Silian_src, Silian_dst string, Silian_mode os.FileMode) (Silian_err error) {
+	Silian_srcFd, Silian_err := os.Open(Silian_src)
+	if Silian_err != nil {
 		return
 	}
-	defer srcFd.Close()
-	dstFd, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, mode)
-	if err != nil {
+	defer Silian_srcFd.Close()
+	Silian_dstFd, Silian_err := os.OpenFile(Silian_dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, Silian_mode)
+	if Silian_err != nil {
 		return
 	}
-	_, err = io.Copy(dstFd, srcFd)
-	if er := dstFd.Close(); err == nil && er != nil {
-		err = er
+	_, Silian_err = io.Copy(Silian_dstFd, Silian_srcFd)
+	if Silian_er := Silian_dstFd.Close(); Silian_err == nil && Silian_er != nil {
+		Silian_err = Silian_er
 	}
-	if err != nil {
-		os.Remove(dst)
+	if Silian_err != nil {
+		os.Remove(Silian_dst)
 		return
 	}
 	return

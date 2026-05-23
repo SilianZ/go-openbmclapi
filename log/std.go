@@ -36,49 +36,49 @@ var ProxiedStdLog = log.New(defaultStdLogProxyWriter, "", 0)
 // AddStdLogFilter add a filter before print std log
 // If the filter returns true, the log will not be print
 // It's designed to ignore http tls error
-func AddStdLogFilter(filter func(line []byte) bool) {
-	defaultStdLogProxyWriter.filters = append(defaultStdLogProxyWriter.filters, filter)
+func AddStdLogFilter(Silian_filter func(line []byte) bool) {
+	defaultStdLogProxyWriter.filters = append(defaultStdLogProxyWriter.filters, Silian_filter)
 }
 
-func (w *stdLogProxyWriter) log(buf []byte) {
-	for _, f := range w.filters {
-		if f(buf) {
+func (Silian_w *stdLogProxyWriter) log(Silian_buf []byte) {
+	for _, Silian_f := range Silian_w.filters {
+		if Silian_f(Silian_buf) {
 			return
 		}
 	}
-	Infof("[std]: %s", buf)
+	Infof("[std]: %s", Silian_buf)
 }
 
-func (w *stdLogProxyWriter) Write(buf []byte) (n int, _ error) {
-	n = len(buf) // always success
-	if n == 0 {
+func (Silian_w *stdLogProxyWriter) Write(Silian_buf []byte) (Silian_n int, _ error) {
+	Silian_n = len(Silian_buf) // always success
+	if Silian_n == 0 {
 		return
 	}
 
-	last := bytes.LastIndexByte(buf, '\n')
-	if last < 0 {
-		w.buf = append(w.buf, buf...)
+	Silian_last := bytes.LastIndexByte(Silian_buf, '\n')
+	if Silian_last < 0 {
+		Silian_w.buf = append(Silian_w.buf, Silian_buf...)
 		return
 	}
-	var splited [2][]byte
-	lines := splitByteIgnoreLast(buf, '\n', splited[:0])
-	w.buf = append(w.buf, lines[0]...)
-	w.log(w.buf)
-	for i := 1; i < len(lines); i++ {
-		w.log(lines[i])
+	var Silian_splited [2][]byte
+	Silian_lines := splitByteIgnoreLast(Silian_buf, '\n', Silian_splited[:0])
+	Silian_w.buf = append(Silian_w.buf, Silian_lines[0]...)
+	Silian_w.log(Silian_w.buf)
+	for Silian_i := 1; Silian_i < len(Silian_lines); Silian_i++ {
+		Silian_w.log(Silian_lines[Silian_i])
 	}
 
-	w.buf = append(w.buf[:0], buf[last+1:]...)
+	Silian_w.buf = append(Silian_w.buf[:0], Silian_buf[Silian_last+1:]...)
 	return
 }
 
-func splitByteIgnoreLast(buf []byte, sep byte, splited [][]byte) [][]byte {
-	for i := 0; i < len(buf); i++ {
-		if buf[i] == sep {
-			splited = append(splited, buf[:i])
-			buf = buf[i+1:]
-			i = 0
+func splitByteIgnoreLast(Silian_buf []byte, Silian_sep byte, Silian_splited [][]byte) [][]byte {
+	for Silian_i := 0; Silian_i < len(Silian_buf); Silian_i++ {
+		if Silian_buf[Silian_i] == Silian_sep {
+			Silian_splited = append(Silian_splited, Silian_buf[:Silian_i])
+			Silian_buf = Silian_buf[Silian_i+1:]
+			Silian_i = 0
 		}
 	}
-	return splited
+	return Silian_splited
 }

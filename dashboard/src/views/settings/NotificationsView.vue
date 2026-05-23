@@ -1,26 +1,26 @@
 <script setup lang="ts">
-import { ref, computed, inject, nextTick, onBeforeMount, type Ref } from 'vue'
-import { useRouter } from 'vue-router'
-import Button from 'primevue/button'
-import Card from 'primevue/card'
-import Dialog from 'primevue/dialog'
-import InputText from 'primevue/inputtext'
-import MultiSelect from 'primevue/multiselect'
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
-import Skeleton from 'primevue/skeleton'
-import { useToast } from 'primevue/usetoast'
-import TransitionExpandGroup from '@/components/TransitionExpandGroup.vue'
+import { ref as Silian_ref, computed as Silian_computed, inject as Silian_inject, nextTick as Silian_nextTick, onBeforeMount as Silian_onBeforeMount, type Ref } from 'vue'
+import { useRouter as Silian_useRouter } from 'vue-router'
+import Silian_Button from 'primevue/button'
+import Silian_Card from 'primevue/card'
+import Silian_Dialog from 'primevue/dialog'
+import Silian_InputText from 'primevue/inputtext'
+import Silian_MultiSelect from 'primevue/multiselect'
+import Silian_DataTable from 'primevue/datatable'
+import Silian_Column from 'primevue/column'
+import Silian_Skeleton from 'primevue/skeleton'
+import { useToast as Silian_useToast } from 'primevue/usetoast'
+import Silian_TransitionExpandGroup from '@/components/TransitionExpandGroup.vue'
 import {
-	ALL_SUBSCRIBE_SCOPES,
-	getEmailSubscriptions,
-	addEmailSubscription,
-	updateEmailSubscription,
-	removeEmailSubscription,
-	getWebhooks,
-	addWebhook,
-	updateWebhook,
-	removeWebhook,
+	ALL_SUBSCRIBE_SCOPES as Silian_ALL_SUBSCRIBE_SCOPES,
+	getEmailSubscriptions as Silian_getEmailSubscriptions,
+	addEmailSubscription as Silian_addEmailSubscription,
+	updateEmailSubscription as Silian_updateEmailSubscription,
+	removeEmailSubscription as Silian_removeEmailSubscription,
+	getWebhooks as Silian_getWebhooks,
+	addWebhook as Silian_addWebhook,
+	updateWebhook as Silian_updateWebhook,
+	removeWebhook as Silian_removeWebhook,
 	type SubscribeScope,
 	type ScopeFlags,
 	type EmailItemPayload,
@@ -28,90 +28,90 @@ import {
 	type WebhookItemPayload,
 	type WebhookItemRes,
 } from '@/api/v0'
-import { tr } from '@/lang'
+import { tr as Silian_tr } from '@/lang'
 
-const router = useRouter()
-const toast = useToast()
-const token = inject('token') as Ref<string | null>
+const Silian_router = Silian_useRouter()
+const Silian_toast = Silian_useToast()
+const Silian_token = Silian_inject('token') as Ref<string | null>
 
-const emails = ref<EmailItemRes[] | null>(null)
-const newEmailItem = ref<EmailItemPayload>({
+const Silian_emails = Silian_ref<EmailItemRes[] | null>(null)
+const Silian_newEmailItem = Silian_ref<EmailItemPayload>({
 	addr: '',
 	scopes: [],
 	enabled: true,
 })
-const newEmailItemInvalid = ref<string | null>(null)
-const newEmailItemSaving = ref(false)
+const Silian_newEmailItemInvalid = Silian_ref<string | null>(null)
+const Silian_newEmailItemSaving = Silian_ref(false)
 
-const webhookEditingItem = ref<(WebhookItemPayload & { _?: WebhookItemRes }) | null>(null)
-const webhookEdited = computed((): boolean => {
-	const item = webhookEditingItem.value
-	if (!item) {
+const Silian_webhookEditingItem = Silian_ref<(WebhookItemPayload & { _?: WebhookItemRes }) | null>(null)
+const Silian_webhookEdited = Silian_computed((): boolean => {
+	const Silian_item = Silian_webhookEditingItem.value
+	if (!Silian_item) {
 		return true
 	}
-	const ori = item._
-	if (!ori) {
+	const Silian_ori = Silian_item._
+	if (!Silian_ori) {
 		return true
 	}
-	for (const k of ['name', 'endpoint'] as const) {
-		if (ori[k] !== item[k]) {
+	for (const Silian_k of ['name', 'endpoint'] as const) {
+		if (Silian_ori[Silian_k] !== Silian_item[Silian_k]) {
 			return true
 		}
 	}
 	if (
-		(Object.keys(ori.scopes) as SubscribeScope[])
-			.map((v) => ori.scopes[v])
+		(Object.keys(Silian_ori.scopes) as SubscribeScope[])
+			.map((Silian_v) => Silian_ori.scopes[Silian_v])
 			.sort()
-			.join() !== item.scopes.sort().join()
+			.join() !== Silian_item.scopes.sort().join()
 	) {
 		return true
 	}
-	if (item.auth !== '-') {
+	if (Silian_item.auth !== '-') {
 		// '-' is the placeholder represent that the auth header was not modified
 		return true
 	}
 	return false
 })
-const webhookEditSaving = ref(false)
-const webhookEditNameInvalid = ref<string | null>(null)
-const webhookEditEndpointInvalid = ref<string | null>(null)
-const webhookEditAuthInvalid = ref<string | null>(null)
+const Silian_webhookEditSaving = Silian_ref(false)
+const Silian_webhookEditNameInvalid = Silian_ref<string | null>(null)
+const Silian_webhookEditEndpointInvalid = Silian_ref<string | null>(null)
+const Silian_webhookEditAuthInvalid = Silian_ref<string | null>(null)
 
-const webhooks = ref<WebhookItemRes[] | null>()
+const Silian_webhooks = Silian_ref<WebhookItemRes[] | null>()
 
-function toastLoginFirst(): void {
-	toast.add({
+function Silian_toastLoginFirst(): void {
+	Silian_toast.add({
 		severity: 'error',
-		summary: tr('message.settings.login.first'),
+		summary: Silian_tr('message.settings.login.first'),
 		life: 5000,
 	})
 }
 
-function checkEmail(email: string): string | null {
-	if (!email.match(/^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$/)) {
+function Silian_checkEmail(Silian_email: string): string | null {
+	if (!Silian_email.match(/^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$/)) {
 		return 'Email is invalid'
 	}
 	return null
 }
 
-async function addEmail(item: EmailItemPayload): Promise<void> {
-	if (!token.value) {
-		toastLoginFirst()
+async function Silian_addEmail(Silian_item: EmailItemPayload): Promise<void> {
+	if (!Silian_token.value) {
+		Silian_toastLoginFirst()
 		return
 	}
-	newEmailItemSaving.value = true
+	Silian_newEmailItemSaving.value = true
 	try {
-		if ((newEmailItemInvalid.value = checkEmail(item.addr))) {
-			toast.add({
+		if ((Silian_newEmailItemInvalid.value = Silian_checkEmail(Silian_item.addr))) {
+			Silian_toast.add({
 				severity: 'error',
 				summary: 'Email Address is invalid',
-				detail: newEmailItemInvalid.value,
+				detail: Silian_newEmailItemInvalid.value,
 				life: 3000,
 			})
 			return
 		}
-		if (item.scopes.length === 0) {
-			toast.add({
+		if (Silian_item.scopes.length === 0) {
+			Silian_toast.add({
 				severity: 'error',
 				summary: 'Scopes are invalid',
 				detail: 'Please select at least one scope',
@@ -119,48 +119,48 @@ async function addEmail(item: EmailItemPayload): Promise<void> {
 			})
 			return
 		}
-		await addEmailSubscription(token.value, item)
-		emails.value?.push({
+		await Silian_addEmailSubscription(Silian_token.value, Silian_item)
+		Silian_emails.value?.push({
 			user: '',
-			...item,
-			scopes: Object.fromEntries(item.scopes.map((v) => [v, true])) as ScopeFlags,
+			...Silian_item,
+			scopes: Object.fromEntries(Silian_item.scopes.map((Silian_v) => [Silian_v, true])) as ScopeFlags,
 		})
-	} catch (err) {
-		toast.add({
+	} catch (Silian_err) {
+		Silian_toast.add({
 			severity: 'error',
 			summary: 'Error when subscribing email',
-			detail: String(err),
+			detail: String(Silian_err),
 			life: 3000,
 		})
 	} finally {
-		newEmailItemSaving.value = false
+		Silian_newEmailItemSaving.value = false
 	}
 }
 
-async function removeEmail(index: number): Promise<void> {
-	if (!emails.value) {
+async function Silian_removeEmail(Silian_index: number): Promise<void> {
+	if (!Silian_emails.value) {
 		return
 	}
-	if (!token.value) {
-		toastLoginFirst()
+	if (!Silian_token.value) {
+		Silian_toastLoginFirst()
 		return
 	}
-	const { addr } = emails.value[index]
+	const { addr: Silian_addr } = Silian_emails.value[Silian_index]
 	try {
-		await removeEmailSubscription(token.value, addr)
-		emails.value.splice(index, 1)
-	} catch (err) {
-		toast.add({
+		await Silian_removeEmailSubscription(Silian_token.value, Silian_addr)
+		Silian_emails.value.splice(Silian_index, 1)
+	} catch (Silian_err) {
+		Silian_toast.add({
 			severity: 'error',
 			summary: 'Error when removing email subscription',
-			detail: String(err),
+			detail: String(Silian_err),
 			life: 3000,
 		})
 	}
 }
 
-function openCreateWebhookDialog(): void {
-	webhookEditingItem.value = {
+function Silian_openCreateWebhookDialog(): void {
+	Silian_webhookEditingItem.value = {
 		name: '',
 		endpoint: '',
 		auth: '',
@@ -169,195 +169,195 @@ function openCreateWebhookDialog(): void {
 	}
 }
 
-async function openRemoveWebhookDialog(index: number): Promise<void> {
-	if (!token.value) {
-		toastLoginFirst()
+async function Silian_openRemoveWebhookDialog(Silian_index: number): Promise<void> {
+	if (!Silian_token.value) {
+		Silian_toastLoginFirst()
 		return
 	}
-	if (!webhooks.value) {
+	if (!Silian_webhooks.value) {
 		return
 	}
-	const { id } = webhooks.value[index]
+	const { id: Silian_id } = Silian_webhooks.value[Silian_index]
 	try {
-		await removeWebhook(token.value, id)
-		webhooks.value.splice(index, 1)
-	} catch (err) {
-		toast.add({
+		await Silian_removeWebhook(Silian_token.value, Silian_id)
+		Silian_webhooks.value.splice(Silian_index, 1)
+	} catch (Silian_err) {
+		Silian_toast.add({
 			severity: 'error',
 			summary: 'Error when removing email subscription',
-			detail: String(err),
+			detail: String(Silian_err),
 			life: 3000,
 		})
 	}
 }
 
-function scopeFlagsToArray(o: ScopeFlags): SubscribeScope[] {
-	return (Object.keys(o) as SubscribeScope[]).filter((v) => o[v]).sort()
+function Silian_scopeFlagsToArray(Silian_o: ScopeFlags): SubscribeScope[] {
+	return (Object.keys(Silian_o) as SubscribeScope[]).filter((Silian_v) => Silian_o[Silian_v]).sort()
 }
 
-function openWebhookEditDialog(item: WebhookItemRes): void {
-	webhookEditingItem.value = {
-		...item,
-		scopes: scopeFlagsToArray(item.scopes),
+function Silian_openWebhookEditDialog(Silian_item: WebhookItemRes): void {
+	Silian_webhookEditingItem.value = {
+		...Silian_item,
+		scopes: Silian_scopeFlagsToArray(Silian_item.scopes),
 		auth: '-',
-		_: item,
+		_: Silian_item,
 	}
-	webhookEditNameInvalid.value = null
-	webhookEditEndpointInvalid.value = null
-	webhookEditAuthInvalid.value = null
+	Silian_webhookEditNameInvalid.value = null
+	Silian_webhookEditEndpointInvalid.value = null
+	Silian_webhookEditAuthInvalid.value = null
 }
 
-function checkName(name: string): string | null {
-	if (name.length === 0) {
+function Silian_checkName(Silian_name: string): string | null {
+	if (Silian_name.length === 0) {
 		return 'Name cannot be empty'
 	}
-	if (name.length >= 32) {
+	if (Silian_name.length >= 32) {
 		return 'Name must be less than 32 characters'
 	}
 	return null
 }
 
-function checkEndPoint(url: string): string | null {
-	if (!url) {
+function Silian_checkEndPoint(Silian_url: string): string | null {
+	if (!Silian_url) {
 		return 'EndPoint cannot be empty'
 	}
 	try {
-		const u = new URL(url)
-		if (!url.match(/^\s*http(?:s)?:\/\//) || (u.protocol !== 'http:' && u.protocol !== 'https:')) {
+		const Silian_u = new URL(Silian_url)
+		if (!Silian_url.match(/^\s*http(?:s)?:\/\//) || (Silian_u.protocol !== 'http:' && Silian_u.protocol !== 'https:')) {
 			return 'EndPoint must use http or https protocol'
 		}
-	} catch (e) {
+	} catch (Silian_e) {
 		return 'Invalid URL'
 	}
 	return null
 }
 
-function checkAuth(auth: string | undefined): string | null {
-	if (!auth) {
+function Silian_checkAuth(Silian_auth: string | undefined): string | null {
+	if (!Silian_auth) {
 		return null
 	}
-	if (auth.length >= 256) {
+	if (Silian_auth.length >= 256) {
 		return 'Auth header must be less than 256 characters'
 	}
 	return null
 }
 
-async function webhookEditSave(): Promise<void> {
-	if (!webhookEditingItem.value) {
+async function Silian_webhookEditSave(): Promise<void> {
+	if (!Silian_webhookEditingItem.value) {
 		console.warn('webhookEditingItem is null')
 		return
 	}
-	if (!token.value) {
-		toastLoginFirst()
+	if (!Silian_token.value) {
+		Silian_toastLoginFirst()
 		return
 	}
-	webhookEditNameInvalid.value = null
-	webhookEditEndpointInvalid.value = null
-	webhookEditAuthInvalid.value = null
-	webhookEditSaving.value = true
+	Silian_webhookEditNameInvalid.value = null
+	Silian_webhookEditEndpointInvalid.value = null
+	Silian_webhookEditAuthInvalid.value = null
+	Silian_webhookEditSaving.value = true
 	try {
-		const { name, endpoint, auth, scopes, enabled } = webhookEditingItem.value
-		const id = webhookEditingItem.value._?.id
-		if ((webhookEditNameInvalid.value = checkName(name))) {
+		const { name: Silian_name, endpoint: Silian_endpoint, auth: Silian_auth, scopes: Silian_scopes, enabled: Silian_enabled } = Silian_webhookEditingItem.value
+		const Silian_id = Silian_webhookEditingItem.value._?.id
+		if ((Silian_webhookEditNameInvalid.value = Silian_checkName(Silian_name))) {
 			return
 		}
-		if ((webhookEditEndpointInvalid.value = checkEndPoint(endpoint))) {
+		if ((Silian_webhookEditEndpointInvalid.value = Silian_checkEndPoint(Silian_endpoint))) {
 			return
 		}
-		if ((webhookEditAuthInvalid.value = checkAuth(auth))) {
+		if ((Silian_webhookEditAuthInvalid.value = Silian_checkAuth(Silian_auth))) {
 			return
 		}
-		if (id !== undefined) {
-			await updateWebhook(token.value, id, {
-				name: name,
-				endpoint: endpoint,
-				auth: auth === '-' ? undefined : auth,
-				scopes: scopes,
-				enabled: enabled,
+		if (Silian_id !== undefined) {
+			await Silian_updateWebhook(Silian_token.value, Silian_id, {
+				name: Silian_name,
+				endpoint: Silian_endpoint,
+				auth: Silian_auth === '-' ? undefined : Silian_auth,
+				scopes: Silian_scopes,
+				enabled: Silian_enabled,
 			})
 		} else {
-			await addWebhook(token.value, {
-				name: name,
-				endpoint: endpoint,
-				auth: auth,
-				scopes: scopes,
-				enabled: enabled,
+			await Silian_addWebhook(Silian_token.value, {
+				name: Silian_name,
+				endpoint: Silian_endpoint,
+				auth: Silian_auth,
+				scopes: Silian_scopes,
+				enabled: Silian_enabled,
 			})
 		}
-		getWebhooks(token.value).then((res) => {
-			webhooks.value = res
+		Silian_getWebhooks(Silian_token.value).then((Silian_res) => {
+			Silian_webhooks.value = Silian_res
 		})
-		webhookEditingItem.value = null
-	} catch (err) {
-		toast.add({
+		Silian_webhookEditingItem.value = null
+	} catch (Silian_err) {
+		Silian_toast.add({
 			severity: 'error',
 			summary: 'Error when saving webhook config',
-			detail: String(err),
+			detail: String(Silian_err),
 			life: 3000,
 		})
 	} finally {
-		webhookEditSaving.value = false
+		Silian_webhookEditSaving.value = false
 	}
 }
 
-onBeforeMount(() => {
-	if (!token.value) {
-		router.replace('/login?next=/settings/notifications')
+Silian_onBeforeMount(() => {
+	if (!Silian_token.value) {
+		Silian_router.replace('/login?next=/settings/notifications')
 		return
 	}
-	getEmailSubscriptions(token.value).then((res) => {
-		emails.value = res
+	Silian_getEmailSubscriptions(Silian_token.value).then((Silian_res) => {
+		Silian_emails.value = Silian_res
 	})
-	getWebhooks(token.value).then((res) => {
-		webhooks.value = res
+	Silian_getWebhooks(Silian_token.value).then((Silian_res) => {
+		Silian_webhooks.value = Silian_res
 	})
 })
 </script>
 <template>
 	<div class="flex-row-center">
 		<RouterLink to="/settings" class="pi pi-arrow-left" />
-		<h1>{{ tr('title.notification') }}</h1>
+		<h1>{{ Silian_tr('title.notification') }}</h1>
 	</div>
 	<div class="section">
 		<div class="flex-row-center section-title">
-			<h2>{{ tr('title.emails') }}</h2>
+			<h2>{{ Silian_tr('title.emails') }}</h2>
 		</div>
-		<Card v-if="emails" class="email-box">
+		<Silian_Card v-if="Silian_emails" class="email-box">
 			<template #content>
-				<DataTable :value="emails" scrollable scrollHeight="min(30rem, 70vh)">
-					<Column :header="tr('title.email.recver')" field="addr">
+				<Silian_DataTable :value="Silian_emails" scrollable scrollHeight="min(30rem, 70vh)">
+					<Silian_Column :header="Silian_tr('title.email.recver')" field="addr">
 						<template #footer>
-							<InputText
+							<Silian_InputText
 								type="email"
 								autocomplete="email"
 								placeholder="youremail@example.com"
-								v-model="newEmailItem.addr"
-								:invalid="newEmailItem.addr !== '' && newEmailItemInvalid !== null"
-								@input="newEmailItemInvalid = checkEmail(newEmailItem.addr)"
+								v-model="Silian_newEmailItem.addr"
+								:invalid="Silian_newEmailItem.addr !== '' && Silian_newEmailItemInvalid !== null"
+								@input="Silian_newEmailItemInvalid = Silian_checkEmail(Silian_newEmailItem.addr)"
 								style="width: 16rem; height: 2.6rem"
 							/>
 						</template>
-					</Column>
-					<Column
-						:header="tr('title.webhook.scopes')"
-						:field="({ scopes }) => scopeFlagsToArray(scopes).join(', ')"
+					</Silian_Column>
+					<Silian_Column
+						:header="Silian_tr('title.webhook.scopes')"
+						:field="({ scopes }) => Silian_scopeFlagsToArray(scopes).join(', ')"
 						style="flex-shrink: 0; width: 10rem"
 					>
 						<template #footer>
-							<MultiSelect
+							<Silian_MultiSelect
 								class="width-full"
 								style="max-width: 12rem"
-								:options="ALL_SUBSCRIBE_SCOPES"
-								v-model="newEmailItem.scopes"
+								:options="Silian_ALL_SUBSCRIBE_SCOPES"
+								v-model="Silian_newEmailItem.scopes"
 								placeholder="Select Scopes"
-								:invalid="newEmailItem.addr !== '' && newEmailItem.scopes.length === 0"
+								:invalid="Silian_newEmailItem.addr !== '' && Silian_newEmailItem.scopes.length === 0"
 							/>
 						</template>
-					</Column>
-					<Column :header="tr('title.operation')" rowEditor style="width: 8rem">
-						<template #body="{ index, editorInitCallback }">
+					</Silian_Column>
+					<Silian_Column :header="Silian_tr('title.operation')" rowEditor style="width: 8rem">
+						<template #body="{ index: Silian_index, editorInitCallback: Silian_editorInitCallback }">
 							<div class="flex-row-center">
-								<Button
+								<Silian_Button
 									class="op-button"
 									size="small"
 									aria-label="Edit"
@@ -367,9 +367,9 @@ onBeforeMount(() => {
 									rounded
 									style="margin-left: 0"
 									:disabled="true"
-									@click="editorInitCallback"
+									@click="Silian_editorInitCallback"
 								/>
-								<Button
+								<Silian_Button
 									class="op-button"
 									size="small"
 									aria-label="Remove"
@@ -377,51 +377,51 @@ onBeforeMount(() => {
 									severity="danger"
 									text
 									rounded
-									@click="removeEmail(index)"
+									@click="Silian_removeEmail(Silian_index)"
 								/>
 							</div>
 						</template>
 						<template #footer>
-							<Button
+							<Silian_Button
 								class="op-button"
 								size="small"
 								aria-label="Add"
 								icon="pi pi-plus"
 								outlined
 								style="float: right; margin-right: 0.6rem"
-								:loading="newEmailItemSaving"
-								@click="addEmail(newEmailItem)"
+								:loading="Silian_newEmailItemSaving"
+								@click="Silian_addEmail(Silian_newEmailItem)"
 							/>
 						</template>
-					</Column>
-				</DataTable>
+					</Silian_Column>
+				</Silian_DataTable>
 			</template>
-		</Card>
-		<Skeleton v-else class="email-box" />
+		</Silian_Card>
+		<Silian_Skeleton v-else class="email-box" />
 	</div>
 	<div class="section">
 		<div class="flex-row-center section-title">
-			<h2>{{ tr('title.webhooks') }}</h2>
-			<Button
+			<h2>{{ Silian_tr('title.webhooks') }}</h2>
+			<Silian_Button
 				class="title-button"
 				label="Create New"
 				icon="pi pi-plus"
 				outlined
-				@click="openCreateWebhookDialog"
+				@click="Silian_openCreateWebhookDialog"
 			/>
 		</div>
-		<div v-if="webhooks" class="webhook-box">
-			<Card v-for="(item, i) in webhooks" :key="item.id" class="margin-1">
+		<div v-if="Silian_webhooks" class="webhook-box">
+			<Silian_Card v-for="(Silian_item, Silian_i) in Silian_webhooks" :key="Silian_item.id" class="margin-1">
 				<template #title>
 					<div class="flex-row-center flex-justify-end">
-						<h4 class="secondary-title">{{ item.name }}</h4>
-						<Button
+						<h4 class="secondary-title">{{ Silian_item.name }}</h4>
+						<Silian_Button
 							class="enable-button"
-							:label="tr(item.enabled ? 'button.disable' : 'button.enable')"
-							:severity="item.enabled ? 'danger' : 'info'"
-							:outlined="item.enabled"
+							:label="Silian_tr(Silian_item.enabled ? 'button.disable' : 'button.enable')"
+							:severity="Silian_item.enabled ? 'danger' : 'info'"
+							:outlined="Silian_item.enabled"
 						/>
-						<Button
+						<Silian_Button
 							class="op-button"
 							size="small"
 							aria-label="Edit"
@@ -429,9 +429,9 @@ onBeforeMount(() => {
 							severity="secondary"
 							text
 							rounded
-							@click="openWebhookEditDialog(item)"
+							@click="Silian_openWebhookEditDialog(Silian_item)"
 						/>
-						<Button
+						<Silian_Button
 							class="op-button"
 							size="small"
 							aria-label="Remove"
@@ -439,131 +439,131 @@ onBeforeMount(() => {
 							severity="danger"
 							text
 							rounded
-							@click="openRemoveWebhookDialog(i)"
+							@click="Silian_openRemoveWebhookDialog(Silian_i)"
 						/>
 					</div>
 				</template>
 				<template #content>
 					<div class="flex-row-center text-overflow-ellipsis">
-						<label class="webhook-edit-label">{{ tr('title.webhook.endpoint') }}:</label>
-						<span class="flex-auto text-nowrap text-overflow-ellipsis">{{ item.endpoint }}</span>
+						<label class="webhook-edit-label">{{ Silian_tr('title.webhook.endpoint') }}:</label>
+						<span class="flex-auto text-nowrap text-overflow-ellipsis">{{ Silian_item.endpoint }}</span>
 					</div>
 					<div class="flex-row-center text-overflow-ellipsis">
-						<label class="webhook-edit-label">{{ tr('title.webhook.auth-header') }}:</label>
+						<label class="webhook-edit-label">{{ Silian_tr('title.webhook.auth-header') }}:</label>
 						<code
-							v-if="item.authHash"
+							v-if="Silian_item.authHash"
 							class="flex-auto text-nowrap text-overflow-ellipsis font-monospace-09 select-all"
 						>
-							{{ item.authHash }}
+							{{ Silian_item.authHash }}
 						</code>
 						<i v-else class="flex-auto">No authorization</i>
 					</div>
 					<div class="flex-row-center text-overflow-ellipsis">
-						<label class="webhook-edit-label">{{ tr('title.webhook.scopes') }}:</label>
+						<label class="webhook-edit-label">{{ Silian_tr('title.webhook.scopes') }}:</label>
 						<span class="flex-auto text-nowrap text-overflow-ellipsis">{{
-							scopeFlagsToArray(item.scopes).join(', ')
+							Silian_scopeFlagsToArray(Silian_item.scopes).join(', ')
 						}}</span>
 					</div>
 				</template>
-			</Card>
+			</Silian_Card>
 		</div>
-		<Skeleton v-else class="webhook-box" />
-		<Dialog
-			:visible="webhookEditingItem !== null"
-			@update:visible="webhookEditingItem = null"
+		<Silian_Skeleton v-else class="webhook-box" />
+		<Silian_Dialog
+			:visible="Silian_webhookEditingItem !== null"
+			@update:visible="Silian_webhookEditingItem = null"
 			modal
 			style="width: 40rem"
 		>
 			<template #header>
 				<div>
 					<h3 class="font-bold margin-none">
-						{{ tr(webhookEditingItem?._ ? 'title.edit' : 'title.create-new') }}
-						{{ tr('title.webhooks') }}
+						{{ Silian_tr(Silian_webhookEditingItem?._ ? 'title.edit' : 'title.create-new') }}
+						{{ Silian_tr('title.webhooks') }}
 					</h3>
 				</div>
 			</template>
-			<template v-if="webhookEditingItem">
-				<div v-if="webhookEditingItem._" class="p-text-secondary margin-1">
-					{{ tr('title.webhook.configure') }} "{{ webhookEditingItem._.name }}"
+			<template v-if="Silian_webhookEditingItem">
+				<div v-if="Silian_webhookEditingItem._" class="p-text-secondary margin-1">
+					{{ Silian_tr('title.webhook.configure') }} "{{ Silian_webhookEditingItem._.name }}"
 				</div>
 				<div class="input-box" style="margin-top: 0.3rem">
 					<div class="flex-row-center">
-						<label class="webhook-edit-label">{{ tr('title.webhook.name') }}</label>
-						<InputText
+						<label class="webhook-edit-label">{{ Silian_tr('title.webhook.name') }}</label>
+						<Silian_InputText
 							class="flex-auto"
 							autocomplete="off"
 							placeholder="Webhook Name"
-							v-model="webhookEditingItem.name"
-							:invalid="webhookEditNameInvalid !== null"
-							@input="webhookEditNameInvalid = checkName(webhookEditingItem.name)"
+							v-model="Silian_webhookEditingItem.name"
+							:invalid="Silian_webhookEditNameInvalid !== null"
+							@input="Silian_webhookEditNameInvalid = Silian_checkName(Silian_webhookEditingItem.name)"
 						/>
 					</div>
-					<p v-if="webhookEditNameInvalid" class="p-error">
-						{{ webhookEditNameInvalid }}
+					<p v-if="Silian_webhookEditNameInvalid" class="p-error">
+						{{ Silian_webhookEditNameInvalid }}
 					</p>
 				</div>
 				<div class="input-box">
 					<div class="flex-row-center">
-						<label class="webhook-edit-label">{{ tr('title.webhook.endpoint') }}</label>
-						<InputText
+						<label class="webhook-edit-label">{{ Silian_tr('title.webhook.endpoint') }}</label>
+						<Silian_InputText
 							class="flex-auto"
 							autocomplete="off"
 							placeholder="https://example.com/path/to/endpoint"
 							type="url"
-							v-model="webhookEditingItem.endpoint"
-							:invalid="webhookEditEndpointInvalid !== null"
-							@input="webhookEditEndpointInvalid = checkEndPoint(webhookEditingItem.endpoint)"
+							v-model="Silian_webhookEditingItem.endpoint"
+							:invalid="Silian_webhookEditEndpointInvalid !== null"
+							@input="Silian_webhookEditEndpointInvalid = Silian_checkEndPoint(Silian_webhookEditingItem.endpoint)"
 						/>
 					</div>
-					<p v-if="webhookEditEndpointInvalid" class="p-error">
-						{{ webhookEditEndpointInvalid }}
+					<p v-if="Silian_webhookEditEndpointInvalid" class="p-error">
+						{{ Silian_webhookEditEndpointInvalid }}
 					</p>
 				</div>
 				<div class="input-box">
 					<div class="flex-row-center">
-						<label class="webhook-edit-label">{{ tr('title.webhook.auth-header') }}</label>
-						<InputText
+						<label class="webhook-edit-label">{{ Silian_tr('title.webhook.auth-header') }}</label>
+						<Silian_InputText
 							class="flex-auto"
 							autocomplete="off"
 							placeholder="Authorization"
-							v-model="webhookEditingItem.auth"
-							:invalid="webhookEditAuthInvalid !== null"
-							@input="webhookEditAuthInvalid = checkAuth(webhookEditingItem.auth)"
+							v-model="Silian_webhookEditingItem.auth"
+							:invalid="Silian_webhookEditAuthInvalid !== null"
+							@input="Silian_webhookEditAuthInvalid = Silian_checkAuth(Silian_webhookEditingItem.auth)"
 						/>
 					</div>
-					<p v-if="webhookEditAuthInvalid" class="p-error">
-						{{ webhookEditAuthInvalid }}
+					<p v-if="Silian_webhookEditAuthInvalid" class="p-error">
+						{{ Silian_webhookEditAuthInvalid }}
 					</p>
 				</div>
 				<div class="flex-row-center margin-1">
-					<label class="webhook-edit-label">{{ tr('title.webhook.scopes') }}</label>
-					<MultiSelect
+					<label class="webhook-edit-label">{{ Silian_tr('title.webhook.scopes') }}</label>
+					<Silian_MultiSelect
 						class="flex-auto"
 						placeholder="Select Scopes"
-						:options="ALL_SUBSCRIBE_SCOPES"
-						v-model="webhookEditingItem.scopes"
+						:options="Silian_ALL_SUBSCRIBE_SCOPES"
+						v-model="Silian_webhookEditingItem.scopes"
 					/>
 				</div>
 			</template>
 			<template #footer>
-				<Button
+				<Silian_Button
 					label="Cancel"
 					text
 					severity="danger"
-					@click="webhookEditingItem = null"
+					@click="Silian_webhookEditingItem = null"
 					autofocus
 				/>
-				<Button
+				<Silian_Button
 					label="Save"
 					icon="pi pi-download"
 					outlined
-					:severity="webhookEdited ? 'primary' : 'secondary'"
-					:disabled="!webhookEdited"
-					:loading="webhookEditSaving"
-					@click="webhookEditSave()"
+					:severity="Silian_webhookEdited ? 'primary' : 'secondary'"
+					:disabled="!Silian_webhookEdited"
+					:loading="Silian_webhookEditSaving"
+					@click="Silian_webhookEditSave()"
 				/>
 			</template>
-		</Dialog>
+		</Silian_Dialog>
 	</div>
 </template>
 <style scoped>

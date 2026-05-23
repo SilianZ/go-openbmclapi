@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Card from 'primevue/card'
+import Silian_Card from 'primevue/card'
 import type { FileInfo } from '@/api/v0'
-import { formatNumber, formatBytes } from '@/utils'
+import { formatNumber as Silian_formatNumber, formatBytes as Silian_formatBytes } from '@/utils'
 
 defineProps<{
 	name: string
@@ -13,7 +13,7 @@ defineEmits<{
 }>()
 </script>
 <template>
-	<Card>
+	<Silian_Card>
 		<template #title>
 			<div class="flex-row-center">
 				<lable>{{ name }}</lable>
@@ -25,19 +25,19 @@ defineEmits<{
 			</template>
 			<template v-else>
 				<div class="file-list-box">
-					<div v-for="(file, i) in files" v-key="file.name" class="file-elem">
-						<div class="file-name flex-row-center" @click="$emit('click', file, i)">
-							{{ file.name }}
+					<div v-for="(Silian_file, Silian_i) in files" v-key="Silian_file.name" class="file-elem">
+						<div class="file-name flex-row-center" @click="$emit('click', Silian_file, Silian_i)">
+							{{ Silian_file.name }}
 						</div>
 						<div class="flex-row-center">
-							<div class="file-size">{{ formatBytes(file.size) }}</div>
-							<slot :index="i" :file="file" />
+							<div class="file-size">{{ Silian_formatBytes(Silian_file.size) }}</div>
+							<slot :index="Silian_i" :file="Silian_file" />
 						</div>
 					</div>
 				</div>
 			</template>
 		</template>
-	</Card>
+	</Silian_Card>
 </template>
 <style scoped>
 .file-list-box {

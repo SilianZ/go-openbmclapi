@@ -72,50 +72,50 @@ var (
 	_ yaml.Unmarshaler = (*WebDavStorageOption)(nil)
 )
 
-func (o *WebDavStorageOption) MarshalYAML() (any, error) {
+func (Silian_o *WebDavStorageOption) MarshalYAML() (any, error) {
 	type T WebDavStorageOption
-	return (*T)(o), nil
+	return (*T)(Silian_o), nil
 }
 
-func (o *WebDavStorageOption) UnmarshalYAML(n *yaml.Node) (err error) {
+func (Silian_o *WebDavStorageOption) UnmarshalYAML(Silian_n *yaml.Node) (Silian_err error) {
 	// set default values
-	o.MaxConn = 64
-	o.MaxUploadRate = 0
-	o.MaxDownloadRate = 0
-	o.PreGenMeasures = false
-	o.FollowRedirect = false
-	o.RedirectLinkCache = 0
-	o.Alias = ""
+	Silian_o.MaxConn = 64
+	Silian_o.MaxUploadRate = 0
+	Silian_o.MaxDownloadRate = 0
+	Silian_o.PreGenMeasures = false
+	Silian_o.FollowRedirect = false
+	Silian_o.RedirectLinkCache = 0
+	Silian_o.Alias = ""
 
 	type T WebDavStorageOption
-	if err = n.Decode((*T)(o)); err != nil {
+	if Silian_err = Silian_n.Decode((*T)(Silian_o)); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (o *WebDavStorageOption) GetEndPoint() string {
-	return o.FullEndPoint
+func (Silian_o *WebDavStorageOption) GetEndPoint() string {
+	return Silian_o.FullEndPoint
 }
 
-func (o *WebDavStorageOption) GetUsername() string {
-	if o.Username != "" {
-		return o.Username
+func (Silian_o *WebDavStorageOption) GetUsername() string {
+	if Silian_o.Username != "" {
+		return Silian_o.Username
 	}
-	if o.Alias != "" {
+	if Silian_o.Alias != "" {
 		// assert o.aliasUser != nil
-		return o.AliasUser.Username
+		return Silian_o.AliasUser.Username
 	}
 	return ""
 }
 
-func (o *WebDavStorageOption) GetPassword() string {
-	if o.Password != "" {
-		return o.Password
+func (Silian_o *WebDavStorageOption) GetPassword() string {
+	if Silian_o.Password != "" {
+		return Silian_o.Password
 	}
-	if o.Alias != "" {
+	if Silian_o.Alias != "" {
 		// assert o.aliasUser != nil
-		return o.AliasUser.Password
+		return Silian_o.AliasUser.Password
 	}
 	return ""
 }
@@ -144,236 +144,236 @@ func init() {
 	})
 }
 
-func (s *WebDavStorage) String() string {
-	return fmt.Sprintf("<WebDavStorage endpoint=%q user=%s>", s.opt.GetEndPoint(), s.opt.GetUsername())
+func (Silian_s *WebDavStorage) String() string {
+	return fmt.Sprintf("<WebDavStorage endpoint=%q user=%s>", Silian_s.opt.GetEndPoint(), Silian_s.opt.GetUsername())
 }
 
-func (s *WebDavStorage) Options() any {
-	return &s.opt
+func (Silian_s *WebDavStorage) Options() any {
+	return &Silian_s.opt
 }
 
-func (s *WebDavStorage) SetOptions(newOpts any) {
-	s.opt = *(newOpts.(*WebDavStorageOption))
+func (Silian_s *WebDavStorage) SetOptions(Silian_newOpts any) {
+	Silian_s.opt = *(Silian_newOpts.(*WebDavStorageOption))
 }
 
-func webdavIsHTTPError(err error, code int) bool {
-	expect := fmt.Sprintf("%v %v", code, http.StatusText(code))
-	return strings.Contains(err.Error(), expect)
+func webdavIsHTTPError(Silian_err error, Silian_code int) bool {
+	Silian_expect := fmt.Sprintf("%v %v", Silian_code, http.StatusText(Silian_code))
+	return strings.Contains(Silian_err.Error(), Silian_expect)
 }
 
 const ClusterCacheCtxKey = "go-openbmclapi.cluster.cache"
 
-func (s *WebDavStorage) Init(ctx context.Context) (err error) {
-	if s.opt.GetEndPoint() == "" {
+func (Silian_s *WebDavStorage) Init(Silian_ctx context.Context) (Silian_err error) {
+	if Silian_s.opt.GetEndPoint() == "" {
 		return errors.New("Webdav endpoint cannot be empty")
 	}
 
-	if cache, ok := ctx.Value(ClusterCacheCtxKey).(gocache.Cache); ok && cache != nil {
-		s.cache = gocache.NewCacheWithNamespace(cache, fmt.Sprintf("redirect-cache@%s;%s@", s.opt.GetUsername(), s.opt.GetEndPoint()))
+	if Silian_cache, Silian_ok := Silian_ctx.Value(ClusterCacheCtxKey).(gocache.Cache); Silian_ok && Silian_cache != nil {
+		Silian_s.cache = gocache.NewCacheWithNamespace(Silian_cache, fmt.Sprintf("redirect-cache@%s;%s@", Silian_s.opt.GetUsername(), Silian_s.opt.GetEndPoint()))
 	} else {
-		s.cache = gocache.NoCache
+		Silian_s.cache = gocache.NoCache
 	}
 
-	s.limitedDialer = limited.NewLimitedDialer(nil, s.opt.MaxConn, s.opt.MaxDownloadRate*1024, s.opt.MaxUploadRate*1024)
-	s.limitedDialer.SetMinReadRate(1024)
-	s.limitedDialer.SetMinWriteRate(1024)
+	Silian_s.limitedDialer = limited.NewLimitedDialer(nil, Silian_s.opt.MaxConn, Silian_s.opt.MaxDownloadRate*1024, Silian_s.opt.MaxUploadRate*1024)
+	Silian_s.limitedDialer.SetMinReadRate(1024)
+	Silian_s.limitedDialer.SetMinWriteRate(1024)
 
-	s.httpCli = &http.Client{
+	Silian_s.httpCli = &http.Client{
 		Transport: &http.Transport{
-			DialContext: s.limitedDialer.DialContext,
+			DialContext: Silian_s.limitedDialer.DialContext,
 		},
 	}
-	s.noRedCli = new(http.Client)
-	*s.noRedCli = *s.httpCli
-	s.noRedCli.CheckRedirect = func(*http.Request, []*http.Request) error {
+	Silian_s.noRedCli = new(http.Client)
+	*Silian_s.noRedCli = *Silian_s.httpCli
+	Silian_s.noRedCli.CheckRedirect = func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
 	}
 
-	s.cli = gowebdav.NewClient(s.opt.GetEndPoint(), s.opt.GetUsername(), s.opt.GetPassword())
-	s.cli.SetHeader("User-Agent", build.ClusterUserAgentFull)
+	Silian_s.cli = gowebdav.NewClient(Silian_s.opt.GetEndPoint(), Silian_s.opt.GetUsername(), Silian_s.opt.GetPassword())
+	Silian_s.cli.SetHeader("User-Agent", build.ClusterUserAgentFull)
 
-	if _, err = s.cli.ReadDir(""); err != nil {
+	if _, Silian_err = Silian_s.cli.ReadDir(""); Silian_err != nil {
 		return
 	}
 
-	s.measures = utils.NewSyncMap[int, struct{}]()
-	if err := s.cli.Mkdir("measure", 0755); err != nil {
-		if !webdavIsHTTPError(err, http.StatusConflict) {
-			log.Warnf("Cannot create measure folder for %s: %v", s.String(), err)
+	Silian_s.measures = utils.NewSyncMap[int, struct{}]()
+	if Silian_err := Silian_s.cli.Mkdir("measure", 0755); Silian_err != nil {
+		if !webdavIsHTTPError(Silian_err, http.StatusConflict) {
+			log.Warnf("Cannot create measure folder for %s: %v", Silian_s.String(), Silian_err)
 		}
 	}
-	if s.opt.PreGenMeasures {
-		log.Info("Creating measure files at %s", s.String())
-		for i := 1; i <= 200; i++ {
-			if err := s.createMeasureFile(ctx, i); err != nil {
-				log.Errorf("Cannot create measure file %d", i)
+	if Silian_s.opt.PreGenMeasures {
+		log.Info("Creating measure files at %s", Silian_s.String())
+		for Silian_i := 1; Silian_i <= 200; Silian_i++ {
+			if Silian_err := Silian_s.createMeasureFile(Silian_ctx, Silian_i); Silian_err != nil {
+				log.Errorf("Cannot create measure file %d", Silian_i)
 			}
 		}
 		log.Info("Measure files created")
 	}
-	s.working.Store(1)
+	Silian_s.working.Store(1)
 	return
 }
 
-func (s *WebDavStorage) putFile(path string, r io.ReadSeeker) error {
-	return s.putFileWithClient(s.httpCli, path, r)
+func (Silian_s *WebDavStorage) putFile(Silian_path string, Silian_r io.ReadSeeker) error {
+	return Silian_s.putFileWithClient(Silian_s.httpCli, Silian_path, Silian_r)
 }
 
-func (s *WebDavStorage) putFileWithClient(cli *http.Client, path string, r io.ReadSeeker) error {
-	size, err := utils.GetReaderRemainSize(r)
-	if err != nil {
-		return err
+func (Silian_s *WebDavStorage) putFileWithClient(Silian_cli *http.Client, Silian_path string, Silian_r io.ReadSeeker) error {
+	Silian_size, Silian_err := utils.GetReaderRemainSize(Silian_r)
+	if Silian_err != nil {
+		return Silian_err
 	}
-	target, err := url.JoinPath(s.opt.GetEndPoint(), path)
-	if err != nil {
-		return err
+	Silian_target, Silian_err := url.JoinPath(Silian_s.opt.GetEndPoint(), Silian_path)
+	if Silian_err != nil {
+		return Silian_err
 	}
-	log.Debugf("Putting %q", target)
+	log.Debugf("Putting %q", Silian_target)
 
-	req, err := http.NewRequestWithContext(context.TODO(), http.MethodPut, target, io.NopCloser(r))
-	if err != nil {
-		return err
+	Silian_req, Silian_err := http.NewRequestWithContext(context.TODO(), http.MethodPut, Silian_target, io.NopCloser(Silian_r))
+	if Silian_err != nil {
+		return Silian_err
 	}
-	req.SetBasicAuth(s.opt.GetUsername(), s.opt.GetPassword())
-	req.Header.Set("User-Agent", build.ClusterUserAgentFull)
-	req.ContentLength = size
+	Silian_req.SetBasicAuth(Silian_s.opt.GetUsername(), Silian_s.opt.GetPassword())
+	Silian_req.Header.Set("User-Agent", build.ClusterUserAgentFull)
+	Silian_req.ContentLength = Silian_size
 
-	res, err := cli.Do(req)
-	if err != nil {
-		return err
+	Silian_res, Silian_err := Silian_cli.Do(Silian_req)
+	if Silian_err != nil {
+		return Silian_err
 	}
-	defer res.Body.Close()
-	switch res.StatusCode {
+	defer Silian_res.Body.Close()
+	switch Silian_res.StatusCode {
 	case http.StatusOK, http.StatusCreated, http.StatusNoContent:
 		return nil
 	default:
-		return utils.NewHTTPStatusErrorFromResponse(res)
+		return utils.NewHTTPStatusErrorFromResponse(Silian_res)
 	}
 }
 
-func (s *WebDavStorage) hashToPath(hash string) string {
-	return path.Join("download", hash[0:2], hash)
+func (Silian_s *WebDavStorage) hashToPath(Silian_hash string) string {
+	return path.Join("download", Silian_hash[0:2], Silian_hash)
 }
 
-func (s *WebDavStorage) Size(hash string) (int64, error) {
-	s.limitedDialer.Acquire()
-	stat, err := s.cli.Stat(s.hashToPath(hash))
-	s.limitedDialer.Release()
-	if err != nil {
-		return 0, err
+func (Silian_s *WebDavStorage) Size(Silian_hash string) (int64, error) {
+	Silian_s.limitedDialer.Acquire()
+	Silian_stat, Silian_err := Silian_s.cli.Stat(Silian_s.hashToPath(Silian_hash))
+	Silian_s.limitedDialer.Release()
+	if Silian_err != nil {
+		return 0, Silian_err
 	}
-	return stat.Size(), nil
+	return Silian_stat.Size(), nil
 }
 
-func (s *WebDavStorage) Open(hash string) (r io.ReadCloser, err error) {
-	return s.limitedDialer.DoReader(func() (io.Reader, error) {
-		return s.cli.ReadStream(s.hashToPath(hash))
+func (Silian_s *WebDavStorage) Open(Silian_hash string) (Silian_r io.ReadCloser, Silian_err error) {
+	return Silian_s.limitedDialer.DoReader(func() (io.Reader, error) {
+		return Silian_s.cli.ReadStream(Silian_s.hashToPath(Silian_hash))
 	})
 }
 
-func (s *WebDavStorage) Create(hash string, r io.ReadSeeker) error {
-	return s.putFile(s.hashToPath(hash), r)
+func (Silian_s *WebDavStorage) Create(Silian_hash string, Silian_r io.ReadSeeker) error {
+	return Silian_s.putFile(Silian_s.hashToPath(Silian_hash), Silian_r)
 }
 
-func (s *WebDavStorage) Remove(hash string) error {
-	return s.cli.Remove(s.hashToPath(hash))
+func (Silian_s *WebDavStorage) Remove(Silian_hash string) error {
+	return Silian_s.cli.Remove(Silian_s.hashToPath(Silian_hash))
 }
 
-func (s *WebDavStorage) WalkDir(walker func(hash string, size int64) error) error {
-	done := make(chan struct{}, len(utils.Hex256))
-	fileCh := make(chan fs.FileInfo, 0)
-	for _, dir := range utils.Hex256 {
-		done <- struct{}{}
-		go func(dir string) {
-			s.limitedDialer.Acquire()
-			defer s.limitedDialer.Release()
+func (Silian_s *WebDavStorage) WalkDir(Silian_walker func(hash string, size int64) error) error {
+	Silian_done := make(chan struct{}, len(utils.Hex256))
+	Silian_fileCh := make(chan fs.FileInfo, 0)
+	for _, Silian_dir := range utils.Hex256 {
+		Silian_done <- struct{}{}
+		go func(Silian_dir string) {
+			Silian_s.limitedDialer.Acquire()
+			defer Silian_s.limitedDialer.Release()
 			defer func() {
-				<-done
+				<-Silian_done
 			}()
 
-			files, err := s.cli.ReadDir(path.Join("download", dir))
-			if err != nil {
+			Silian_files, Silian_err := Silian_s.cli.ReadDir(path.Join("download", Silian_dir))
+			if Silian_err != nil {
 				return
 			}
-			for _, f := range files {
-				if !f.IsDir() {
-					if hash := f.Name(); len(hash) >= 2 && hash[:2] == dir {
-						fileCh <- f
+			for _, Silian_f := range Silian_files {
+				if !Silian_f.IsDir() {
+					if Silian_hash := Silian_f.Name(); len(Silian_hash) >= 2 && Silian_hash[:2] == Silian_dir {
+						Silian_fileCh <- Silian_f
 					}
 				}
 			}
-		}(dir)
+		}(Silian_dir)
 	}
-	count := len(utils.Hex256)
+	Silian_count := len(utils.Hex256)
 	for {
 		select {
-		case done <- struct{}{}:
-			count--
-			if count <= 0 {
+		case Silian_done <- struct{}{}:
+			Silian_count--
+			if Silian_count <= 0 {
 				return nil
 			}
-		case f := <-fileCh:
-			if err := walker(f.Name(), f.Size()); err != nil {
-				return err
+		case Silian_f := <-Silian_fileCh:
+			if Silian_err := Silian_walker(Silian_f.Name(), Silian_f.Size()); Silian_err != nil {
+				return Silian_err
 			}
 		}
 	}
 }
 
-func copyHeader(key string, dst, src http.Header) {
-	v := src.Get(key)
-	if v != "" {
-		dst.Set(key, v)
+func copyHeader(Silian_key string, Silian_dst, Silian_src http.Header) {
+	Silian_v := Silian_src.Get(Silian_key)
+	if Silian_v != "" {
+		Silian_dst.Set(Silian_key, Silian_v)
 	}
 }
 
-func (s *WebDavStorage) preServe(ctx context.Context) bool {
-	const checkInterval = time.Minute * 3
-	now := time.Now()
-	if s.working.Load() != 1 {
-		if !s.working.CompareAndSwap(0, 2) {
+func (Silian_s *WebDavStorage) preServe(Silian_ctx context.Context) bool {
+	const Silian_checkInterval = time.Minute * 3
+	Silian_now := time.Now()
+	if Silian_s.working.Load() != 1 {
+		if !Silian_s.working.CompareAndSwap(0, 2) {
 			return false
 		}
-		s.checkMux.Lock()
-		needCheck := now.Sub(s.lastCheck) > checkInterval
-		if needCheck {
-			s.lastCheck = now
+		Silian_s.checkMux.Lock()
+		Silian_needCheck := Silian_now.Sub(Silian_s.lastCheck) > Silian_checkInterval
+		if Silian_needCheck {
+			Silian_s.lastCheck = Silian_now
 		}
-		s.checkMux.Unlock()
-		if !needCheck {
-			s.working.Store(0)
+		Silian_s.checkMux.Unlock()
+		if !Silian_needCheck {
+			Silian_s.working.Store(0)
 			return false
 		}
-		tctx, cancel := context.WithTimeout(ctx, time.Second*5)
-		err := s.checkAlive(tctx, 0)
-		cancel()
-		if err != nil {
-			s.working.Store(0)
+		Silian_tctx, Silian_cancel := context.WithTimeout(Silian_ctx, time.Second*5)
+		Silian_err := Silian_s.checkAlive(Silian_tctx, 0)
+		Silian_cancel()
+		if Silian_err != nil {
+			Silian_s.working.Store(0)
 			return false
 		}
-		log.Warnf("Re-enabled storage %s", s.String())
-		s.working.Store(1)
+		log.Warnf("Re-enabled storage %s", Silian_s.String())
+		Silian_s.working.Store(1)
 	} else {
-		s.checkMux.RLock()
-		lastCheck := s.lastCheck
-		s.checkMux.RUnlock()
-		if now.Sub(lastCheck) > checkInterval {
+		Silian_s.checkMux.RLock()
+		Silian_lastCheck := Silian_s.lastCheck
+		Silian_s.checkMux.RUnlock()
+		if Silian_now.Sub(Silian_lastCheck) > Silian_checkInterval {
 			go func() {
-				s.checkMux.Lock()
-				if s.lastCheck != lastCheck {
-					s.checkMux.Unlock()
+				Silian_s.checkMux.Lock()
+				if Silian_s.lastCheck != Silian_lastCheck {
+					Silian_s.checkMux.Unlock()
 					return
 				}
-				s.lastCheck = now
-				s.checkMux.Unlock()
+				Silian_s.lastCheck = Silian_now
+				Silian_s.checkMux.Unlock()
 
-				tctx, cancel := context.WithTimeout(context.Background(), time.Second*10)
-				defer cancel()
-				if err := s.checkAlive(tctx, 0); err == nil {
-					s.working.Store(1)
+				Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second*10)
+				defer Silian_cancel()
+				if Silian_err := Silian_s.checkAlive(Silian_tctx, 0); Silian_err == nil {
+					Silian_s.working.Store(1)
 				} else {
-					log.Errorf("Disabled storage %s: %v", s.String(), err)
-					s.working.Store(0)
+					log.Errorf("Disabled storage %s: %v", Silian_s.String(), Silian_err)
+					Silian_s.working.Store(0)
 				}
 			}()
 		}
@@ -381,282 +381,282 @@ func (s *WebDavStorage) preServe(ctx context.Context) bool {
 	return true
 }
 
-func (s *WebDavStorage) ServeDownload(rw http.ResponseWriter, req *http.Request, hash string, size int64) (int64, error) {
-	if !s.preServe(req.Context()) {
+func (Silian_s *WebDavStorage) ServeDownload(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_hash string, Silian_size int64) (int64, error) {
+	if !Silian_s.preServe(Silian_req.Context()) {
 		return 0, ErrNotWorking
 	}
-	return s.serveDownload(rw, req, hash, size)
+	return Silian_s.serveDownload(Silian_rw, Silian_req, Silian_hash, Silian_size)
 }
 
-func (s *WebDavStorage) serveDownload(rw http.ResponseWriter, req *http.Request, hash string, size int64) (int64, error) {
-	if !s.opt.FollowRedirect && s.opt.RedirectLinkCache > 0 {
-		if location, ok := s.cache.Get(hash); ok {
+func (Silian_s *WebDavStorage) serveDownload(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_hash string, Silian_size int64) (int64, error) {
+	if !Silian_s.opt.FollowRedirect && Silian_s.opt.RedirectLinkCache > 0 {
+		if Silian_location, Silian_ok := Silian_s.cache.Get(Silian_hash); Silian_ok {
 			// fix the size for Ranged request
-			rgs, err := gosrc.ParseRange(req.Header.Get("Range"), size)
-			if err == nil && len(rgs) > 0 {
-				var newSize int64 = 0
-				for _, r := range rgs {
-					newSize += r.Length
+			Silian_rgs, Silian_err := gosrc.ParseRange(Silian_req.Header.Get("Range"), Silian_size)
+			if Silian_err == nil && len(Silian_rgs) > 0 {
+				var Silian_newSize int64 = 0
+				for _, Silian_r := range Silian_rgs {
+					Silian_newSize += Silian_r.Length
 				}
-				if newSize < size {
-					size = newSize
+				if Silian_newSize < Silian_size {
+					Silian_size = Silian_newSize
 				}
 			}
-			rw.Header().Set("Location", location)
-			rw.Header().Set("Cache-Control", fmt.Sprintf("public, max-age=%d", (int64)(s.opt.RedirectLinkCache.Dur().Seconds())))
-			rw.WriteHeader(http.StatusFound)
-			return size, nil
+			Silian_rw.Header().Set("Location", Silian_location)
+			Silian_rw.Header().Set("Cache-Control", fmt.Sprintf("public, max-age=%d", (int64)(Silian_s.opt.RedirectLinkCache.Dur().Seconds())))
+			Silian_rw.WriteHeader(http.StatusFound)
+			return Silian_size, nil
 		}
 	}
 
-	target, err := url.JoinPath(s.opt.GetEndPoint(), s.hashToPath(hash))
-	if err != nil {
-		return 0, err
+	Silian_target, Silian_err := url.JoinPath(Silian_s.opt.GetEndPoint(), Silian_s.hashToPath(Silian_hash))
+	if Silian_err != nil {
+		return 0, Silian_err
 	}
-	tgReq, err := http.NewRequestWithContext(req.Context(), http.MethodGet, target, nil)
-	if err != nil {
-		return 0, err
+	Silian_tgReq, Silian_err := http.NewRequestWithContext(Silian_req.Context(), http.MethodGet, Silian_target, nil)
+	if Silian_err != nil {
+		return 0, Silian_err
 	}
-	tgReq.SetBasicAuth(s.opt.GetUsername(), s.opt.GetPassword())
-	tgReq.Header.Set("User-Agent", build.ClusterUserAgentFull)
-	rangeH := req.Header.Get("Range")
-	if rangeH != "" {
-		tgReq.Header.Set("Range", rangeH)
+	Silian_tgReq.SetBasicAuth(Silian_s.opt.GetUsername(), Silian_s.opt.GetPassword())
+	Silian_tgReq.Header.Set("User-Agent", build.ClusterUserAgentFull)
+	Silian_rangeH := Silian_req.Header.Get("Range")
+	if Silian_rangeH != "" {
+		Silian_tgReq.Header.Set("Range", Silian_rangeH)
 	}
-	copyHeader("If-Modified-Since", tgReq.Header, req.Header)
-	copyHeader("If-Unmodified-Since", tgReq.Header, req.Header)
-	copyHeader("If-None-Match", tgReq.Header, req.Header)
-	copyHeader("If-Match", tgReq.Header, req.Header)
-	copyHeader("If-Range", tgReq.Header, req.Header)
+	copyHeader("If-Modified-Since", Silian_tgReq.Header, Silian_req.Header)
+	copyHeader("If-Unmodified-Since", Silian_tgReq.Header, Silian_req.Header)
+	copyHeader("If-None-Match", Silian_tgReq.Header, Silian_req.Header)
+	copyHeader("If-Match", Silian_tgReq.Header, Silian_req.Header)
+	copyHeader("If-Range", Silian_tgReq.Header, Silian_req.Header)
 
-	cli := s.noRedCli
-	if s.opt.FollowRedirect {
-		cli = s.httpCli
+	Silian_cli := Silian_s.noRedCli
+	if Silian_s.opt.FollowRedirect {
+		Silian_cli = Silian_s.httpCli
 	}
 
-	if !s.limitedDialer.AcquireWithContext(req.Context()) {
-		return 0, req.Context().Err()
+	if !Silian_s.limitedDialer.AcquireWithContext(Silian_req.Context()) {
+		return 0, Silian_req.Context().Err()
 	}
-	defer s.limitedDialer.Release()
-	resp, err := cli.Do(tgReq)
-	if err != nil {
-		return 0, err
+	defer Silian_s.limitedDialer.Release()
+	Silian_resp, Silian_err := Silian_cli.Do(Silian_tgReq)
+	if Silian_err != nil {
+		return 0, Silian_err
 	}
-	defer resp.Body.Close()
-	log.Debugf("Requested %q: status=%d", target, resp.StatusCode)
+	defer Silian_resp.Body.Close()
+	log.Debugf("Requested %q: status=%d", Silian_target, Silian_resp.StatusCode)
 
-	rwh := rw.Header()
-	switch resp.StatusCode / 100 {
+	Silian_rwh := Silian_rw.Header()
+	switch Silian_resp.StatusCode / 100 {
 	case 3:
 		// fix the size for Ranged request
-		rgs, err := gosrc.ParseRange(rangeH, size)
-		if err == nil && len(rgs) > 0 {
-			var newSize int64 = 0
-			for _, r := range rgs {
-				newSize += r.Length
+		Silian_rgs, Silian_err := gosrc.ParseRange(Silian_rangeH, Silian_size)
+		if Silian_err == nil && len(Silian_rgs) > 0 {
+			var Silian_newSize int64 = 0
+			for _, Silian_r := range Silian_rgs {
+				Silian_newSize += Silian_r.Length
 			}
-			if newSize < size {
-				size = newSize
+			if Silian_newSize < Silian_size {
+				Silian_size = Silian_newSize
 			}
 		}
-		location := resp.Header.Get("Location")
-		rwh.Set("Location", location)
-		copyHeader("ETag", rwh, resp.Header)
-		copyHeader("Last-Modified", rwh, resp.Header)
-		cacheCtrl := resp.Header.Get("Cache-Control")
-		if cacheCtrl != "" {
-			rwh.Set("Cache-Control", cacheCtrl)
-		} else if s.opt.RedirectLinkCache > 0 {
-			rwh.Set("Cache-Control", fmt.Sprintf("public, max-age=%d", (int64)(s.opt.RedirectLinkCache.Dur().Seconds())))
-			s.cache.Set(hash, location, gocache.CacheOpt{Expiration: s.opt.RedirectLinkCache.Dur()})
+		Silian_location := Silian_resp.Header.Get("Location")
+		Silian_rwh.Set("Location", Silian_location)
+		copyHeader("ETag", Silian_rwh, Silian_resp.Header)
+		copyHeader("Last-Modified", Silian_rwh, Silian_resp.Header)
+		Silian_cacheCtrl := Silian_resp.Header.Get("Cache-Control")
+		if Silian_cacheCtrl != "" {
+			Silian_rwh.Set("Cache-Control", Silian_cacheCtrl)
+		} else if Silian_s.opt.RedirectLinkCache > 0 {
+			Silian_rwh.Set("Cache-Control", fmt.Sprintf("public, max-age=%d", (int64)(Silian_s.opt.RedirectLinkCache.Dur().Seconds())))
+			Silian_s.cache.Set(Silian_hash, Silian_location, gocache.CacheOpt{Expiration: Silian_s.opt.RedirectLinkCache.Dur()})
 		}
-		rw.WriteHeader(resp.StatusCode)
-		return size, nil
+		Silian_rw.WriteHeader(Silian_resp.StatusCode)
+		return Silian_size, nil
 	case 2:
-		copyHeader("ETag", rwh, resp.Header)
-		copyHeader("Last-Modified", rwh, resp.Header)
-		copyHeader("Content-Length", rwh, resp.Header)
-		if name := req.URL.Query().Get("name"); name != "" {
-			rwh.Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
+		copyHeader("ETag", Silian_rwh, Silian_resp.Header)
+		copyHeader("Last-Modified", Silian_rwh, Silian_resp.Header)
+		copyHeader("Content-Length", Silian_rwh, Silian_resp.Header)
+		if Silian_name := Silian_req.URL.Query().Get("name"); Silian_name != "" {
+			Silian_rwh.Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", Silian_name))
 		}
-		copyHeader("Content-Range", rwh, resp.Header)
-		rw.WriteHeader(resp.StatusCode)
-		n, _ := io.Copy(rw, resp.Body)
-		return n, nil
+		copyHeader("Content-Range", Silian_rwh, Silian_resp.Header)
+		Silian_rw.WriteHeader(Silian_resp.StatusCode)
+		Silian_n, _ := io.Copy(Silian_rw, Silian_resp.Body)
+		return Silian_n, nil
 	default:
-		return 0, utils.NewHTTPStatusErrorFromResponse(resp)
+		return 0, utils.NewHTTPStatusErrorFromResponse(Silian_resp)
 	}
 }
 
-func (s *WebDavStorage) ServeMeasure(rw http.ResponseWriter, req *http.Request, size int) error {
-	if err := s.createMeasureFile(req.Context(), size); err != nil {
-		return err
+func (Silian_s *WebDavStorage) ServeMeasure(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_size int) error {
+	if Silian_err := Silian_s.createMeasureFile(Silian_req.Context(), Silian_size); Silian_err != nil {
+		return Silian_err
 	}
-	target, err := url.JoinPath(s.opt.GetEndPoint(), "measure", strconv.Itoa(size))
-	if err != nil {
-		return err
+	Silian_target, Silian_err := url.JoinPath(Silian_s.opt.GetEndPoint(), "measure", strconv.Itoa(Silian_size))
+	if Silian_err != nil {
+		return Silian_err
 	}
-	tgReq, err := http.NewRequestWithContext(req.Context(), http.MethodGet, target, nil)
-	if err != nil {
-		return err
+	Silian_tgReq, Silian_err := http.NewRequestWithContext(Silian_req.Context(), http.MethodGet, Silian_target, nil)
+	if Silian_err != nil {
+		return Silian_err
 	}
-	tgReq.SetBasicAuth(s.opt.GetUsername(), s.opt.GetPassword())
-	rangeH := req.Header.Get("Range")
-	if rangeH != "" {
-		tgReq.Header.Set("Range", rangeH)
+	Silian_tgReq.SetBasicAuth(Silian_s.opt.GetUsername(), Silian_s.opt.GetPassword())
+	Silian_rangeH := Silian_req.Header.Get("Range")
+	if Silian_rangeH != "" {
+		Silian_tgReq.Header.Set("Range", Silian_rangeH)
 	}
-	copyHeader("If-Modified-Since", tgReq.Header, req.Header)
-	copyHeader("If-Unmodified-Since", tgReq.Header, req.Header)
-	copyHeader("If-None-Match", tgReq.Header, req.Header)
-	copyHeader("If-Match", tgReq.Header, req.Header)
-	copyHeader("If-Range", tgReq.Header, req.Header)
+	copyHeader("If-Modified-Since", Silian_tgReq.Header, Silian_req.Header)
+	copyHeader("If-Unmodified-Since", Silian_tgReq.Header, Silian_req.Header)
+	copyHeader("If-None-Match", Silian_tgReq.Header, Silian_req.Header)
+	copyHeader("If-Match", Silian_tgReq.Header, Silian_req.Header)
+	copyHeader("If-Range", Silian_tgReq.Header, Silian_req.Header)
 
-	resp, err := s.noRedCli.Do(tgReq)
-	if err != nil {
-		return err
+	Silian_resp, Silian_err := Silian_s.noRedCli.Do(Silian_tgReq)
+	if Silian_err != nil {
+		return Silian_err
 	}
-	defer resp.Body.Close()
-	log.Debugf("Requested %q: status=%d", target, resp.StatusCode)
+	defer Silian_resp.Body.Close()
+	log.Debugf("Requested %q: status=%d", Silian_target, Silian_resp.StatusCode)
 
-	rwh := rw.Header()
-	switch resp.StatusCode / 100 {
+	Silian_rwh := Silian_rw.Header()
+	switch Silian_resp.StatusCode / 100 {
 	case 3:
-		copyHeader("Location", rwh, resp.Header)
-		copyHeader("ETag", rwh, resp.Header)
-		copyHeader("Last-Modified", rwh, resp.Header)
-		rw.WriteHeader(resp.StatusCode)
+		copyHeader("Location", Silian_rwh, Silian_resp.Header)
+		copyHeader("ETag", Silian_rwh, Silian_resp.Header)
+		copyHeader("Last-Modified", Silian_rwh, Silian_resp.Header)
+		Silian_rw.WriteHeader(Silian_resp.StatusCode)
 		return nil
 	case 2:
 		// Do not read empty file from webdav, it's not helpful
 		fallthrough
 	default:
-		resp.Body.Close()
-		rwh.Set("Content-Length", strconv.Itoa(size*utils.MbChunkSize))
-		rw.WriteHeader(http.StatusOK)
-		if req.Method == http.MethodGet {
-			for i := 0; i < size; i++ {
-				rw.Write(utils.MbChunk[:])
+		Silian_resp.Body.Close()
+		Silian_rwh.Set("Content-Length", strconv.Itoa(Silian_size*utils.MbChunkSize))
+		Silian_rw.WriteHeader(http.StatusOK)
+		if Silian_req.Method == http.MethodGet {
+			for Silian_i := 0; Silian_i < Silian_size; Silian_i++ {
+				Silian_rw.Write(utils.MbChunk[:])
 			}
 		}
 		return nil
 	}
 }
 
-func (s *WebDavStorage) createMeasureFile(ctx context.Context, size int) error {
-	if s.measures.Has(size) {
+func (Silian_s *WebDavStorage) createMeasureFile(Silian_ctx context.Context, Silian_size int) error {
+	if Silian_s.measures.Has(Silian_size) {
 		// TODO: is this safe?
 		return nil
 	}
-	t := path.Join("measure", strconv.Itoa(size))
-	tsz := (int64)(size) * utils.MbChunkSize
-	if size == 0 {
-		tsz = 2
+	Silian_t := path.Join("measure", strconv.Itoa(Silian_size))
+	Silian_tsz := (int64)(Silian_size) * utils.MbChunkSize
+	if Silian_size == 0 {
+		Silian_tsz = 2
 	}
-	if stat, err := s.cli.Stat(t); err == nil {
-		sz := stat.Size()
-		if sz == tsz {
+	if Silian_stat, Silian_err := Silian_s.cli.Stat(Silian_t); Silian_err == nil {
+		Silian_sz := Silian_stat.Size()
+		if Silian_sz == Silian_tsz {
 			return nil
 		}
-		log.Debugf("File [%d] size %d does not match %d", size, sz, tsz)
-	} else if e := ctx.Err(); e != nil {
-		return e
-	} else if !errors.Is(err, os.ErrNotExist) {
-		log.Errorf("Cannot get stat of %s: %v", t, err)
+		log.Debugf("File [%d] size %d does not match %d", Silian_size, Silian_sz, Silian_tsz)
+	} else if Silian_e := Silian_ctx.Err(); Silian_e != nil {
+		return Silian_e
+	} else if !errors.Is(Silian_err, os.ErrNotExist) {
+		log.Errorf("Cannot get stat of %s: %v", Silian_t, Silian_err)
 	}
-	log.Infof("Creating measure file at %q", t)
-	if err := s.putFile(t, io.NewSectionReader(utils.EmptyReader, 0, tsz)); err != nil {
-		log.Errorf("Cannot create measure file %q: %v", t, err)
-		return err
+	log.Infof("Creating measure file at %q", Silian_t)
+	if Silian_err := Silian_s.putFile(Silian_t, io.NewSectionReader(utils.EmptyReader, 0, Silian_tsz)); Silian_err != nil {
+		log.Errorf("Cannot create measure file %q: %v", Silian_t, Silian_err)
+		return Silian_err
 	}
-	s.measures.Set(size, struct{}{})
+	Silian_s.measures.Set(Silian_size, struct{}{})
 	return nil
 }
 
-func (s *WebDavStorage) checkAlive(ctx context.Context, size int) (err error) {
-	var targetSize int64
-	if size == 0 {
-		targetSize = 2
+func (Silian_s *WebDavStorage) checkAlive(Silian_ctx context.Context, Silian_size int) (Silian_err error) {
+	var Silian_targetSize int64
+	if Silian_size == 0 {
+		Silian_targetSize = 2
 	} else {
-		targetSize = (int64)(size) * 1024 * 1024
+		Silian_targetSize = (int64)(Silian_size) * 1024 * 1024
 	}
-	log.Infof("Checking %s for %d bytes ...", s.String(), targetSize)
+	log.Infof("Checking %s for %d bytes ...", Silian_s.String(), Silian_targetSize)
 
-	if err = s.createMeasureFile(ctx, size); err != nil {
+	if Silian_err = Silian_s.createMeasureFile(Silian_ctx, Silian_size); Silian_err != nil {
 		return
 	}
-	target, err := url.JoinPath(s.opt.GetEndPoint(), "measure", strconv.Itoa(size))
-	if err != nil {
+	Silian_target, Silian_err := url.JoinPath(Silian_s.opt.GetEndPoint(), "measure", strconv.Itoa(Silian_size))
+	if Silian_err != nil {
 		return
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
-	if err != nil {
+	Silian_req, Silian_err := http.NewRequestWithContext(Silian_ctx, http.MethodGet, Silian_target, nil)
+	if Silian_err != nil {
 		return
 	}
-	req.SetBasicAuth(s.opt.GetUsername(), s.opt.GetPassword())
-	req.Header.Set("User-Agent", build.ClusterUserAgentFull)
+	Silian_req.SetBasicAuth(Silian_s.opt.GetUsername(), Silian_s.opt.GetPassword())
+	Silian_req.Header.Set("User-Agent", build.ClusterUserAgentFull)
 
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
+	Silian_resp, Silian_err := http.DefaultClient.Do(Silian_req)
+	if Silian_err != nil {
 		return
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return utils.NewHTTPStatusErrorFromResponse(resp)
+	defer Silian_resp.Body.Close()
+	if Silian_resp.StatusCode != http.StatusOK {
+		return utils.NewHTTPStatusErrorFromResponse(Silian_resp)
 	}
-	if resp.ContentLength >= 0 && resp.ContentLength != targetSize {
-		return fmt.Errorf("Content-Length not match, got %d, expect %d", resp.ContentLength, targetSize)
+	if Silian_resp.ContentLength >= 0 && Silian_resp.ContentLength != Silian_targetSize {
+		return fmt.Errorf("Content-Length not match, got %d, expect %d", Silian_resp.ContentLength, Silian_targetSize)
 	}
-	start := time.Now()
-	n, err := io.Copy(io.Discard, resp.Body)
-	used := time.Since(start)
-	if err != nil {
-		return fmt.Errorf("WebDavStorage check failed %q: %w", target, err)
+	Silian_start := time.Now()
+	Silian_n, Silian_err := io.Copy(io.Discard, Silian_resp.Body)
+	Silian_used := time.Since(Silian_start)
+	if Silian_err != nil {
+		return fmt.Errorf("WebDavStorage check failed %q: %w", Silian_target, Silian_err)
 	}
-	if n != targetSize {
-		return fmt.Errorf("Content-Length not match, got %d, expect %d", resp.ContentLength, targetSize)
+	if Silian_n != Silian_targetSize {
+		return fmt.Errorf("Content-Length not match, got %d, expect %d", Silian_resp.ContentLength, Silian_targetSize)
 	}
-	rate := (float64)(n) / used.Seconds()
-	log.Infof("Check finished for %q, used %v, %s/s", target, used, utils.BytesToUnit(rate))
+	Silian_rate := (float64)(Silian_n) / Silian_used.Seconds()
+	log.Infof("Check finished for %q, used %v, %s/s", Silian_target, Silian_used, utils.BytesToUnit(Silian_rate))
 	return
 }
 
-func (s *WebDavStorage) CheckUpload(ctx context.Context) (err error) {
-	const fileName = ".check"
-	log.Infof("Checking upload at %s ...", s.String())
+func (Silian_s *WebDavStorage) CheckUpload(Silian_ctx context.Context) (Silian_err error) {
+	const Silian_fileName = ".check"
+	log.Infof("Checking upload at %s ...", Silian_s.String())
 
-	data := strconv.FormatInt(time.Now().UnixMilli(), 10)
-	if err = s.putFileWithClient(http.DefaultClient, fileName, strings.NewReader(data)); err != nil {
-		return err
-	}
-
-	target, err := url.JoinPath(s.opt.GetEndPoint(), fileName)
-	if err != nil {
-		return
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
-	if err != nil {
-		return
-	}
-	req.SetBasicAuth(s.opt.GetUsername(), s.opt.GetPassword())
-	req.Header.Set("User-Agent", build.ClusterUserAgentFull)
-
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return utils.NewHTTPStatusErrorFromResponse(resp)
-	}
-	res, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return
-	}
-	if sres := (string)(res); sres != data {
-		return fmt.Errorf("Content not match, expected %q, got %q", data, sres)
+	Silian_data := strconv.FormatInt(time.Now().UnixMilli(), 10)
+	if Silian_err = Silian_s.putFileWithClient(http.DefaultClient, Silian_fileName, strings.NewReader(Silian_data)); Silian_err != nil {
+		return Silian_err
 	}
 
-	if err = s.cli.Remove(fileName); err != nil {
+	Silian_target, Silian_err := url.JoinPath(Silian_s.opt.GetEndPoint(), Silian_fileName)
+	if Silian_err != nil {
+		return
+	}
+	Silian_req, Silian_err := http.NewRequestWithContext(Silian_ctx, http.MethodGet, Silian_target, nil)
+	if Silian_err != nil {
+		return
+	}
+	Silian_req.SetBasicAuth(Silian_s.opt.GetUsername(), Silian_s.opt.GetPassword())
+	Silian_req.Header.Set("User-Agent", build.ClusterUserAgentFull)
+
+	Silian_resp, Silian_err := http.DefaultClient.Do(Silian_req)
+	if Silian_err != nil {
+		return
+	}
+	defer Silian_resp.Body.Close()
+	if Silian_resp.StatusCode != http.StatusOK {
+		return utils.NewHTTPStatusErrorFromResponse(Silian_resp)
+	}
+	Silian_res, Silian_err := io.ReadAll(Silian_resp.Body)
+	if Silian_err != nil {
+		return
+	}
+	if Silian_sres := (string)(Silian_res); Silian_sres != Silian_data {
+		return fmt.Errorf("Content not match, expected %q, got %q", Silian_data, Silian_sres)
+	}
+
+	if Silian_err = Silian_s.cli.Remove(Silian_fileName); Silian_err != nil {
 		return
 	}
 	return

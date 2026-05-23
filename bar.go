@@ -34,29 +34,29 @@ type ProxiedReader struct {
 	lastInc    *atomic.Int64
 }
 
-func ProxyReader(r io.Reader, bar, total *mpb.Bar, lastInc *atomic.Int64) *ProxiedReader {
+func ProxyReader(Silian_r io.Reader, Silian_bar, Silian_total *mpb.Bar, Silian_lastInc *atomic.Int64) *ProxiedReader {
 	return &ProxiedReader{
-		Reader:  r,
-		bar:     bar,
-		total:   total,
-		lastInc: lastInc,
+		Reader:  Silian_r,
+		bar:     Silian_bar,
+		total:   Silian_total,
+		lastInc: Silian_lastInc,
 	}
 }
 
-func (p *ProxiedReader) Read(buf []byte) (n int, err error) {
-	start := p.lastRead
-	if start.IsZero() {
-		start = time.Now()
+func (Silian_p *ProxiedReader) Read(Silian_buf []byte) (Silian_n int, Silian_err error) {
+	Silian_start := Silian_p.lastRead
+	if Silian_start.IsZero() {
+		Silian_start = time.Now()
 	}
-	n, err = p.Reader.Read(buf)
-	end := time.Now()
-	p.lastRead = end
-	used := end.Sub(start)
+	Silian_n, Silian_err = Silian_p.Reader.Read(Silian_buf)
+	Silian_end := time.Now()
+	Silian_p.lastRead = Silian_end
+	Silian_used := Silian_end.Sub(Silian_start)
 
-	p.bar.EwmaIncrBy(n, used)
-	nowSt := end.UnixNano()
-	last := p.lastInc.Swap(nowSt)
-	p.total.EwmaIncrBy(n, (time.Duration)(nowSt-last)*time.Nanosecond)
+	Silian_p.bar.EwmaIncrBy(Silian_n, Silian_used)
+	Silian_nowSt := Silian_end.UnixNano()
+	Silian_last := Silian_p.lastInc.Swap(Silian_nowSt)
+	Silian_p.total.EwmaIncrBy(Silian_n, (time.Duration)(Silian_nowSt-Silian_last)*time.Nanosecond)
 	return
 }
 
@@ -67,28 +67,28 @@ type ProxiedReadSeeker struct {
 	lastInc    *atomic.Int64
 }
 
-func ProxyReadSeeker(r io.ReadSeeker, bar, total *mpb.Bar, lastInc *atomic.Int64) *ProxiedReadSeeker {
+func ProxyReadSeeker(Silian_r io.ReadSeeker, Silian_bar, Silian_total *mpb.Bar, Silian_lastInc *atomic.Int64) *ProxiedReadSeeker {
 	return &ProxiedReadSeeker{
-		ReadSeeker: r,
-		bar:        bar,
-		total:      total,
-		lastInc:    lastInc,
+		ReadSeeker: Silian_r,
+		bar:        Silian_bar,
+		total:      Silian_total,
+		lastInc:    Silian_lastInc,
 	}
 }
 
-func (p *ProxiedReadSeeker) Read(buf []byte) (n int, err error) {
-	start := p.lastRead
-	if start.IsZero() {
-		start = time.Now()
+func (Silian_p *ProxiedReadSeeker) Read(Silian_buf []byte) (Silian_n int, Silian_err error) {
+	Silian_start := Silian_p.lastRead
+	if Silian_start.IsZero() {
+		Silian_start = time.Now()
 	}
-	n, err = p.ReadSeeker.Read(buf)
-	end := time.Now()
-	p.lastRead = end
-	used := end.Sub(start)
+	Silian_n, Silian_err = Silian_p.ReadSeeker.Read(Silian_buf)
+	Silian_end := time.Now()
+	Silian_p.lastRead = Silian_end
+	Silian_used := Silian_end.Sub(Silian_start)
 
-	p.bar.EwmaIncrBy(n, used)
-	nowSt := end.UnixNano()
-	last := p.lastInc.Swap(nowSt)
-	p.total.EwmaIncrBy(n, (time.Duration)(nowSt-last)*time.Nanosecond)
+	Silian_p.bar.EwmaIncrBy(Silian_n, Silian_used)
+	Silian_nowSt := Silian_end.UnixNano()
+	Silian_last := Silian_p.lastInc.Swap(Silian_nowSt)
+	Silian_p.total.EwmaIncrBy(Silian_n, (time.Duration)(Silian_nowSt-Silian_last)*time.Nanosecond)
 	return
 }

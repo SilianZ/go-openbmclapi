@@ -60,26 +60,26 @@ type Plugin struct {
 
 var _ notify.Plugin = (*Plugin)(nil)
 
-func (p *Plugin) ID() string {
+func (Silian_p *Plugin) ID() string {
 	return "webpush"
 }
 
-func (p *Plugin) Init(ctx context.Context, m *notify.Manager) (err error) {
-	p.db = m.DB()
-	p.subject = m.Subject()
-	p.client = m.HTTPClient()
-	keyPath := filepath.Join(m.DataDir(), "webpush.private_key")
-	if p.key, err = readECPrivateKey(keyPath); err != nil {
-		log.Errorf("Cannot read webpush private key: %v", err)
-		if p.key, err = ecdsa.GenerateKey(elliptic.P256(), rand.Reader); err != nil {
+func (Silian_p *Plugin) Init(Silian_ctx context.Context, Silian_m *notify.Manager) (Silian_err error) {
+	Silian_p.db = Silian_m.DB()
+	Silian_p.subject = Silian_m.Subject()
+	Silian_p.client = Silian_m.HTTPClient()
+	Silian_keyPath := filepath.Join(Silian_m.DataDir(), "webpush.private_key")
+	if Silian_p.key, Silian_err = readECPrivateKey(Silian_keyPath); Silian_err != nil {
+		log.Errorf("Cannot read webpush private key: %v", Silian_err)
+		if Silian_p.key, Silian_err = ecdsa.GenerateKey(elliptic.P256(), rand.Reader); Silian_err != nil {
 			return
 		}
-		var blk pem.Block
-		blk.Type = "EC PRIVATE KEY"
-		if blk.Bytes, err = x509.MarshalECPrivateKey(p.key); err != nil {
+		var Silian_blk pem.Block
+		Silian_blk.Type = "EC PRIVATE KEY"
+		if Silian_blk.Bytes, Silian_err = x509.MarshalECPrivateKey(Silian_p.key); Silian_err != nil {
 			return
 		}
-		if err = os.WriteFile(keyPath, pem.EncodeToMemory(&blk), 0600); err != nil {
+		if Silian_err = os.WriteFile(Silian_keyPath, pem.EncodeToMemory(&Silian_blk), 0600); Silian_err != nil {
 			return
 		}
 	}
@@ -106,308 +106,308 @@ const (
 	UrgencyHigh    Urgency = "high"
 )
 
-func (p *Plugin) sendNotification(ctx context.Context, message []byte, s *Subscription, opts *PushOptions) (err error) {
-	auth, err := base64.RawURLEncoding.DecodeString(s.Keys.Auth)
-	if err != nil {
+func (Silian_p *Plugin) sendNotification(Silian_ctx context.Context, Silian_message []byte, Silian_s *Subscription, Silian_opts *PushOptions) (Silian_err error) {
+	Silian_auth, Silian_err := base64.RawURLEncoding.DecodeString(Silian_s.Keys.Auth)
+	if Silian_err != nil {
 		return
 	}
-	p256dh, err := base64.RawURLEncoding.DecodeString(s.Keys.P256dh)
-	if err != nil {
+	Silian_p256dh, Silian_err := base64.RawURLEncoding.DecodeString(Silian_s.Keys.P256dh)
+	if Silian_err != nil {
 		return
 	}
-	var salt [16]byte
-	if _, err = io.ReadFull(rand.Reader, salt[:]); err != nil {
+	var Silian_salt [16]byte
+	if _, Silian_err = io.ReadFull(rand.Reader, Silian_salt[:]); Silian_err != nil {
 		return
 	}
-	localKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	if err != nil {
+	Silian_localKey, Silian_err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if Silian_err != nil {
 		return
 	}
-	localECDHKey, err := localKey.ECDH()
-	if err != nil {
-		log.Panic(err)
+	Silian_localECDHKey, Silian_err := Silian_localKey.ECDH()
+	if Silian_err != nil {
+		log.Panic(Silian_err)
 	}
-	cipher, err := httpece.Encrypt(message,
+	Silian_cipher, Silian_err := httpece.Encrypt(Silian_message,
 		httpece.WithEncoding(httpece.AES128GCM),
-		httpece.WithAuthSecret(auth),
-		httpece.WithDh(p256dh),
-		httpece.WithPrivate(localECDHKey.Bytes()),
-		httpece.WithSalt(salt[:]),
+		httpece.WithAuthSecret(Silian_auth),
+		httpece.WithDh(Silian_p256dh),
+		httpece.WithPrivate(Silian_localECDHKey.Bytes()),
+		httpece.WithSalt(Silian_salt[:]),
 	)
-	if err != nil {
-		log.Errorf("ECE failed: %v", err)
+	if Silian_err != nil {
+		log.Errorf("ECE failed: %v", Silian_err)
 		return
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.EndPoint, bytes.NewReader(cipher))
-	if err != nil {
+	Silian_req, Silian_err := http.NewRequestWithContext(Silian_ctx, http.MethodPost, Silian_s.EndPoint, bytes.NewReader(Silian_cipher))
+	if Silian_err != nil {
 		return
 	}
-	req.Header.Set("User-Agent", build.ClusterUserAgentFull)
-	req.Header.Set("TTL", strconv.Itoa(opts.TTL))
-	req.Header.Set("Content-Encoding", "aes128gcm")
-	req.Header.Set("Content-Type", "application/octet-stream")
+	Silian_req.Header.Set("User-Agent", build.ClusterUserAgentFull)
+	Silian_req.Header.Set("TTL", strconv.Itoa(Silian_opts.TTL))
+	Silian_req.Header.Set("Content-Encoding", "aes128gcm")
+	Silian_req.Header.Set("Content-Type", "application/octet-stream")
 
-	if opts.Topic != "" {
-		req.Header.Set("Topic", opts.Topic)
+	if Silian_opts.Topic != "" {
+		Silian_req.Header.Set("Topic", Silian_opts.Topic)
 	}
-	urg := opts.Urgency
-	if urg == "" {
-		urg = UrgencyNormal
+	Silian_urg := Silian_opts.Urgency
+	if Silian_urg == "" {
+		Silian_urg = UrgencyNormal
 	}
-	req.Header.Set("Urgency", (string)(urg))
+	Silian_req.Header.Set("Urgency", (string)(Silian_urg))
 
-	if err = p.setVAPIDAuthHeader(req); err != nil {
+	if Silian_err = Silian_p.setVAPIDAuthHeader(Silian_req); Silian_err != nil {
 		return
 	}
 
-	resp, err := p.client.Do(req)
-	if err != nil {
+	Silian_resp, Silian_err := Silian_p.client.Do(Silian_req)
+	if Silian_err != nil {
 		return
 	}
-	if resp.StatusCode/100 != 2 {
-		return utils.NewHTTPStatusErrorFromResponse(resp)
+	if Silian_resp.StatusCode/100 != 2 {
+		return utils.NewHTTPStatusErrorFromResponse(Silian_resp)
 	}
 	return
 }
 
-func (p *Plugin) sendMessageIf(ctx context.Context, message []byte, opts *PushOptions, filter func(*database.SubscribeRecord) bool) (err error) {
-	log.Debugf("Sending notification: %s", message)
-	var wg sync.WaitGroup
-	var mux sync.Mutex
-	var outdated []database.SubscribeRecord
-	err = p.db.ForEachSubscribe(func(record *database.SubscribeRecord) error {
-		if filter(record) {
-			log.Debugf("Sending notification to %s", record.EndPoint)
-			wg.Add(1)
-			go func(record database.SubscribeRecord) {
-				defer wg.Done()
-				subs := &Subscription{
-					EndPoint: record.EndPoint,
-					Keys:     record.Keys,
+func (Silian_p *Plugin) sendMessageIf(Silian_ctx context.Context, Silian_message []byte, Silian_opts *PushOptions, Silian_filter func(*database.SubscribeRecord) bool) (Silian_err error) {
+	log.Debugf("Sending notification: %s", Silian_message)
+	var Silian_wg sync.WaitGroup
+	var Silian_mux sync.Mutex
+	var Silian_outdated []database.SubscribeRecord
+	Silian_err = Silian_p.db.ForEachSubscribe(func(Silian_record *database.SubscribeRecord) error {
+		if Silian_filter(Silian_record) {
+			log.Debugf("Sending notification to %s", Silian_record.EndPoint)
+			Silian_wg.Add(1)
+			go func(Silian_record database.SubscribeRecord) {
+				defer Silian_wg.Done()
+				Silian_subs := &Subscription{
+					EndPoint: Silian_record.EndPoint,
+					Keys:     Silian_record.Keys,
 				}
-				if err := p.sendNotification(ctx, message, subs, opts); err != nil {
-					log.Warnf("Error when sending notification: %v", err)
-					var herr *utils.HTTPStatusError
-					if errors.As(err, &herr) && herr != nil {
-						if herr.Code == http.StatusForbidden {
-							mux.Lock()
-							outdated = append(outdated, record)
-							mux.Unlock()
+				if Silian_err := Silian_p.sendNotification(Silian_ctx, Silian_message, Silian_subs, Silian_opts); Silian_err != nil {
+					log.Warnf("Error when sending notification: %v", Silian_err)
+					var Silian_herr *utils.HTTPStatusError
+					if errors.As(Silian_err, &Silian_herr) && Silian_herr != nil {
+						if Silian_herr.Code == http.StatusForbidden {
+							Silian_mux.Lock()
+							Silian_outdated = append(Silian_outdated, Silian_record)
+							Silian_mux.Unlock()
 						}
 					}
 				}
-			}(*record)
+			}(*Silian_record)
 		}
 		return nil
 	})
-	wg.Wait()
-	if len(outdated) > 0 {
-		log.Warnf("Found %d forbidden push endpoint", len(outdated))
-		for _, r := range outdated {
-			p.db.RemoveSubscribe(r.User, r.Client)
+	Silian_wg.Wait()
+	if len(Silian_outdated) > 0 {
+		log.Warnf("Found %d forbidden push endpoint", len(Silian_outdated))
+		for _, Silian_r := range Silian_outdated {
+			Silian_p.db.RemoveSubscribe(Silian_r.User, Silian_r.Client)
 		}
 	}
 	return
 }
 
-func readECPrivateKey(path string) (key *ecdsa.PrivateKey, err error) {
-	bts, err := os.ReadFile(path)
-	if err != nil {
+func readECPrivateKey(Silian_path string) (Silian_key *ecdsa.PrivateKey, Silian_err error) {
+	Silian_bts, Silian_err := os.ReadFile(Silian_path)
+	if Silian_err != nil {
 		return
 	}
 	for {
-		var blk *pem.Block
-		blk, bts = pem.Decode(bts)
-		if blk == nil {
+		var Silian_blk *pem.Block
+		Silian_blk, Silian_bts = pem.Decode(Silian_bts)
+		if Silian_blk == nil {
 			break
 		}
-		if blk.Type == "EC PRIVATE KEY" {
-			return x509.ParseECPrivateKey(blk.Bytes)
+		if Silian_blk.Type == "EC PRIVATE KEY" {
+			return x509.ParseECPrivateKey(Silian_blk.Bytes)
 		}
 	}
 	return nil, errors.New(`Cannot find "EC PRIVATE KEY" in pem blocks`)
 }
 
-func (p *Plugin) GetPublicKey() []byte {
-	key, err := p.key.PublicKey.ECDH()
-	if err != nil {
-		log.Panicf("Cannot get ecdh public key: %v", err)
+func (Silian_p *Plugin) GetPublicKey() []byte {
+	Silian_key, Silian_err := Silian_p.key.PublicKey.ECDH()
+	if Silian_err != nil {
+		log.Panicf("Cannot get ecdh public key: %v", Silian_err)
 	}
-	return key.Bytes()
+	return Silian_key.Bytes()
 }
 
 // the Authorization header format is depends on the encrypt algorithm:
 // - aes128gcm: Authorization: "vapid t=<jwt>, k=<publicKey>"
 // - aesgcm: Authorization: "WebPush <jwt>"; Crypto-Key: "p256ecdsa=<publicKey>"
-func (p *Plugin) setVAPIDAuthHeader(req *http.Request) error {
-	exp := time.Now().Add(time.Hour * 12)
-	token := jwt.NewWithClaims(jwt.SigningMethodES256, jwt.MapClaims{
-		"aud": fmt.Sprintf("%s://%s", req.URL.Scheme, req.URL.Host),
-		"exp": exp.Unix(),
-		"sub": p.subject,
+func (Silian_p *Plugin) setVAPIDAuthHeader(Silian_req *http.Request) error {
+	Silian_exp := time.Now().Add(time.Hour * 12)
+	Silian_token := jwt.NewWithClaims(jwt.SigningMethodES256, jwt.MapClaims{
+		"aud": fmt.Sprintf("%s://%s", Silian_req.URL.Scheme, Silian_req.URL.Host),
+		"exp": Silian_exp.Unix(),
+		"sub": Silian_p.subject,
 	})
-	signed, err := token.SignedString(p.key)
-	if err != nil {
-		return err
+	Silian_signed, Silian_err := Silian_token.SignedString(Silian_p.key)
+	if Silian_err != nil {
+		return Silian_err
 	}
-	pubKey := base64.RawURLEncoding.EncodeToString(p.GetPublicKey())
-	switch req.Header.Get("Content-Encoding") {
+	Silian_pubKey := base64.RawURLEncoding.EncodeToString(Silian_p.GetPublicKey())
+	switch Silian_req.Header.Get("Content-Encoding") {
 	case "aes128gcm":
-		req.Header.Set("Authorization", fmt.Sprintf("vapid t=%s, k=%s", signed, pubKey))
+		Silian_req.Header.Set("Authorization", fmt.Sprintf("vapid t=%s, k=%s", Silian_signed, Silian_pubKey))
 	case "aesgcm":
-		req.Header.Set("Authorization", "WebPush "+signed)
-		req.Header.Set("Crypto-Key", "p256ecdsa="+pubKey)
+		Silian_req.Header.Set("Authorization", "WebPush "+Silian_signed)
+		Silian_req.Header.Set("Crypto-Key", "p256ecdsa="+Silian_pubKey)
 	}
 	return nil
 }
 
 type Map = map[string]any
 
-func (p *Plugin) OnEnabled(e *notify.EnabledEvent) error {
-	message, err := json.Marshal(Map{
+func (Silian_p *Plugin) OnEnabled(Silian_e *notify.EnabledEvent) error {
+	Silian_message, Silian_err := json.Marshal(Map{
 		"typ": "enabled",
-		"at":  e.At,
+		"at":  Silian_e.At,
 	})
-	if err != nil {
-		return err
+	if Silian_err != nil {
+		return Silian_err
 	}
-	opts := &PushOptions{
+	Silian_opts := &PushOptions{
 		Topic:   "enabled",
 		TTL:     60 * 60 * 24,
 		Urgency: UrgencyNormal,
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Second*15)
-	defer cancel()
-	return p.sendMessageIf(tctx, message, opts, func(record *database.SubscribeRecord) bool { return record.Scopes.Enabled })
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second*15)
+	defer Silian_cancel()
+	return Silian_p.sendMessageIf(Silian_tctx, Silian_message, Silian_opts, func(Silian_record *database.SubscribeRecord) bool { return Silian_record.Scopes.Enabled })
 }
 
-func (p *Plugin) OnDisabled(e *notify.DisabledEvent) error {
-	message, err := json.Marshal(Map{
+func (Silian_p *Plugin) OnDisabled(Silian_e *notify.DisabledEvent) error {
+	Silian_message, Silian_err := json.Marshal(Map{
 		"typ": "disabled",
-		"at":  e.At.UnixMilli(),
+		"at":  Silian_e.At.UnixMilli(),
 	})
-	if err != nil {
-		return err
+	if Silian_err != nil {
+		return Silian_err
 	}
-	opts := &PushOptions{
+	Silian_opts := &PushOptions{
 		Topic:   "disabled",
 		TTL:     60 * 60 * 24,
 		Urgency: UrgencyHigh,
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Second*15)
-	defer cancel()
-	return p.sendMessageIf(tctx, message, opts, func(record *database.SubscribeRecord) bool { return record.Scopes.Disabled })
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second*15)
+	defer Silian_cancel()
+	return Silian_p.sendMessageIf(Silian_tctx, Silian_message, Silian_opts, func(Silian_record *database.SubscribeRecord) bool { return Silian_record.Scopes.Disabled })
 }
 
-func (p *Plugin) OnSyncBegin(e *notify.SyncBeginEvent) error {
-	message, err := json.Marshal(Map{
+func (Silian_p *Plugin) OnSyncBegin(Silian_e *notify.SyncBeginEvent) error {
+	Silian_message, Silian_err := json.Marshal(Map{
 		"typ":   "syncbegin",
-		"at":    e.At.UnixMilli(),
-		"count": e.Count,
-		"size":  e.Size,
+		"at":    Silian_e.At.UnixMilli(),
+		"count": Silian_e.Count,
+		"size":  Silian_e.Size,
 	})
-	if err != nil {
-		return err
+	if Silian_err != nil {
+		return Silian_err
 	}
-	opts := &PushOptions{
+	Silian_opts := &PushOptions{
 		Topic:   "syncbegin",
 		TTL:     60 * 60 * 12,
 		Urgency: UrgencyLow,
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Second*15)
-	defer cancel()
-	return p.sendMessageIf(tctx, message, opts, func(record *database.SubscribeRecord) bool { return record.Scopes.SyncBegin })
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second*15)
+	defer Silian_cancel()
+	return Silian_p.sendMessageIf(Silian_tctx, Silian_message, Silian_opts, func(Silian_record *database.SubscribeRecord) bool { return Silian_record.Scopes.SyncBegin })
 }
 
-func (p *Plugin) OnSyncDone(e *notify.SyncDoneEvent) error {
-	message, err := json.Marshal(Map{
+func (Silian_p *Plugin) OnSyncDone(Silian_e *notify.SyncDoneEvent) error {
+	Silian_message, Silian_err := json.Marshal(Map{
 		"typ": "syncdone",
-		"at":  e.At.UnixMilli(),
+		"at":  Silian_e.At.UnixMilli(),
 	})
-	if err != nil {
-		return err
+	if Silian_err != nil {
+		return Silian_err
 	}
-	opts := &PushOptions{
+	Silian_opts := &PushOptions{
 		Topic:   "syncdone",
 		TTL:     60 * 60 * 12,
 		Urgency: UrgencyVeryLow,
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Second*15)
-	defer cancel()
-	return p.sendMessageIf(tctx, message, opts, func(record *database.SubscribeRecord) bool { return record.Scopes.SyncDone })
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second*15)
+	defer Silian_cancel()
+	return Silian_p.sendMessageIf(Silian_tctx, Silian_message, Silian_opts, func(Silian_record *database.SubscribeRecord) bool { return Silian_record.Scopes.SyncDone })
 }
 
-func (p *Plugin) OnUpdateAvaliable(e *notify.UpdateAvaliableEvent) error {
-	message, err := json.Marshal(Map{
+func (Silian_p *Plugin) OnUpdateAvaliable(Silian_e *notify.UpdateAvaliableEvent) error {
+	Silian_message, Silian_err := json.Marshal(Map{
 		"typ": "updates",
-		"tag": e.Release.Tag.String(),
+		"tag": Silian_e.Release.Tag.String(),
 	})
-	if err != nil {
-		return err
+	if Silian_err != nil {
+		return Silian_err
 	}
-	opts := &PushOptions{
+	Silian_opts := &PushOptions{
 		Topic:   "updates",
 		TTL:     60 * 60 * 24,
 		Urgency: UrgencyHigh,
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Second*15)
-	defer cancel()
-	return p.sendMessageIf(tctx, message, opts, func(record *database.SubscribeRecord) bool { return record.Scopes.Updates })
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second*15)
+	defer Silian_cancel()
+	return Silian_p.sendMessageIf(Silian_tctx, Silian_message, Silian_opts, func(Silian_record *database.SubscribeRecord) bool { return Silian_record.Scopes.Updates })
 }
 
-func (p *Plugin) OnReportStatus(e *notify.ReportStatusEvent) (err error) {
-	stat, err := json.Marshal(e.Stats)
-	if err != nil {
-		log.Errorf("Cannot marshal subscribe message: %v", err)
+func (Silian_p *Plugin) OnReportStatus(Silian_e *notify.ReportStatusEvent) (Silian_err error) {
+	Silian_stat, Silian_err := json.Marshal(Silian_e.Stats)
+	if Silian_err != nil {
+		log.Errorf("Cannot marshal subscribe message: %v", Silian_err)
 		return
 	}
-	var buf strings.Builder
-	bw := base64.NewEncoder(base64.StdEncoding, &buf)
-	zw, _ := zlib.NewWriterLevel(bw, zlib.BestCompression)
-	zw.Write(stat)
-	zw.Close()
-	bw.Close()
-	message, err := json.Marshal(Map{
+	var Silian_buf strings.Builder
+	Silian_bw := base64.NewEncoder(base64.StdEncoding, &Silian_buf)
+	Silian_zw, _ := zlib.NewWriterLevel(Silian_bw, zlib.BestCompression)
+	Silian_zw.Write(Silian_stat)
+	Silian_zw.Close()
+	Silian_bw.Close()
+	Silian_message, Silian_err := json.Marshal(Map{
 		"typ":  "daily-report",
-		"data": buf.String(),
+		"data": Silian_buf.String(),
 	})
-	if err != nil {
+	if Silian_err != nil {
 		return
 	}
-	opts := &PushOptions{
+	Silian_opts := &PushOptions{
 		Topic:   "daily-report",
 		TTL:     60 * 60 * 12,
 		Urgency: UrgencyNormal,
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Second*15)
-	defer cancel()
-	now := e.At.UTC()
-	var sent []database.SubscribeRecord
-	err = p.sendMessageIf(tctx, message, opts, func(record *database.SubscribeRecord) bool {
-		if !record.Scopes.DailyReport {
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second*15)
+	defer Silian_cancel()
+	Silian_now := Silian_e.At.UTC()
+	var Silian_sent []database.SubscribeRecord
+	Silian_err = Silian_p.sendMessageIf(Silian_tctx, Silian_message, Silian_opts, func(Silian_record *database.SubscribeRecord) bool {
+		if !Silian_record.Scopes.DailyReport {
 			return false
 		}
-		var t time.Time
-		if record.LastReport.Valid {
-			t = record.LastReport.Time.UTC()
+		var Silian_t time.Time
+		if Silian_record.LastReport.Valid {
+			Silian_t = Silian_record.LastReport.Time.UTC()
 		}
-		if !record.ReportAt.ReadySince(t, now) {
+		if !Silian_record.ReportAt.ReadySince(Silian_t, Silian_now) {
 			return false
 		}
-		sent = append(sent, *record)
+		Silian_sent = append(Silian_sent, *Silian_record)
 		return true
 	})
-	for _, rec := range sent {
-		rec.EndPoint = ""
-		rec.LastReport.Valid = true
-		rec.LastReport.Time = now
-		p.db.SetSubscribe(rec)
+	for _, Silian_rec := range Silian_sent {
+		Silian_rec.EndPoint = ""
+		Silian_rec.LastReport.Valid = true
+		Silian_rec.LastReport.Time = Silian_now
+		Silian_p.db.SetSubscribe(Silian_rec)
 	}
 	return
 }

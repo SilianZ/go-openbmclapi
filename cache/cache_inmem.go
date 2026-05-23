@@ -37,32 +37,32 @@ func NewInMemCache() *InMemCache {
 	}
 }
 
-func (c *InMemCache) Set(key string, value string, opt CacheOpt) {
-	c.cache.Set(key, value, opt.Expiration)
+func (Silian_c *InMemCache) Set(Silian_key string, Silian_value string, Silian_opt CacheOpt) {
+	Silian_c.cache.Set(Silian_key, Silian_value, Silian_opt.Expiration)
 }
 
-func (c *InMemCache) Get(key string) (value string, ok bool) {
-	v, ok := c.cache.Get(key)
-	if !ok {
+func (Silian_c *InMemCache) Get(Silian_key string) (Silian_value string, Silian_ok bool) {
+	Silian_v, Silian_ok := Silian_c.cache.Get(Silian_key)
+	if !Silian_ok {
 		return "", false
 	}
-	value, ok = v.(string)
+	Silian_value, Silian_ok = Silian_v.(string)
 	return
 }
 
-func (c *InMemCache) SetBytes(key string, value []byte, opt CacheOpt) {
-	c.cache.Set(key, value, opt.Expiration)
+func (Silian_c *InMemCache) SetBytes(Silian_key string, Silian_value []byte, Silian_opt CacheOpt) {
+	Silian_c.cache.Set(Silian_key, Silian_value, Silian_opt.Expiration)
 }
 
-func (c *InMemCache) GetBytes(key string) (value []byte, ok bool) {
-	v, ok := c.cache.Get(key)
-	if !ok {
+func (Silian_c *InMemCache) GetBytes(Silian_key string) (Silian_value []byte, Silian_ok bool) {
+	Silian_v, Silian_ok := Silian_c.cache.Get(Silian_key)
+	if !Silian_ok {
 		return nil, false
 	}
-	value, ok = v.([]byte)
+	Silian_value, Silian_ok = Silian_v.([]byte)
 	return
 }
 
-func (c *InMemCache) Delete(key string) {
-	c.cache.Delete(key)
+func (Silian_c *InMemCache) Delete(Silian_key string) {
+	Silian_c.cache.Delete(Silian_key)
 }

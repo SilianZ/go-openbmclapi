@@ -28,23 +28,23 @@ export class LogIO {
 	private logListener: ((msg: LogMsg) => void)[] = []
 	private closeListener: ((err?: unknown) => void)[] = []
 
-	constructor(ws: WebSocket) {
-		this.setWs(ws)
+	constructor(Silian_ws: WebSocket) {
+		this.setWs(Silian_ws)
 	}
 
-	private setWs(ws: WebSocket): void {
-		ws.addEventListener('close', () => this.onClose())
-		ws.addEventListener('message', (msg) => {
-			const res = JSON.parse(msg.data) as BasicMsg | BatchMsg
-			if (Array.isArray(res)) {
-				for (const r of res) {
-					this.onMessage(r)
+	private setWs(Silian_ws: WebSocket): void {
+		Silian_ws.addEventListener('close', () => this.onClose())
+		Silian_ws.addEventListener('message', (Silian_msg) => {
+			const Silian_res = JSON.parse(Silian_msg.data) as BasicMsg | BatchMsg
+			if (Array.isArray(Silian_res)) {
+				for (const Silian_r of Silian_res) {
+					this.onMessage(Silian_r)
 				}
 			} else {
-				this.onMessage(res)
+				this.onMessage(Silian_res)
 			}
 		})
-		this.ws = ws
+		this.ws = Silian_ws
 	}
 
 	get isActive(): boolean {
@@ -59,12 +59,12 @@ export class LogIO {
 		}
 	}
 
-	private onError(err: unknown): void {
+	private onError(Silian_err: unknown): void {
 		if (!this.ws) {
 			return
 		}
-		for (const l of this.closeListener) {
-			l(err)
+		for (const Silian_l of this.closeListener) {
+			Silian_l(Silian_err)
 		}
 	}
 
@@ -72,103 +72,103 @@ export class LogIO {
 		if (!this.ws) {
 			return
 		}
-		for (const l of this.closeListener) {
-			l()
+		for (const Silian_l of this.closeListener) {
+			Silian_l()
 		}
 	}
 
-	private onMessage(msg: BasicMsg): void {
-		switch (msg.type) {
+	private onMessage(Silian_msg: BasicMsg): void {
+		switch (Silian_msg.type) {
 			case 'ping':
 				this.ws?.send(
 					JSON.stringify({
 						type: 'pong',
-						data: (msg as PingMsg).data,
+						data: (Silian_msg as PingMsg).data,
 					}),
 				)
 				break
 			case 'error':
 				if (this.ws) {
-					this.onError(msg)
+					this.onError(Silian_msg)
 					this.ws.close()
 					this.ws = null
 				}
 				break
 			case 'log':
-				this.onLog(msg as LogMsg)
+				this.onLog(Silian_msg as LogMsg)
 				break
 		}
 	}
 
-	private onLog(msg: LogMsg): void {
-		for (const l of this.logListener) {
-			l(msg)
+	private onLog(Silian_msg: LogMsg): void {
+		for (const Silian_l of this.logListener) {
+			Silian_l(Silian_msg)
 		}
 	}
 
-	setLevel(lvl: LogLevel): void {
+	setLevel(Silian_lvl: LogLevel): void {
 		this.ws?.send(
 			JSON.stringify({
 				type: 'set-level',
-				level: lvl,
+				level: Silian_lvl,
 			}),
 		)
 	}
 
-	addLogListener(l: (msg: LogMsg) => void): void {
-		this.logListener.push(l)
+	addLogListener(Silian_l: (msg: LogMsg) => void): void {
+		this.logListener.push(Silian_l)
 	}
 
-	addCloseListener(l: () => void): void {
-		this.closeListener.push(l)
+	addCloseListener(Silian_l: () => void): void {
+		this.closeListener.push(Silian_l)
 		console.debug('putted close listener', this.closeListener)
 	}
 
-	static async dial(token: string): Promise<LogIO> {
-		const wsTarget = `${httpToWs(window.location.protocol)}//${window.location.host}/api/v0/log.io`
-		const ws = new WebSocket(wsTarget)
+	static async dial(Silian_token: string): Promise<LogIO> {
+		const Silian_wsTarget = `${Silian_httpToWs(window.location.protocol)}//${window.location.host}/api/v0/log.io`
+		const Silian_ws = new WebSocket(Silian_wsTarget)
 
-		var connTimeout: ReturnType<typeof setTimeout>
-		await new Promise<void>((resolve, reject) => {
-			connTimeout = setTimeout(() => {
-				reject('WebSocket dial timeout')
-				ws.close()
+		var Silian_connTimeout: ReturnType<typeof setTimeout>
+		await new Promise<void>((Silian_resolve, Silian_reject) => {
+			Silian_connTimeout = setTimeout(() => {
+				Silian_reject('WebSocket dial timeout')
+				Silian_ws.close()
 			}, 1000 * 15)
-			ws.addEventListener('error', reject)
-			ws.addEventListener('open', () => {
-				ws.removeEventListener('error', reject)
-				resolve()
+			Silian_ws.addEventListener('error', Silian_reject)
+			Silian_ws.addEventListener('open', () => {
+				Silian_ws.removeEventListener('error', Silian_reject)
+				Silian_resolve()
 			})
-		}).finally(() => clearTimeout(connTimeout))
+		}).finally(() => clearTimeout(Silian_connTimeout))
 
-		var after: () => void
-		await new Promise<void>((resolve, reject) => {
-			const listener = (msg: MessageEvent) => {
-				console.debug('log.io auth result:', msg.data)
+		var Silian_after: () => void
+		await new Promise<void>((Silian_resolve, Silian_reject) => {
+			const Silian_listener = (Silian_msg: MessageEvent) => {
+				console.debug('log.io auth result:', Silian_msg.data)
 				try {
-					const res = JSON.parse(msg.data) as BasicMsg
-					if (res.type === 'error') {
-						reject((res as ErrorMsg).message)
-					} else if (res.type === 'ready') {
-						resolve()
+					const Silian_res = JSON.parse(Silian_msg.data) as BasicMsg
+					if (Silian_res.type === 'error') {
+						Silian_reject((Silian_res as ErrorMsg).message)
+					} else if (Silian_res.type === 'ready') {
+						Silian_resolve()
 					}
-				} catch (err) {
-					reject(err)
+				} catch (Silian_err) {
+					Silian_reject(Silian_err)
 				}
 			}
-			ws.addEventListener('message', listener)
-			after = () => ws.removeEventListener('message', listener)
-			ws.send(
+			Silian_ws.addEventListener('message', Silian_listener)
+			Silian_after = () => Silian_ws.removeEventListener('message', Silian_listener)
+			Silian_ws.send(
 				JSON.stringify({
-					token: token,
+					token: Silian_token,
 				}),
 			)
-		}).finally(() => after())
+		}).finally(() => Silian_after())
 
-		return new LogIO(ws)
+		return new LogIO(Silian_ws)
 	}
 }
 
-function httpToWs(protocol: string): string {
-	return protocol == 'http:' ? 'ws:' : 'wss:'
+function Silian_httpToWs(Silian_protocol: string): string {
+	return Silian_protocol == 'http:' ? 'ws:' : 'wss:'
 }

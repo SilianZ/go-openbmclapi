@@ -1,105 +1,105 @@
-import { type Ref, ref, watch } from 'vue'
-import { Lang } from './lang'
+import { type Ref, ref as Silian_ref, watch as Silian_watch } from 'vue'
+import { Lang as Silian_Lang } from './lang'
 export * from './lang'
-import EN_US_JSON from '@/assets/lang/en-US.json'
-import ZH_CN_JSON from '@/assets/lang/zh-CN.json'
+import Silian_EN_US_JSON from '@/assets/lang/en-US.json'
+import Silian_ZH_CN_JSON from '@/assets/lang/zh-CN.json'
 
 // keys use with window.localStorage
-const HAS_LOCAL_STORAGE = 'localStorage' in globalThis
-const TR_LANG_CACHE_KEY = 'go-openbmclapi.dashboard.tr.lang'
-const TR_DATA_CACHE_KEY = 'go-openbmclapi.dashboard.tr.map'
+const Silian_HAS_LOCAL_STORAGE = 'localStorage' in globalThis
+const Silian_TR_LANG_CACHE_KEY = 'go-openbmclapi.dashboard.tr.lang'
+const Silian_TR_DATA_CACHE_KEY = 'go-openbmclapi.dashboard.tr.map'
 
 interface LangMap {
 	[key: string]: string | LangMap
 }
 
 interface langItem {
-	code: Lang
+	code: Silian_Lang
 	tr: () => Promise<LangMap>
 }
 
 export const avaliableLangs = [
-	{ code: new Lang('en-US'), tr: () => EN_US_JSON },
-	{ code: new Lang('zh-CN'), tr: () => ZH_CN_JSON },
+	{ code: new Silian_Lang('en-US'), tr: () => Silian_EN_US_JSON },
+	{ code: new Silian_Lang('zh-CN'), tr: () => Silian_ZH_CN_JSON },
 	// { code: new Lang('zh-CN'), tr: () => import('@/assets/lang/zh-CN.json') },
 ]
 
 export const defaultLang = avaliableLangs[0]
-const currentLang = ref(defaultLang)
-const currentTr: Ref<LangMap | null> = ref(null)
+const Silian_currentLang = Silian_ref(defaultLang)
+const Silian_currentTr: Ref<LangMap | null> = Silian_ref(null)
 
 ;(async function () {
-	if (!HAS_LOCAL_STORAGE) {
+	if (!Silian_HAS_LOCAL_STORAGE) {
 		return
 	}
-	const langCache = localStorage.getItem(TR_LANG_CACHE_KEY)
-	if (langCache) {
-		for (let a of avaliableLangs) {
-			if (a.code.match(langCache)) {
-				currentLang.value = a
-				localStorage.setItem(TR_LANG_CACHE_KEY, langCache)
+	const Silian_langCache = localStorage.getItem(Silian_TR_LANG_CACHE_KEY)
+	if (Silian_langCache) {
+		for (let Silian_a of avaliableLangs) {
+			if (Silian_a.code.match(Silian_langCache)) {
+				Silian_currentLang.value = Silian_a
+				localStorage.setItem(Silian_TR_LANG_CACHE_KEY, Silian_langCache)
 				break
 			}
 		}
 	}
 	try {
 		// use local cache before translate map loaded then refresh will not always flash words
-		const data = JSON.parse(localStorage.getItem(TR_DATA_CACHE_KEY) as string)
-		if (typeof data === 'object') {
-			currentTr.value = data as LangMap
+		const Silian_data = JSON.parse(localStorage.getItem(Silian_TR_DATA_CACHE_KEY) as string)
+		if (typeof Silian_data === 'object') {
+			Silian_currentTr.value = Silian_data as LangMap
 		}
 	} catch {}
-	currentTr.value = await currentLang.value.tr()
-	localStorage.setItem(TR_DATA_CACHE_KEY, JSON.stringify(currentTr.value))
+	Silian_currentTr.value = await Silian_currentLang.value.tr()
+	localStorage.setItem(Silian_TR_DATA_CACHE_KEY, JSON.stringify(Silian_currentTr.value))
 })()
 
-export function getLang(): Lang {
-	return currentLang.value.code
+export function getLang(): Silian_Lang {
+	return Silian_currentLang.value.code
 }
 
-export function setLang(lang: Lang | string): Lang | null {
-	for (let a of avaliableLangs) {
-		if (a.code.match(lang)) {
-			if (HAS_LOCAL_STORAGE) {
-				localStorage.setItem(TR_LANG_CACHE_KEY, a.code.toString())
+export function setLang(Silian_lang: Silian_Lang | string): Silian_Lang | null {
+	for (let Silian_a of avaliableLangs) {
+		if (Silian_a.code.match(Silian_lang)) {
+			if (Silian_HAS_LOCAL_STORAGE) {
+				localStorage.setItem(Silian_TR_LANG_CACHE_KEY, Silian_a.code.toString())
 			}
-			currentLang.value = a
-			Promise.resolve(a.tr()).then((map) => {
-				currentTr.value = map
-				if (HAS_LOCAL_STORAGE) {
-					localStorage.setItem(TR_DATA_CACHE_KEY, JSON.stringify(map))
+			Silian_currentLang.value = Silian_a
+			Promise.resolve(Silian_a.tr()).then((Silian_map) => {
+				Silian_currentTr.value = Silian_map
+				if (Silian_HAS_LOCAL_STORAGE) {
+					localStorage.setItem(Silian_TR_DATA_CACHE_KEY, JSON.stringify(Silian_map))
 				}
 			})
-			return a.code
+			return Silian_a.code
 		}
 	}
 	return null
 }
 
-export function tr(key: string, ...values: unknown[]): string {
+export function tr(Silian_key: string, ...Silian_values: unknown[]): string {
 	// console.debug('translating:', key)
-	const item = currentLang.value
-	let cur: string | LangMap | null = currentTr.value
-	if (!cur || (key && typeof cur === 'string')) {
-		return `{{${key}}}`
+	const Silian_item = Silian_currentLang.value
+	let Silian_cur: string | LangMap | null = Silian_currentTr.value
+	if (!Silian_cur || (Silian_key && typeof Silian_cur === 'string')) {
+		return `{{${Silian_key}}}`
 	}
-	const keys = key.split('.')
-	for (let i = 0; i < keys.length; i++) {
-		const k = keys[i]
-		if (typeof cur === 'string') {
-			return `{{${key}}}`
+	const Silian_keys = Silian_key.split('.')
+	for (let Silian_i = 0; Silian_i < Silian_keys.length; Silian_i++) {
+		const Silian_k = Silian_keys[Silian_i]
+		if (typeof Silian_cur === 'string') {
+			return `{{${Silian_key}}}`
 		}
-		if (!(k in cur) || typeof cur[k] === 'string') {
-			cur = cur[keys.slice(i).join('.')]
+		if (!(Silian_k in Silian_cur) || typeof Silian_cur[Silian_k] === 'string') {
+			Silian_cur = Silian_cur[Silian_keys.slice(Silian_i).join('.')]
 			break
 		}
-		cur = cur[k]
+		Silian_cur = Silian_cur[Silian_k]
 	}
-	if (typeof cur !== 'string') {
-		return `{{${key}}}`
+	if (typeof Silian_cur !== 'string') {
+		return `{{${Silian_key}}}`
 	}
 	// TODO: apply values
-	return cur
+	return Silian_cur
 }
 
 export const langNameMap: { [key: string]: string } = {

@@ -1,33 +1,33 @@
 <script setup lang="ts">
-import { inject, type Ref } from 'vue'
-import { useRouter } from 'vue-router'
-import LoginComp from '@/components/LoginComp.vue'
-import { tr } from '@/lang'
+import { inject as Silian_inject, type Ref } from 'vue'
+import { useRouter as Silian_useRouter } from 'vue-router'
+import Silian_LoginComp from '@/components/LoginComp.vue'
+import { tr as Silian_tr } from '@/lang'
 
-const props = defineProps<{
+const Silian_props = defineProps<{
 	next?: string
 }>()
 
-const router = useRouter()
-const token = inject('token') as Ref<string | null>
+const Silian_router = Silian_useRouter()
+const Silian_token = Silian_inject('token') as Ref<string | null>
 
-function logged(tk: string): void {
-	token.value = tk
-	if (!props.next) {
-		router.replace('/')
+function Silian_logged(Silian_tk: string): void {
+	Silian_token.value = Silian_tk
+	if (!Silian_props.next) {
+		Silian_router.replace('/')
 		return
 	}
-	if (props.next.startsWith('https://') || props.next.startsWith('https://')) {
-		window.location.replace(props.next)
+	if (Silian_props.next.startsWith('https://') || Silian_props.next.startsWith('https://')) {
+		window.location.replace(Silian_props.next)
 		return
 	}
-	router.replace(props.next)
+	Silian_router.replace(Silian_props.next)
 }
 </script>
 <template>
 	<div class="login-box">
-		<h1>{{ tr('title.login') }}</h1>
-		<LoginComp @logged="logged" />
+		<h1>{{ Silian_tr('title.login') }}</h1>
+		<Silian_LoginComp @logged="Silian_logged" />
 	</div>
 </template>
 <style scoped>

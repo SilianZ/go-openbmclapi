@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = withDefaults(
+const Silian_props = withDefaults(
 	defineProps<{
 		name?: string
 		tag?: string
@@ -10,60 +10,60 @@ const props = withDefaults(
 	},
 )
 
-const prefix = props.name
+const Silian_prefix = Silian_props.name
 
-function waitForAnimationFrame(): Promise<number> {
-	return new Promise((re) => requestAnimationFrame(re))
+function Silian_waitForAnimationFrame(): Promise<number> {
+	return new Promise((Silian_re) => requestAnimationFrame(Silian_re))
 }
 
-async function onenter(ele: Element) {
-	const elem = ele as HTMLElement
+async function Silian_onenter(Silian_ele: Element) {
+	const Silian_elem = Silian_ele as HTMLElement
 
-	elem.setAttribute('style', 'max-height: unset !important')
-	const width = window.getComputedStyle(elem).width
-	elem.style.width = width
-	elem.style.position = 'absolute'
-	elem.style.visibility = 'hidden'
-	elem.style.height = 'auto'
+	Silian_elem.setAttribute('style', 'max-height: unset !important')
+	const Silian_width = window.getComputedStyle(Silian_elem).width
+	Silian_elem.style.width = Silian_width
+	Silian_elem.style.position = 'absolute'
+	Silian_elem.style.visibility = 'hidden'
+	Silian_elem.style.height = 'auto'
 
-	const height = window.getComputedStyle(elem).height
-	elem.style.removeProperty('width')
-	elem.style.removeProperty('position')
-	elem.style.removeProperty('visibility')
-	elem.style.removeProperty('height')
-	elem.style.removeProperty('max-height')
-	elem.style.setProperty('--expanded-height', height)
+	const Silian_height = window.getComputedStyle(Silian_elem).height
+	Silian_elem.style.removeProperty('width')
+	Silian_elem.style.removeProperty('position')
+	Silian_elem.style.removeProperty('visibility')
+	Silian_elem.style.removeProperty('height')
+	Silian_elem.style.removeProperty('max-height')
+	Silian_elem.style.setProperty('--expanded-height', Silian_height)
 
-	elem.classList.add(prefix + '-enter-from')
-	await waitForAnimationFrame()
-	elem.classList.add(prefix + '-enter-active')
-	await waitForAnimationFrame()
-	elem.classList.remove(prefix + '-enter-from')
-	elem.classList.add(prefix + '-enter-to')
+	Silian_elem.classList.add(Silian_prefix + '-enter-from')
+	await Silian_waitForAnimationFrame()
+	Silian_elem.classList.add(Silian_prefix + '-enter-active')
+	await Silian_waitForAnimationFrame()
+	Silian_elem.classList.remove(Silian_prefix + '-enter-from')
+	Silian_elem.classList.add(Silian_prefix + '-enter-to')
 }
 
-async function onleave(ele: Element) {
-	const elem = ele as HTMLElement
+async function Silian_onleave(Silian_ele: Element) {
+	const Silian_elem = Silian_ele as HTMLElement
 
-	const height = window.getComputedStyle(elem).height
-	elem.style.setProperty('--expanded-height', height)
+	const Silian_height = window.getComputedStyle(Silian_elem).height
+	Silian_elem.style.setProperty('--expanded-height', Silian_height)
 
-	elem.classList.add(prefix + '-leave-from')
-	await waitForAnimationFrame()
-	elem.classList.add(prefix + '-leave-active')
-	await waitForAnimationFrame()
-	elem.classList.remove(prefix + '-leave-from')
-	elem.classList.add(prefix + '-leave-to')
+	Silian_elem.classList.add(Silian_prefix + '-leave-from')
+	await Silian_waitForAnimationFrame()
+	Silian_elem.classList.add(Silian_prefix + '-leave-active')
+	await Silian_waitForAnimationFrame()
+	Silian_elem.classList.remove(Silian_prefix + '-leave-from')
+	Silian_elem.classList.add(Silian_prefix + '-leave-to')
 }
 
-function onafter(ele: Element) {
-	const elem = ele as HTMLElement
+function Silian_onafter(Silian_ele: Element) {
+	const Silian_elem = Silian_ele as HTMLElement
 
-	elem.classList.remove(prefix + '-enter-active')
-	elem.classList.remove(prefix + '-enter-to')
-	elem.classList.remove(prefix + '-leave-active')
-	elem.classList.remove(prefix + '-leave-to')
-	elem.style.removeProperty('--expanded-height')
+	Silian_elem.classList.remove(Silian_prefix + '-enter-active')
+	Silian_elem.classList.remove(Silian_prefix + '-enter-to')
+	Silian_elem.classList.remove(Silian_prefix + '-leave-active')
+	Silian_elem.classList.remove(Silian_prefix + '-leave-to')
+	Silian_elem.style.removeProperty('--expanded-height')
 }
 </script>
 
@@ -71,12 +71,12 @@ function onafter(ele: Element) {
 	<TransitionGroup
 		name="expand"
 		class="transition-expand-group"
-		:moveClass="name"
-		:tag="tag"
-		@enter="onenter"
-		@after-enter="onafter"
-		@before-leave="onleave"
-		@after-leave="onafter"
+		:moveClass="Silian_props.name"
+		:tag="Silian_props.tag"
+		@enter="Silian_onenter"
+		@after-enter="Silian_onafter"
+		@before-leave="Silian_onleave"
+		@after-leave="Silian_onafter"
 	>
 		<slot />
 	</TransitionGroup>

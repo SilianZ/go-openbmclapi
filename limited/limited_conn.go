@@ -48,233 +48,233 @@ type RateController struct {
 	wroteCount   int
 }
 
-func NewRateController(maxConn int, readRate, writeRate int) *RateController {
+func NewRateController(Silian_maxConn int, Silian_readRate, Silian_writeRate int) *RateController {
 	return &RateController{
-		Semaphore:    NewSemaphore(maxConn),
+		Semaphore:    NewSemaphore(Silian_maxConn),
 		closeCh:      make(chan struct{}, 0),
-		readRate:     readRate,
+		readRate:     Silian_readRate,
 		minReadRate:  256,
-		writeRate:    writeRate,
+		writeRate:    Silian_writeRate,
 		minWriteRate: 256,
 	}
 }
 
-func (l *RateController) ReadRate() int {
-	return l.readRate
+func (Silian_l *RateController) ReadRate() int {
+	return Silian_l.readRate
 }
 
-func (l *RateController) SetReadRate(rate int) {
-	l.readRate = rate
-	if rate > 0 && rate < l.minReadRate {
-		l.minReadRate = rate
+func (Silian_l *RateController) SetReadRate(Silian_rate int) {
+	Silian_l.readRate = Silian_rate
+	if Silian_rate > 0 && Silian_rate < Silian_l.minReadRate {
+		Silian_l.minReadRate = Silian_rate
 	}
 }
 
-func (l *RateController) MinReadRate() int {
-	return l.minReadRate
+func (Silian_l *RateController) MinReadRate() int {
+	return Silian_l.minReadRate
 }
 
-func (l *RateController) SetMinReadRate(rate int) {
-	l.minReadRate = rate
+func (Silian_l *RateController) SetMinReadRate(Silian_rate int) {
+	Silian_l.minReadRate = Silian_rate
 }
 
-func (l *RateController) WriteRate() int {
-	return l.writeRate
+func (Silian_l *RateController) WriteRate() int {
+	return Silian_l.writeRate
 }
 
-func (l *RateController) SetWriteRate(rate int) {
-	l.writeRate = rate
-	if rate > 0 && rate < l.minWriteRate {
-		l.minWriteRate = rate
+func (Silian_l *RateController) SetWriteRate(Silian_rate int) {
+	Silian_l.writeRate = Silian_rate
+	if Silian_rate > 0 && Silian_rate < Silian_l.minWriteRate {
+		Silian_l.minWriteRate = Silian_rate
 	}
 }
 
-func (l *RateController) MinWriteRate() int {
-	return l.minWriteRate
+func (Silian_l *RateController) MinWriteRate() int {
+	return Silian_l.minWriteRate
 }
 
-func (l *RateController) SetMinWriteRate(rate int) {
-	l.minWriteRate = rate
+func (Silian_l *RateController) SetMinWriteRate(Silian_rate int) {
+	Silian_l.minWriteRate = Silian_rate
 }
 
-func (l *RateController) preRead(n int) int {
-	if n <= 0 {
-		return n
+func (Silian_l *RateController) preRead(Silian_n int) int {
+	if Silian_n <= 0 {
+		return Silian_n
 	}
-	readRate := l.readRate
-	if readRate <= 0 {
-		return n
-	}
-
-	l.rmux.Lock()
-	defer l.rmux.Unlock()
-
-	avgRate := readRate
-	if ln := l.Len(); ln > 0 {
-		avgRate /= ln
-	}
-	if n > avgRate {
-		n = avgRate
+	Silian_readRate := Silian_l.readRate
+	if Silian_readRate <= 0 {
+		return Silian_n
 	}
 
-	now := time.Now()
-	diff := time.Second - now.Sub(l.lastRead)
-	if diff <= 0 {
-		l.lastRead = now
-		l.preReadCount = 0
-		l.readCount = 0
+	Silian_l.rmux.Lock()
+	defer Silian_l.rmux.Unlock()
+
+	Silian_avgRate := Silian_readRate
+	if Silian_ln := Silian_l.Len(); Silian_ln > 0 {
+		Silian_avgRate /= Silian_ln
 	}
-	if l.preReadCount >= readRate {
-		m := l.minReadRate
-		if m > n {
-			m = n
+	if Silian_n > Silian_avgRate {
+		Silian_n = Silian_avgRate
+	}
+
+	Silian_now := time.Now()
+	Silian_diff := time.Second - Silian_now.Sub(Silian_l.lastRead)
+	if Silian_diff <= 0 {
+		Silian_l.lastRead = Silian_now
+		Silian_l.preReadCount = 0
+		Silian_l.readCount = 0
+	}
+	if Silian_l.preReadCount >= Silian_readRate {
+		Silian_m := Silian_l.minReadRate
+		if Silian_m > Silian_n {
+			Silian_m = Silian_n
 		}
-		return m
+		return Silian_m
 	}
-	l.preReadCount += n
-	return n
+	Silian_l.preReadCount += Silian_n
+	return Silian_n
 }
 
-func (l *RateController) afterRead(n int, less int) time.Duration {
-	readRate := l.readRate
-	if readRate <= 0 {
+func (Silian_l *RateController) afterRead(Silian_n int, Silian_less int) time.Duration {
+	Silian_readRate := Silian_l.readRate
+	if Silian_readRate <= 0 {
 		return 0
 	}
-	if n < 0 {
-		n = 0
+	if Silian_n < 0 {
+		Silian_n = 0
 	}
 
-	l.rmux.Lock()
-	defer l.rmux.Unlock()
+	Silian_l.rmux.Lock()
+	defer Silian_l.rmux.Unlock()
 
-	avgRate := readRate
-	if ln := l.Len(); ln > 0 {
-		avgRate /= ln
+	Silian_avgRate := Silian_readRate
+	if Silian_ln := Silian_l.Len(); Silian_ln > 0 {
+		Silian_avgRate /= Silian_ln
 	}
-	if n > avgRate {
-		n = avgRate
+	if Silian_n > Silian_avgRate {
+		Silian_n = Silian_avgRate
 	}
 
-	now := time.Now()
-	diff := time.Second - now.Sub(l.lastRead)
-	if diff <= 0 {
-		l.lastRead = now
-		l.preReadCount = 0
-		l.readCount = n
+	Silian_now := time.Now()
+	Silian_diff := time.Second - Silian_now.Sub(Silian_l.lastRead)
+	if Silian_diff <= 0 {
+		Silian_l.lastRead = Silian_now
+		Silian_l.preReadCount = 0
+		Silian_l.readCount = Silian_n
 	} else {
-		l.preReadCount -= less
-		l.readCount += n
+		Silian_l.preReadCount -= Silian_less
+		Silian_l.readCount += Silian_n
 	}
-	if n >= avgRate {
+	if Silian_n >= Silian_avgRate {
 		// TODO: replace the magic number
 		return time.Second
 	}
-	if l.readCount >= readRate {
-		return diff
+	if Silian_l.readCount >= Silian_readRate {
+		return Silian_diff
 	}
 	return 0
 }
 
-func (l *RateController) preWrite(n int) (int, time.Duration) {
-	if n <= 0 {
-		return n, 0
+func (Silian_l *RateController) preWrite(Silian_n int) (int, time.Duration) {
+	if Silian_n <= 0 {
+		return Silian_n, 0
 	}
-	writeRate := l.writeRate
-	if writeRate <= 0 {
-		return n, 0
+	Silian_writeRate := Silian_l.writeRate
+	if Silian_writeRate <= 0 {
+		return Silian_n, 0
 	}
 
-	l.wmux.Lock()
-	defer l.wmux.Unlock()
+	Silian_l.wmux.Lock()
+	defer Silian_l.wmux.Unlock()
 
-	now := time.Now()
-	diff := time.Second - now.Sub(l.lastWrite)
-	if diff <= 0 {
-		l.lastWrite = now
-		l.wroteCount = 0
-	} else if l.wroteCount >= writeRate {
-		m := l.minWriteRate
-		if m > n {
-			m = n
+	Silian_now := time.Now()
+	Silian_diff := time.Second - Silian_now.Sub(Silian_l.lastWrite)
+	if Silian_diff <= 0 {
+		Silian_l.lastWrite = Silian_now
+		Silian_l.wroteCount = 0
+	} else if Silian_l.wroteCount >= Silian_writeRate {
+		Silian_m := Silian_l.minWriteRate
+		if Silian_m > Silian_n {
+			Silian_m = Silian_n
 		}
-		return m, diff
+		return Silian_m, Silian_diff
 	}
-	if n > writeRate {
-		l.wroteCount += writeRate
-		return writeRate, time.Second
+	if Silian_n > Silian_writeRate {
+		Silian_l.wroteCount += Silian_writeRate
+		return Silian_writeRate, time.Second
 	}
-	l.wroteCount += n
-	return n, 0
+	Silian_l.wroteCount += Silian_n
+	return Silian_n, 0
 }
 
 // Close will interrupted the incoming operations
 // it will not close or interrupt the proxied connections and its operations
-func (l *RateController) Close() error {
-	if l.closed.CompareAndSwap(false, true) {
-		close(l.closeCh)
+func (Silian_l *RateController) Close() error {
+	if Silian_l.closed.CompareAndSwap(false, true) {
+		close(Silian_l.closeCh)
 	}
 	return nil
 }
 
-func (l *RateController) DoWithContext(ctx context.Context, operator func() (net.Conn, error)) (net.Conn, error) {
-	ctx, cancel := context.WithCancelCause(ctx)
-	defer cancel(nil)
+func (Silian_l *RateController) DoWithContext(Silian_ctx context.Context, Silian_operator func() (net.Conn, error)) (net.Conn, error) {
+	Silian_ctx, Silian_cancel := context.WithCancelCause(Silian_ctx)
+	defer Silian_cancel(nil)
 	go func() {
 		select {
-		case <-ctx.Done():
-		case <-l.closeCh:
-			cancel(net.ErrClosed)
+		case <-Silian_ctx.Done():
+		case <-Silian_l.closeCh:
+			Silian_cancel(net.ErrClosed)
 		}
 	}()
-	if !l.AcquireWithContext(ctx) {
-		return nil, context.Cause(ctx)
+	if !Silian_l.AcquireWithContext(Silian_ctx) {
+		return nil, context.Cause(Silian_ctx)
 	}
-	c, err := operator()
-	if err != nil {
-		l.Release()
-		return nil, err
+	Silian_c, Silian_err := Silian_operator()
+	if Silian_err != nil {
+		Silian_l.Release()
+		return nil, Silian_err
 	}
-	conn := &LimitedConn{Conn: c, controller: l}
-	return conn, nil
+	Silian_conn := &LimitedConn{Conn: Silian_c, controller: Silian_l}
+	return Silian_conn, nil
 }
 
-func (l *RateController) Do(operator func() (net.Conn, error)) (net.Conn, error) {
-	if !l.AcquireWithNotify(l.closeCh) {
+func (Silian_l *RateController) Do(Silian_operator func() (net.Conn, error)) (net.Conn, error) {
+	if !Silian_l.AcquireWithNotify(Silian_l.closeCh) {
 		return nil, net.ErrClosed
 	}
-	c, err := operator()
-	if err != nil {
-		l.Release()
-		return nil, err
+	Silian_c, Silian_err := Silian_operator()
+	if Silian_err != nil {
+		Silian_l.Release()
+		return nil, Silian_err
 	}
-	conn := &LimitedConn{Conn: c, controller: l}
-	return conn, nil
+	Silian_conn := &LimitedConn{Conn: Silian_c, controller: Silian_l}
+	return Silian_conn, nil
 }
 
-func (l *RateController) DoReader(operator func() (io.Reader, error)) (io.ReadCloser, error) {
-	if !l.AcquireWithNotify(l.closeCh) {
+func (Silian_l *RateController) DoReader(Silian_operator func() (io.Reader, error)) (io.ReadCloser, error) {
+	if !Silian_l.AcquireWithNotify(Silian_l.closeCh) {
 		return nil, net.ErrClosed
 	}
-	r, err := operator()
-	if err != nil {
-		l.Release()
-		return nil, err
+	Silian_r, Silian_err := Silian_operator()
+	if Silian_err != nil {
+		Silian_l.Release()
+		return nil, Silian_err
 	}
-	conn := &LimitedReader{Reader: r, controller: l}
-	return conn, nil
+	Silian_conn := &LimitedReader{Reader: Silian_r, controller: Silian_l}
+	return Silian_conn, nil
 }
 
-func (l *RateController) DoWriter(operator func() (io.Writer, error)) (io.WriteCloser, error) {
-	if !l.AcquireWithNotify(l.closeCh) {
+func (Silian_l *RateController) DoWriter(Silian_operator func() (io.Writer, error)) (io.WriteCloser, error) {
+	if !Silian_l.AcquireWithNotify(Silian_l.closeCh) {
 		return nil, net.ErrClosed
 	}
-	w, err := operator()
-	if err != nil {
-		l.Release()
-		return nil, err
+	Silian_w, Silian_err := Silian_operator()
+	if Silian_err != nil {
+		Silian_l.Release()
+		return nil, Silian_err
 	}
-	conn := &LimitedWriter{Writer: w, controller: l}
-	return conn, nil
+	Silian_conn := &LimitedWriter{Writer: Silian_w, controller: Silian_l}
+	return Silian_conn, nil
 }
 
 type LimitedReader struct {
@@ -287,30 +287,30 @@ type LimitedReader struct {
 
 var _ io.ReadCloser = (*LimitedReader)(nil)
 
-func (r *LimitedReader) Read(buf []byte) (n int, err error) {
-	if !r.readAfter.IsZero() {
-		now := time.Now()
-		if dur := r.readAfter.Sub(now); dur > 0 {
-			time.Sleep(dur)
+func (Silian_r *LimitedReader) Read(Silian_buf []byte) (Silian_n int, Silian_err error) {
+	if !Silian_r.readAfter.IsZero() {
+		Silian_now := time.Now()
+		if Silian_dur := Silian_r.readAfter.Sub(Silian_now); Silian_dur > 0 {
+			time.Sleep(Silian_dur)
 		}
 	}
-	m := r.controller.preRead(len(buf))
-	n, err = r.Reader.Read(buf[:m])
-	dur := r.controller.afterRead(n, m-n)
-	if dur > 0 {
-		r.readAfter = time.Now().Add(dur)
+	Silian_m := Silian_r.controller.preRead(len(Silian_buf))
+	Silian_n, Silian_err = Silian_r.Reader.Read(Silian_buf[:Silian_m])
+	Silian_dur := Silian_r.controller.afterRead(Silian_n, Silian_m-Silian_n)
+	if Silian_dur > 0 {
+		Silian_r.readAfter = time.Now().Add(Silian_dur)
 	} else {
-		r.readAfter = time.Time{}
+		Silian_r.readAfter = time.Time{}
 	}
 	return
 }
 
-func (r *LimitedReader) Close() error {
-	if r.closed.CompareAndSwap(false, true) {
-		r.controller.Release()
+func (Silian_r *LimitedReader) Close() error {
+	if Silian_r.closed.CompareAndSwap(false, true) {
+		Silian_r.controller.Release()
 	}
-	if c, ok := r.Reader.(io.Closer); ok {
-		return c.Close()
+	if Silian_c, Silian_ok := Silian_r.Reader.(io.Closer); Silian_ok {
+		return Silian_c.Close()
 	}
 	return nil
 }
@@ -328,28 +328,28 @@ var (
 	_ io.ReaderFrom  = (*LimitedWriter)(nil)
 )
 
-func (w *LimitedWriter) Write(buf []byte) (n int, err error) {
-	if len(buf) == 0 {
-		return w.Writer.Write(buf)
+func (Silian_w *LimitedWriter) Write(Silian_buf []byte) (Silian_n int, Silian_err error) {
+	if len(Silian_buf) == 0 {
+		return Silian_w.Writer.Write(Silian_buf)
 	}
-	var n0 int
-	for n < len(buf) {
-		if !w.writeAfter.IsZero() {
-			now := time.Now()
-			if dur := w.writeAfter.Sub(now); dur > 0 {
-				time.Sleep(dur)
+	var Silian_n0 int
+	for Silian_n < len(Silian_buf) {
+		if !Silian_w.writeAfter.IsZero() {
+			Silian_now := time.Now()
+			if Silian_dur := Silian_w.writeAfter.Sub(Silian_now); Silian_dur > 0 {
+				time.Sleep(Silian_dur)
 			}
 		}
-		m, dur := w.controller.preWrite(len(buf) - n)
-		if dur > 0 {
-			w.writeAfter = time.Now().Add(dur)
+		Silian_m, Silian_dur := Silian_w.controller.preWrite(len(Silian_buf) - Silian_n)
+		if Silian_dur > 0 {
+			Silian_w.writeAfter = time.Now().Add(Silian_dur)
 		} else {
-			w.writeAfter = time.Time{}
+			Silian_w.writeAfter = time.Time{}
 		}
-		if m > 0 {
-			n0, err = w.Writer.Write(buf[n : n+m])
-			n += n0
-			if err != nil {
+		if Silian_m > 0 {
+			Silian_n0, Silian_err = Silian_w.Writer.Write(Silian_buf[Silian_n : Silian_n+Silian_m])
+			Silian_n += Silian_n0
+			if Silian_err != nil {
 				return
 			}
 		}
@@ -358,59 +358,59 @@ func (w *LimitedWriter) Write(buf []byte) (n int, err error) {
 }
 
 // for zero copy
-func (w *LimitedWriter) ReadFrom(src io.Reader) (n int64, err error) {
-	if rf, ok := w.Writer.(io.ReaderFrom); ok {
-		return w.readFrom(rf, src)
+func (Silian_w *LimitedWriter) ReadFrom(Silian_src io.Reader) (Silian_n int64, Silian_err error) {
+	if Silian_rf, Silian_ok := Silian_w.Writer.(io.ReaderFrom); Silian_ok {
+		return Silian_w.readFrom(Silian_rf, Silian_src)
 	}
-	buf, free := utils.AllocBuf()
-	defer free()
-	return io.CopyBuffer(w.Writer, src, buf)
+	Silian_buf, Silian_free := utils.AllocBuf()
+	defer Silian_free()
+	return io.CopyBuffer(Silian_w.Writer, Silian_src, Silian_buf)
 }
 
-func (w *LimitedWriter) readFrom(rf io.ReaderFrom, src io.Reader) (n int64, err error) {
-	lr := &io.LimitedReader{
-		R: src,
+func (Silian_w *LimitedWriter) readFrom(Silian_rf io.ReaderFrom, Silian_src io.Reader) (Silian_n int64, Silian_err error) {
+	Silian_lr := &io.LimitedReader{
+		R: Silian_src,
 		N: 0,
 	}
-	remain, _ := utils.GetReaderRemainSize(src)
+	Silian_remain, _ := utils.GetReaderRemainSize(Silian_src)
 	for {
-		if !w.writeAfter.IsZero() {
-			now := time.Now()
-			if dur := w.writeAfter.Sub(now); dur > 0 {
-				time.Sleep(dur)
+		if !Silian_w.writeAfter.IsZero() {
+			Silian_now := time.Now()
+			if Silian_dur := Silian_w.writeAfter.Sub(Silian_now); Silian_dur > 0 {
+				time.Sleep(Silian_dur)
 			}
 		}
-		if remain <= 0 {
-			remain = (int64)(w.controller.minWriteRate)
+		if Silian_remain <= 0 {
+			Silian_remain = (int64)(Silian_w.controller.minWriteRate)
 		}
-		m, dur := w.controller.preWrite((int)(remain))
-		if dur > 0 {
-			w.writeAfter = time.Now().Add(dur)
+		Silian_m, Silian_dur := Silian_w.controller.preWrite((int)(Silian_remain))
+		if Silian_dur > 0 {
+			Silian_w.writeAfter = time.Now().Add(Silian_dur)
 		} else {
-			w.writeAfter = time.Time{}
+			Silian_w.writeAfter = time.Time{}
 		}
-		if m > 0 {
-			lr.N = (int64)(m)
-			var n0 int64
-			n0, err = rf.ReadFrom(lr)
-			n += n0
-			remain -= n0
-			if err != nil {
+		if Silian_m > 0 {
+			Silian_lr.N = (int64)(Silian_m)
+			var Silian_n0 int64
+			Silian_n0, Silian_err = Silian_rf.ReadFrom(Silian_lr)
+			Silian_n += Silian_n0
+			Silian_remain -= Silian_n0
+			if Silian_err != nil {
 				return
 			}
-			if lr.N > 0 {
+			if Silian_lr.N > 0 {
 				return
 			}
 		}
 	}
 }
 
-func (w *LimitedWriter) Close() error {
-	if w.closed.CompareAndSwap(false, true) {
-		w.controller.Release()
+func (Silian_w *LimitedWriter) Close() error {
+	if Silian_w.closed.CompareAndSwap(false, true) {
+		Silian_w.controller.Release()
 	}
-	if c, ok := w.Writer.(io.Closer); ok {
-		return c.Close()
+	if Silian_c, Silian_ok := Silian_w.Writer.(io.Closer); Silian_ok {
+		return Silian_c.Close()
 	}
 	return nil
 }
@@ -435,64 +435,64 @@ var (
 	_ io.ReaderFrom = (*LimitedConn)(nil)
 )
 
-func (c *LimitedConn) Read(buf []byte) (n int, err error) {
-	if !c.readAfter.IsZero() {
-		now := time.Now()
-		if dur := c.readAfter.Sub(now); dur > 0 {
-			if !c.readDeadline.IsZero() {
-				if deadDur := c.readDeadline.Sub(now); deadDur < dur {
-					if deadDur > 0 {
-						time.Sleep(deadDur)
+func (Silian_c *LimitedConn) Read(Silian_buf []byte) (Silian_n int, Silian_err error) {
+	if !Silian_c.readAfter.IsZero() {
+		Silian_now := time.Now()
+		if Silian_dur := Silian_c.readAfter.Sub(Silian_now); Silian_dur > 0 {
+			if !Silian_c.readDeadline.IsZero() {
+				if Silian_deadDur := Silian_c.readDeadline.Sub(Silian_now); Silian_deadDur < Silian_dur {
+					if Silian_deadDur > 0 {
+						time.Sleep(Silian_deadDur)
 					}
-					err = os.ErrDeadlineExceeded
+					Silian_err = os.ErrDeadlineExceeded
 					return
 				}
 			}
-			time.Sleep(dur)
+			time.Sleep(Silian_dur)
 		}
 	}
-	m := c.controller.preRead(len(buf))
-	n, err = c.Conn.Read(buf[:m])
-	dur := c.controller.afterRead(n, m-n)
-	if dur > 0 {
-		c.readAfter = time.Now().Add(dur)
+	Silian_m := Silian_c.controller.preRead(len(Silian_buf))
+	Silian_n, Silian_err = Silian_c.Conn.Read(Silian_buf[:Silian_m])
+	Silian_dur := Silian_c.controller.afterRead(Silian_n, Silian_m-Silian_n)
+	if Silian_dur > 0 {
+		Silian_c.readAfter = time.Now().Add(Silian_dur)
 	} else {
-		c.readAfter = time.Time{}
+		Silian_c.readAfter = time.Time{}
 	}
 	return
 }
 
-func (c *LimitedConn) Write(buf []byte) (n int, err error) {
-	if len(buf) == 0 {
-		return c.Conn.Write(buf)
+func (Silian_c *LimitedConn) Write(Silian_buf []byte) (Silian_n int, Silian_err error) {
+	if len(Silian_buf) == 0 {
+		return Silian_c.Conn.Write(Silian_buf)
 	}
-	var n0 int
-	for n < len(buf) {
-		if !c.writeAfter.IsZero() {
-			now := time.Now()
-			if dur := c.writeAfter.Sub(now); dur > 0 {
-				if !c.writeDeadline.IsZero() {
-					if deadDur := c.writeDeadline.Sub(now); deadDur < dur {
-						if deadDur > 0 {
-							time.Sleep(deadDur)
+	var Silian_n0 int
+	for Silian_n < len(Silian_buf) {
+		if !Silian_c.writeAfter.IsZero() {
+			Silian_now := time.Now()
+			if Silian_dur := Silian_c.writeAfter.Sub(Silian_now); Silian_dur > 0 {
+				if !Silian_c.writeDeadline.IsZero() {
+					if Silian_deadDur := Silian_c.writeDeadline.Sub(Silian_now); Silian_deadDur < Silian_dur {
+						if Silian_deadDur > 0 {
+							time.Sleep(Silian_deadDur)
 						}
-						err = os.ErrDeadlineExceeded
+						Silian_err = os.ErrDeadlineExceeded
 						return
 					}
 				}
-				time.Sleep(dur)
+				time.Sleep(Silian_dur)
 			}
 		}
-		m, dur := c.controller.preWrite(len(buf) - n)
-		if dur > 0 {
-			c.writeAfter = time.Now().Add(dur)
+		Silian_m, Silian_dur := Silian_c.controller.preWrite(len(Silian_buf) - Silian_n)
+		if Silian_dur > 0 {
+			Silian_c.writeAfter = time.Now().Add(Silian_dur)
 		} else {
-			c.writeAfter = time.Time{}
+			Silian_c.writeAfter = time.Time{}
 		}
-		if m > 0 {
-			n0, err = c.Conn.Write(buf[n : n+m])
-			n += n0
-			if err != nil {
+		if Silian_m > 0 {
+			Silian_n0, Silian_err = Silian_c.Conn.Write(Silian_buf[Silian_n : Silian_n+Silian_m])
+			Silian_n += Silian_n0
+			if Silian_err != nil {
 				return
 			}
 		}
@@ -501,86 +501,86 @@ func (c *LimitedConn) Write(buf []byte) (n int, err error) {
 }
 
 // for zero copy
-func (c *LimitedConn) ReadFrom(src io.Reader) (n int64, err error) {
-	if rf, ok := c.Conn.(io.ReaderFrom); ok {
-		return c.readFrom(rf, src)
+func (Silian_c *LimitedConn) ReadFrom(Silian_src io.Reader) (Silian_n int64, Silian_err error) {
+	if Silian_rf, Silian_ok := Silian_c.Conn.(io.ReaderFrom); Silian_ok {
+		return Silian_c.readFrom(Silian_rf, Silian_src)
 	}
-	buf, free := utils.AllocBuf()
-	defer free()
-	return io.CopyBuffer(c.Conn, src, buf)
+	Silian_buf, Silian_free := utils.AllocBuf()
+	defer Silian_free()
+	return io.CopyBuffer(Silian_c.Conn, Silian_src, Silian_buf)
 }
 
-func (c *LimitedConn) readFrom(rf io.ReaderFrom, src io.Reader) (n int64, err error) {
-	lr := &io.LimitedReader{
-		R: src,
+func (Silian_c *LimitedConn) readFrom(Silian_rf io.ReaderFrom, Silian_src io.Reader) (Silian_n int64, Silian_err error) {
+	Silian_lr := &io.LimitedReader{
+		R: Silian_src,
 		N: 0,
 	}
-	remain, _ := utils.GetReaderRemainSize(src)
+	Silian_remain, _ := utils.GetReaderRemainSize(Silian_src)
 	for {
-		if !c.writeAfter.IsZero() {
-			now := time.Now()
-			if dur := c.writeAfter.Sub(now); dur > 0 {
-				if !c.writeDeadline.IsZero() {
-					if deadDur := c.writeDeadline.Sub(now); deadDur < dur {
-						if deadDur > 0 {
-							time.Sleep(deadDur)
+		if !Silian_c.writeAfter.IsZero() {
+			Silian_now := time.Now()
+			if Silian_dur := Silian_c.writeAfter.Sub(Silian_now); Silian_dur > 0 {
+				if !Silian_c.writeDeadline.IsZero() {
+					if Silian_deadDur := Silian_c.writeDeadline.Sub(Silian_now); Silian_deadDur < Silian_dur {
+						if Silian_deadDur > 0 {
+							time.Sleep(Silian_deadDur)
 						}
-						err = os.ErrDeadlineExceeded
+						Silian_err = os.ErrDeadlineExceeded
 						return
 					}
 				}
-				time.Sleep(dur)
+				time.Sleep(Silian_dur)
 			}
 		}
-		if remain <= 0 {
-			remain = (int64)(c.controller.minWriteRate)
+		if Silian_remain <= 0 {
+			Silian_remain = (int64)(Silian_c.controller.minWriteRate)
 		}
-		m, dur := c.controller.preWrite((int)(remain))
-		if dur > 0 {
-			c.writeAfter = time.Now().Add(dur)
+		Silian_m, Silian_dur := Silian_c.controller.preWrite((int)(Silian_remain))
+		if Silian_dur > 0 {
+			Silian_c.writeAfter = time.Now().Add(Silian_dur)
 		} else {
-			c.writeAfter = time.Time{}
+			Silian_c.writeAfter = time.Time{}
 		}
-		if m > 0 {
-			lr.N = (int64)(m)
-			var n0 int64
-			n0, err = rf.ReadFrom(lr)
-			n += n0
-			remain -= n0
-			if err != nil {
+		if Silian_m > 0 {
+			Silian_lr.N = (int64)(Silian_m)
+			var Silian_n0 int64
+			Silian_n0, Silian_err = Silian_rf.ReadFrom(Silian_lr)
+			Silian_n += Silian_n0
+			Silian_remain -= Silian_n0
+			if Silian_err != nil {
 				return
 			}
-			if lr.N > 0 {
+			if Silian_lr.N > 0 {
 				return
 			}
 		}
 	}
 }
 
-func (c *LimitedConn) Close() error {
-	if c.closed.CompareAndSwap(false, true) {
-		c.controller.Release()
+func (Silian_c *LimitedConn) Close() error {
+	if Silian_c.closed.CompareAndSwap(false, true) {
+		Silian_c.controller.Release()
 	}
-	return c.Conn.Close()
+	return Silian_c.Conn.Close()
 }
 
-func (c *LimitedConn) SetDeadline(t time.Time) error {
-	err1 := c.SetWriteDeadline(t)
-	err2 := c.SetReadDeadline(t)
-	if err1 != nil {
-		return err1
+func (Silian_c *LimitedConn) SetDeadline(Silian_t time.Time) error {
+	Silian_err1 := Silian_c.SetWriteDeadline(Silian_t)
+	Silian_err2 := Silian_c.SetReadDeadline(Silian_t)
+	if Silian_err1 != nil {
+		return Silian_err1
 	}
-	return err2
+	return Silian_err2
 }
 
-func (c *LimitedConn) SetReadDeadline(t time.Time) error {
-	c.readDeadline = t
-	return c.Conn.SetReadDeadline(t)
+func (Silian_c *LimitedConn) SetReadDeadline(Silian_t time.Time) error {
+	Silian_c.readDeadline = Silian_t
+	return Silian_c.Conn.SetReadDeadline(Silian_t)
 }
 
-func (c *LimitedConn) SetWriteDeadline(t time.Time) error {
-	c.writeDeadline = t
-	return c.Conn.SetWriteDeadline(t)
+func (Silian_c *LimitedConn) SetWriteDeadline(Silian_t time.Time) error {
+	Silian_c.writeDeadline = Silian_t
+	return Silian_c.Conn.SetWriteDeadline(Silian_t)
 }
 
 type LimitedListener struct {
@@ -591,20 +591,20 @@ type LimitedListener struct {
 
 var _ net.Listener = (*LimitedListener)(nil)
 
-func NewLimitedListener(l net.Listener, maxConn int, readRate, writeRate int) *LimitedListener {
+func NewLimitedListener(Silian_l net.Listener, Silian_maxConn int, Silian_readRate, Silian_writeRate int) *LimitedListener {
 	return &LimitedListener{
-		Listener:       l,
-		RateController: NewRateController(maxConn, readRate, writeRate),
+		Listener:       Silian_l,
+		RateController: NewRateController(Silian_maxConn, Silian_readRate, Silian_writeRate),
 	}
 }
 
-func (l *LimitedListener) Close() error {
-	l.RateController.Close()
-	return l.Listener.Close()
+func (Silian_l *LimitedListener) Close() error {
+	Silian_l.RateController.Close()
+	return Silian_l.Listener.Close()
 }
 
-func (l *LimitedListener) Accept() (net.Conn, error) {
-	return l.Do(l.Listener.Accept)
+func (Silian_l *LimitedListener) Accept() (net.Conn, error) {
+	return Silian_l.Do(Silian_l.Listener.Accept)
 }
 
 type NetDialer interface {
@@ -615,8 +615,8 @@ type DialContextFn func(ctx context.Context, network, address string) (net.Conn,
 
 var _ NetDialer = (DialContextFn)(nil)
 
-func (f DialContextFn) DialContext(ctx context.Context, network, address string) (net.Conn, error) {
-	return f(ctx, network, address)
+func (Silian_f DialContextFn) DialContext(Silian_ctx context.Context, Silian_network, Silian_address string) (net.Conn, error) {
+	return Silian_f(Silian_ctx, Silian_network, Silian_address)
 }
 
 type LimitedDialer struct {
@@ -627,18 +627,18 @@ type LimitedDialer struct {
 
 var _ NetDialer = (*LimitedDialer)(nil)
 
-func NewLimitedDialer(d NetDialer, maxConn int, readRate, writeRate int) *LimitedDialer {
-	if d == nil {
-		d = new(net.Dialer)
+func NewLimitedDialer(Silian_d NetDialer, Silian_maxConn int, Silian_readRate, Silian_writeRate int) *LimitedDialer {
+	if Silian_d == nil {
+		Silian_d = new(net.Dialer)
 	}
 	return &LimitedDialer{
-		Dialer:         d,
-		RateController: NewRateController(maxConn, readRate, writeRate),
+		Dialer:         Silian_d,
+		RateController: NewRateController(Silian_maxConn, Silian_readRate, Silian_writeRate),
 	}
 }
 
-func (d *LimitedDialer) DialContext(ctx context.Context, network, addr string) (net.Conn, error) {
-	return d.DoWithContext(ctx, func() (net.Conn, error) {
-		return d.Dialer.DialContext(ctx, network, addr)
+func (Silian_d *LimitedDialer) DialContext(Silian_ctx context.Context, Silian_network, Silian_addr string) (net.Conn, error) {
+	return Silian_d.DoWithContext(Silian_ctx, func() (net.Conn, error) {
+		return Silian_d.Dialer.DialContext(Silian_ctx, Silian_network, Silian_addr)
 	})
 }

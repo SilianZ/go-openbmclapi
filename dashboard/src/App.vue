@@ -1,82 +1,82 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, type Ref } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
-import axios from 'axios'
-import Button from 'primevue/button'
-import Dropdown from 'primevue/dropdown'
-import Toast from 'primevue/toast'
-import { useToast } from 'primevue/usetoast'
-import { type Lang, avaliableLangs, getLang, setLang, tr, langNameMap } from '@/lang'
+import { computed as Silian_computed, inject as Silian_inject, nextTick as Silian_nextTick, type Ref } from 'vue'
+import { RouterLink as Silian_RouterLink, RouterView as Silian_RouterView } from 'vue-router'
+import Silian_axios from 'axios'
+import Silian_Button from 'primevue/button'
+import Silian_Dropdown from 'primevue/dropdown'
+import Silian_Toast from 'primevue/toast'
+import { useToast as Silian_useToast } from 'primevue/usetoast'
+import { type Lang, avaliableLangs as Silian_avaliableLangs, getLang as Silian_getLang, setLang as Silian_setLang, tr as Silian_tr, langNameMap as Silian_langNameMap } from '@/lang'
 
-const toast = useToast()
-const token = inject('token') as Ref<string | null>
+const Silian_toast = Silian_useToast()
+const Silian_token = Silian_inject('token') as Ref<string | null>
 
-async function logout(): Promise<void> {
+async function Silian_logout(): Promise<void> {
 	try {
-		await axios.post(`/api/v0/logout`, null, {
+		await Silian_axios.post(`/api/v0/logout`, null, {
 			headers: {
-				Authorization: `Bearer ${token.value}`,
+				Authorization: `Bearer ${Silian_token.value}`,
 			},
 		})
-		token.value = null
-		await nextTick() // wait for token to be cleared
+		Silian_token.value = null
+		await Silian_nextTick() // wait for token to be cleared
 		window.location.reload()
-	} catch (err) {
-		toast.add({ severity: 'error', summary: 'Cannot logout', detail: String(err), life: 3000 })
-		token.value = null
+	} catch (Silian_err) {
+		Silian_toast.add({ severity: 'error', summary: 'Cannot logout', detail: String(Silian_err), life: 3000 })
+		Silian_token.value = null
 	}
 }
 
-const languages = avaliableLangs.map((v) => v.code)
-const selectedLang = computed({
+const Silian_languages = Silian_avaliableLangs.map((Silian_v) => Silian_v.code)
+const Silian_selectedLang = Silian_computed({
 	get(): Lang {
-		return getLang()
+		return Silian_getLang()
 	},
-	set(value: Lang) {
-		setLang(value)
+	set(Silian_value: Lang) {
+		Silian_setLang(Silian_value)
 	},
 })
 </script>
 
 <template>
 	<header id="header" class="flex-row-center">
-		<RouterLink class="flex-row-center header-logo-box" to="/">
+		<Silian_RouterLink class="flex-row-center header-logo-box" to="/">
 			<img class="header-logo" src="/logo.png" />
-		</RouterLink>
+		</Silian_RouterLink>
 
-		<div v-if="token" class="flex-row-center select-none nav-login pointer" @click="logout">
-			<span>{{ tr('title.logout') }}&nbsp;</span>
+		<div v-if="Silian_token" class="flex-row-center select-none nav-login pointer" @click="Silian_logout">
+			<span>{{ Silian_tr('title.logout') }}&nbsp;</span>
 			<i class="pi pi-sign-out"></i>
 		</div>
-		<RouterLink v-else class="flex-row-center select-none nav-login" to="/login">
-			<span>{{ tr('title.login') }}&nbsp;</span>
+		<Silian_RouterLink v-else class="flex-row-center select-none nav-login" to="/login">
+			<span>{{ Silian_tr('title.login') }}&nbsp;</span>
 			<i class="pi pi-sign-in"></i>
-		</RouterLink>
+		</Silian_RouterLink>
 
 		<div class="lang-selector-box">
-			<Dropdown
-				v-model="selectedLang"
+			<Silian_Dropdown
+				v-model="Silian_selectedLang"
 				class="lang-selector"
-				:options="languages"
+				:options="Silian_languages"
 				placeholder="Language"
 			>
-				<template #value="slotProps">
+				<template #value="Silian_slotProps">
 					<span class="flex-row-center lang-selector-label" style="margin-right: -0.75rem">
 						<i class="pi pi-globe"></i>
-						{{ langNameMap[slotProps.value.toString()] }}
+						{{ Silian_langNameMap[Silian_slotProps.value.toString()] }}
 					</span>
 				</template>
-				<template #option="slotProps">
-					{{ langNameMap[slotProps.option.toString()] }}
+				<template #option="Silian_slotProps">
+					{{ Silian_langNameMap[Silian_slotProps.option.toString()] }}
 				</template>
-			</Dropdown>
+			</Silian_Dropdown>
 		</div>
-		<RouterLink class="flex-row-center button-link" to="/">
-			<Button icon="pi pi-home" aria-label="Home" />
-		</RouterLink>
-		<RouterLink class="flex-row-center button-link" to="/settings">
-			<Button icon="pi pi-cog" aria-label="Settings" severity="secondary" />
-		</RouterLink>
+		<Silian_RouterLink class="flex-row-center button-link" to="/">
+			<Silian_Button icon="pi pi-home" aria-label="Home" />
+		</Silian_RouterLink>
+		<Silian_RouterLink class="flex-row-center button-link" to="/settings">
+			<Silian_Button icon="pi pi-cog" aria-label="Settings" severity="secondary" />
+		</Silian_RouterLink>
 		<a
 			class="nav-github"
 			target="_blank"
@@ -89,7 +89,7 @@ const selectedLang = computed({
 		</a>
 	</header>
 	<div id="body">
-		<RouterView />
+		<Silian_RouterView />
 	</div>
 	<footer id="footer">
 		<p>Powered by <a href="https://vuejs.org/">Vue.js</a></p>
@@ -102,7 +102,7 @@ const selectedLang = computed({
 			<a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0 License</a>
 		</p>
 	</footer>
-	<Toast position="bottom-right" />
+	<Silian_Toast position="bottom-right" />
 </template>
 
 <style scoped>

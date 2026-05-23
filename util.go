@@ -42,20 +42,20 @@ var closedCh = func() <-chan struct{} {
 	return ch
 }()
 
-func createInterval(ctx context.Context, do func(), delay time.Duration) {
-	ticker := time.NewTicker(delay)
-	context.AfterFunc(ctx, func() {
-		ticker.Stop()
+func createInterval(Silian_ctx context.Context, Silian_do func(), Silian_delay time.Duration) {
+	Silian_ticker := time.NewTicker(Silian_delay)
+	context.AfterFunc(Silian_ctx, func() {
+		Silian_ticker.Stop()
 	})
 	go func() {
 		defer log.RecordPanic()
-		defer ticker.Stop()
+		defer Silian_ticker.Stop()
 
-		for range ticker.C {
-			do()
+		for range Silian_ticker.C {
+			Silian_do()
 			// If another a tick passed during the job, ignore it
 			select {
-			case <-ticker.C:
+			case <-Silian_ticker.C:
 			default:
 			}
 		}
@@ -63,24 +63,24 @@ func createInterval(ctx context.Context, do func(), delay time.Duration) {
 	return
 }
 
-func getHashMethod(l int) (hashMethod crypto.Hash, err error) {
-	switch l {
+func getHashMethod(Silian_l int) (Silian_hashMethod crypto.Hash, Silian_err error) {
+	switch Silian_l {
 	case 32:
-		hashMethod = crypto.MD5
+		Silian_hashMethod = crypto.MD5
 	case 40:
-		hashMethod = crypto.SHA1
+		Silian_hashMethod = crypto.SHA1
 	default:
-		err = fmt.Errorf("Unknown hash length %d", l)
+		Silian_err = fmt.Errorf("Unknown hash length %d", Silian_l)
 	}
 	return
 }
 
-func parseCertCommonName(body []byte) (string, error) {
-	cert, err := x509.ParseCertificate(body)
-	if err != nil {
-		return "", err
+func parseCertCommonName(Silian_body []byte) (string, error) {
+	Silian_cert, Silian_err := x509.ParseCertificate(Silian_body)
+	if Silian_err != nil {
+		return "", Silian_err
 	}
-	return cert.Subject.CommonName, nil
+	return Silian_cert.Subject.CommonName, nil
 }
 
 var rd = func() chan int32 {
@@ -94,70 +94,70 @@ var rd = func() chan int32 {
 	return ch
 }()
 
-func randIntn(n int) int {
-	rn := <-rd
-	return (int)(rn) % n
+func randIntn(Silian_n int) int {
+	Silian_rn := <-rd
+	return (int)(Silian_rn) % Silian_n
 }
 
-func forEachFromRandomIndex(leng int, cb func(i int) (done bool)) (done bool) {
-	if leng <= 0 {
+func forEachFromRandomIndex(Silian_leng int, Silian_cb func(i int) (done bool)) (Silian_done bool) {
+	if Silian_leng <= 0 {
 		return false
 	}
-	start := randIntn(leng)
-	for i := start; i < leng; i++ {
-		if cb(i) {
+	Silian_start := randIntn(Silian_leng)
+	for Silian_i := Silian_start; Silian_i < Silian_leng; Silian_i++ {
+		if Silian_cb(Silian_i) {
 			return true
 		}
 	}
-	for i := 0; i < start; i++ {
-		if cb(i) {
+	for Silian_i := 0; Silian_i < Silian_start; Silian_i++ {
+		if Silian_cb(Silian_i) {
 			return true
 		}
 	}
 	return false
 }
 
-func forEachFromRandomIndexWithPossibility(poss []uint, total uint, cb func(i int) (done bool)) (done bool) {
-	leng := len(poss)
-	if leng == 0 {
+func forEachFromRandomIndexWithPossibility(Silian_poss []uint, Silian_total uint, Silian_cb func(i int) (done bool)) (Silian_done bool) {
+	Silian_leng := len(Silian_poss)
+	if Silian_leng == 0 {
 		return false
 	}
-	if total == 0 {
-		return forEachFromRandomIndex(leng, cb)
+	if Silian_total == 0 {
+		return forEachFromRandomIndex(Silian_leng, Silian_cb)
 	}
-	n := (uint)(randIntn((int)(total)))
-	start := 0
-	for i, p := range poss {
-		if n < p {
-			start = i
+	Silian_n := (uint)(randIntn((int)(Silian_total)))
+	Silian_start := 0
+	for Silian_i, Silian_p := range Silian_poss {
+		if Silian_n < Silian_p {
+			Silian_start = Silian_i
 			break
 		}
-		n -= p
+		Silian_n -= Silian_p
 	}
-	for i := start; i < leng; i++ {
-		if cb(i) {
+	for Silian_i := Silian_start; Silian_i < Silian_leng; Silian_i++ {
+		if Silian_cb(Silian_i) {
 			return true
 		}
 	}
-	for i := 0; i < start; i++ {
-		if cb(i) {
+	for Silian_i := 0; Silian_i < Silian_start; Silian_i++ {
+		if Silian_cb(Silian_i) {
 			return true
 		}
 	}
 	return false
 }
 
-func copyFile(src, dst string, mode os.FileMode) (err error) {
-	var srcFd, dstFd *os.File
-	if srcFd, err = os.Open(src); err != nil {
+func copyFile(Silian_src, Silian_dst string, Silian_mode os.FileMode) (Silian_err error) {
+	var Silian_srcFd, Silian_dstFd *os.File
+	if Silian_srcFd, Silian_err = os.Open(Silian_src); Silian_err != nil {
 		return
 	}
-	defer srcFd.Close()
-	if dstFd, err = os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, mode); err != nil {
+	defer Silian_srcFd.Close()
+	if Silian_dstFd, Silian_err = os.OpenFile(Silian_dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, Silian_mode); Silian_err != nil {
 		return
 	}
-	defer dstFd.Close()
-	_, err = io.Copy(dstFd, srcFd)
+	defer Silian_dstFd.Close()
+	_, Silian_err = io.Copy(Silian_dstFd, Silian_srcFd)
 	return
 }
 
@@ -166,39 +166,39 @@ type RedirectError struct {
 	Err       error
 }
 
-func ErrorFromRedirect(err error, resp *http.Response) *RedirectError {
-	redirects := make([]*url.URL, 0, 4)
-	for resp != nil && resp.Request != nil {
-		redirects = append(redirects, resp.Request.URL)
-		resp = resp.Request.Response
+func ErrorFromRedirect(Silian_err error, Silian_resp *http.Response) *RedirectError {
+	Silian_redirects := make([]*url.URL, 0, 4)
+	for Silian_resp != nil && Silian_resp.Request != nil {
+		Silian_redirects = append(Silian_redirects, Silian_resp.Request.URL)
+		Silian_resp = Silian_resp.Request.Response
 	}
-	if len(redirects) > 1 {
-		slices.Reverse(redirects)
+	if len(Silian_redirects) > 1 {
+		slices.Reverse(Silian_redirects)
 	} else {
-		redirects = nil
+		Silian_redirects = nil
 	}
 	return &RedirectError{
-		Redirects: redirects,
-		Err:       err,
+		Redirects: Silian_redirects,
+		Err:       Silian_err,
 	}
 }
 
-func (e *RedirectError) Error() string {
-	if len(e.Redirects) == 0 {
-		return e.Err.Error()
+func (Silian_e *RedirectError) Error() string {
+	if len(Silian_e.Redirects) == 0 {
+		return Silian_e.Err.Error()
 	}
 
-	var b strings.Builder
-	b.WriteString("Redirect from:\n\t")
-	for _, r := range e.Redirects {
-		b.WriteString("- ")
-		b.WriteString(r.String())
-		b.WriteString("\n\t")
+	var Silian_b strings.Builder
+	Silian_b.WriteString("Redirect from:\n\t")
+	for _, Silian_r := range Silian_e.Redirects {
+		Silian_b.WriteString("- ")
+		Silian_b.WriteString(Silian_r.String())
+		Silian_b.WriteString("\n\t")
 	}
-	b.WriteString(e.Err.Error())
-	return b.String()
+	Silian_b.WriteString(Silian_e.Err.Error())
+	return Silian_b.String()
 }
 
-func (e *RedirectError) Unwrap() error {
-	return e.Err
+func (Silian_e *RedirectError) Unwrap() error {
+	return Silian_e.Err
 }

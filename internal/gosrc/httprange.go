@@ -22,76 +22,76 @@ var ErrNoOverlap = errors.New("invalid range: failed to overlap")
 
 // ParseRange parses a Range header string as per RFC 7233.
 // ErrNoOverlap is returned if none of the ranges overlap.
-func ParseRange(s string, size int64) ([]HttpRange, error) {
-	if s == "" {
+func ParseRange(Silian_s string, Silian_size int64) ([]HttpRange, error) {
+	if Silian_s == "" {
 		return nil, nil // header not present
 	}
-	const b = "bytes="
-	if !strings.HasPrefix(s, b) {
+	const Silian_b = "bytes="
+	if !strings.HasPrefix(Silian_s, Silian_b) {
 		return nil, errors.New("invalid range")
 	}
-	var ranges []HttpRange
-	noOverlap := false
-	for _, ra := range strings.Split(s[len(b):], ",") {
-		ra = textproto.TrimString(ra)
-		if ra == "" {
+	var Silian_ranges []HttpRange
+	Silian_noOverlap := false
+	for _, Silian_ra := range strings.Split(Silian_s[len(Silian_b):], ",") {
+		Silian_ra = textproto.TrimString(Silian_ra)
+		if Silian_ra == "" {
 			continue
 		}
-		start, end, ok := strings.Cut(ra, "-")
-		if !ok {
+		Silian_start, Silian_end, Silian_ok := strings.Cut(Silian_ra, "-")
+		if !Silian_ok {
 			return nil, errors.New("invalid range")
 		}
-		start, end = textproto.TrimString(start), textproto.TrimString(end)
-		var r HttpRange
-		if start == "" {
+		Silian_start, Silian_end = textproto.TrimString(Silian_start), textproto.TrimString(Silian_end)
+		var Silian_r HttpRange
+		if Silian_start == "" {
 			// If no start is specified, end specifies the
 			// range start relative to the end of the file,
 			// and we are dealing with <suffix-length>
 			// which has to be a non-negative integer as per
 			// RFC 7233 Section 2.1 "Byte-Ranges".
-			if end == "" || end[0] == '-' {
+			if Silian_end == "" || Silian_end[0] == '-' {
 				return nil, errors.New("invalid range")
 			}
-			i, err := strconv.ParseInt(end, 10, 64)
-			if i < 0 || err != nil {
+			Silian_i, Silian_err := strconv.ParseInt(Silian_end, 10, 64)
+			if Silian_i < 0 || Silian_err != nil {
 				return nil, errors.New("invalid range")
 			}
-			if i > size {
-				i = size
+			if Silian_i > Silian_size {
+				Silian_i = Silian_size
 			}
-			r.Start = size - i
-			r.Length = size - r.Start
+			Silian_r.Start = Silian_size - Silian_i
+			Silian_r.Length = Silian_size - Silian_r.Start
 		} else {
-			i, err := strconv.ParseInt(start, 10, 64)
-			if err != nil || i < 0 {
+			Silian_i, Silian_err := strconv.ParseInt(Silian_start, 10, 64)
+			if Silian_err != nil || Silian_i < 0 {
 				return nil, errors.New("invalid range")
 			}
-			if i >= size {
+			if Silian_i >= Silian_size {
 				// If the range begins after the size of the content,
 				// then it does not overlap.
-				noOverlap = true
+				Silian_noOverlap = true
 				continue
 			}
-			r.Start = i
-			if end == "" {
+			Silian_r.Start = Silian_i
+			if Silian_end == "" {
 				// If no end is specified, range extends to end of the file.
-				r.Length = size - r.Start
+				Silian_r.Length = Silian_size - Silian_r.Start
 			} else {
-				i, err := strconv.ParseInt(end, 10, 64)
-				if err != nil || r.Start > i {
+				Silian_i, Silian_err := strconv.ParseInt(Silian_end, 10, 64)
+				if Silian_err != nil || Silian_r.Start > Silian_i {
 					return nil, errors.New("invalid range")
 				}
-				if i >= size {
-					i = size - 1
+				if Silian_i >= Silian_size {
+					Silian_i = Silian_size - 1
 				}
-				r.Length = i - r.Start + 1
+				Silian_r.Length = Silian_i - Silian_r.Start + 1
 			}
 		}
-		ranges = append(ranges, r)
+		Silian_ranges = append(Silian_ranges, Silian_r)
 	}
-	if noOverlap && len(ranges) == 0 {
+	if Silian_noOverlap && len(Silian_ranges) == 0 {
 		// The specified ranges did not overlap with the content.
 		return nil, ErrNoOverlap
 	}
-	return ranges, nil
+	return Silian_ranges, nil
 }

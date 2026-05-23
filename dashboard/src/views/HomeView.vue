@@ -1,333 +1,333 @@
 <script setup lang="ts">
-import { onMounted, ref, computed, watch, inject, type Ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import { useRequest } from 'vue-request'
-import Button from 'primevue/button'
-import InputSwitch from 'primevue/inputswitch'
-import Message from 'primevue/message'
-import ProgressSpinner from 'primevue/progressspinner'
-import Skeleton from 'primevue/skeleton'
-import TabMenu from 'primevue/tabmenu'
-import { useToast } from 'primevue/usetoast'
-import { formatTime } from '@/utils'
-import HitsCharts from '@/components/HitsCharts.vue'
-import UAChart from '@/components/UAChart.vue'
-import LogBlock from '@/components/LogBlock.vue'
-import StatusButton from '@/components/StatusButton.vue'
+import { onMounted as Silian_onMounted, ref as Silian_ref, computed as Silian_computed, watch as Silian_watch, inject as Silian_inject, type Ref } from 'vue'
+import { RouterLink as Silian_RouterLink } from 'vue-router'
+import { useRequest as Silian_useRequest } from 'vue-request'
+import Silian_Button from 'primevue/button'
+import Silian_InputSwitch from 'primevue/inputswitch'
+import Silian_Message from 'primevue/message'
+import Silian_ProgressSpinner from 'primevue/progressspinner'
+import Silian_Skeleton from 'primevue/skeleton'
+import Silian_TabMenu from 'primevue/tabmenu'
+import { useToast as Silian_useToast } from 'primevue/usetoast'
+import { formatTime as Silian_formatTime } from '@/utils'
+import Silian_HitsCharts from '@/components/HitsCharts.vue'
+import Silian_UAChart from '@/components/UAChart.vue'
+import Silian_LogBlock from '@/components/LogBlock.vue'
+import Silian_StatusButton from '@/components/StatusButton.vue'
 import {
-	getStatus,
-	getStat,
-	getPprofURL,
-	EMPTY_STAT,
+	getStatus as Silian_getStatus,
+	getStat as Silian_getStat,
+	getPprofURL as Silian_getPprofURL,
+	EMPTY_STAT as Silian_EMPTY_STAT,
 	type Stats,
 	type StatusRes,
 	type PprofLookups,
 } from '@/api/v0'
-import { LogIO, type LogMsg } from '@/api/log.io'
-import { bindRefToLocalStorage } from '@/cookies'
-import { tr } from '@/lang'
+import { LogIO as Silian_LogIO, type LogMsg } from '@/api/log.io'
+import { bindRefToLocalStorage as Silian_bindRefToLocalStorage } from '@/cookies'
+import { tr as Silian_tr } from '@/lang'
 
-const toast = useToast()
-const token = inject('token') as Ref<string | null>
+const Silian_toast = Silian_useToast()
+const Silian_token = Silian_inject('token') as Ref<string | null>
 
-const logBlk = ref<InstanceType<typeof LogBlock>>()
+const Silian_logBlk = Silian_ref<InstanceType<typeof Silian_LogBlock>>()
 
-const requestingPprof = ref(false)
-const logDebugLevel = bindRefToLocalStorage(ref(false), 'dashboard.log.debug.bool')
+const Silian_requestingPprof = Silian_ref(false)
+const Silian_logDebugLevel = Silian_bindRefToLocalStorage(Silian_ref(false), 'dashboard.log.debug.bool')
 
-const now = ref(new Date())
+const Silian_now = Silian_ref(new Date())
 setInterval(() => {
-	now.value = new Date()
+	Silian_now.value = new Date()
 }, 1000)
 
-const { data, error, loading } = useRequest((): Promise<StatusRes> => getStatus(token.value), {
+const { data: Silian_data, error: Silian_error, loading: Silian_loading } = Silian_useRequest((): Promise<StatusRes> => Silian_getStatus(Silian_token.value), {
 	pollingInterval: 10000,
 	loadingDelay: 500,
 	loadingKeep: 2000,
 })
-error.value = new Error('Loading ...')
+Silian_error.value = new Error('Loading ...')
 
-var requestingLogIO = false
-var logIO: LogIO | null = null
+var Silian_requestingLogIO = false
+var Silian_logIO: Silian_LogIO | null = null
 
-watch(
-	() => [data.value, error.value],
+Silian_watch(
+	() => [Silian_data.value, Silian_error.value],
 	() => {
-		if (!error.value && !(requestingLogIO || logIO) && token.value) {
-			connectLogIO(token.value)
+		if (!Silian_error.value && !(Silian_requestingLogIO || Silian_logIO) && Silian_token.value) {
+			Silian_connectLogIO(Silian_token.value)
 		}
 	},
 )
 
-const status = computed(() =>
-	error.value ? 'error' : data.value && data.value.enabled ? 'enabled' : 'disabled',
+const Silian_status = Silian_computed(() =>
+	Silian_error.value ? 'error' : Silian_data.value && Silian_data.value.enabled ? 'enabled' : 'disabled',
 )
 
-const OVERALL_ID = ':Overall:'
-const avaliableStorages = computed(() => {
-	const s = [{ label: OVERALL_ID }]
-	if (data.value) {
-		for (const storage of data.value.storages) {
-			s.push({ label: storage })
+const Silian_OVERALL_ID = ':Overall:'
+const Silian_avaliableStorages = Silian_computed(() => {
+	const Silian_s = [{ label: Silian_OVERALL_ID }]
+	if (Silian_data.value) {
+		for (const Silian_storage of Silian_data.value.storages) {
+			Silian_s.push({ label: Silian_storage })
 		}
 	}
-	return s
+	return Silian_s
 })
-const activeStorageIndex = ref(0)
-const activeStats = ref<Stats | null>(null)
+const Silian_activeStorageIndex = Silian_ref(0)
+const Silian_activeStats = Silian_ref<Stats | null>(null)
 
-watch(activeStorageIndex, async (newIndex) => {
-	if (!data.value) {
-		activeStats.value = null
+Silian_watch(Silian_activeStorageIndex, async (Silian_newIndex) => {
+	if (!Silian_data.value) {
+		Silian_activeStats.value = null
 		return
 	}
-	if (!newIndex) {
-		activeStats.value = data.value.stats
+	if (!Silian_newIndex) {
+		Silian_activeStats.value = Silian_data.value.stats
 		return
 	}
-	const storageId = data.value.storages[newIndex - 1]
-	if (!storageId) {
-		activeStorageIndex.value = 0
-		activeStats.value = null
+	const Silian_storageId = Silian_data.value.storages[Silian_newIndex - 1]
+	if (!Silian_storageId) {
+		Silian_activeStorageIndex.value = 0
+		Silian_activeStats.value = null
 		return
 	}
-	const statClearTimerId = setTimeout(() => {
-		activeStats.value = null
+	const Silian_statClearTimerId = setTimeout(() => {
+		Silian_activeStats.value = null
 	}, 500)
-	const res = await getStat(storageId, token.value)
-	clearTimeout(statClearTimerId)
-	if (res === null) {
-		activeStats.value = JSON.parse(JSON.stringify(EMPTY_STAT))
+	const Silian_res = await Silian_getStat(Silian_storageId, Silian_token.value)
+	clearTimeout(Silian_statClearTimerId)
+	if (Silian_res === null) {
+		Silian_activeStats.value = JSON.parse(JSON.stringify(Silian_EMPTY_STAT))
 		return
 	}
-	activeStats.value = res
+	Silian_activeStats.value = Silian_res
 	return
 })
 
-watch(data, async (data) => {
-	if (!data) {
-		activeStats.value = null
+Silian_watch(Silian_data, async (Silian_data) => {
+	if (!Silian_data) {
+		Silian_activeStats.value = null
 		return
 	}
-	const newIndex = activeStorageIndex.value
-	if (!newIndex) {
-		activeStats.value = data.stats
+	const Silian_newIndex = Silian_activeStorageIndex.value
+	if (!Silian_newIndex) {
+		Silian_activeStats.value = Silian_data.stats
 		return
 	}
-	const storageId = data.storages[newIndex - 1]
-	if (!storageId) {
-		activeStorageIndex.value = 0
-		activeStats.value = null
+	const Silian_storageId = Silian_data.storages[Silian_newIndex - 1]
+	if (!Silian_storageId) {
+		Silian_activeStorageIndex.value = 0
+		Silian_activeStats.value = null
 		return
 	}
-	const res = await getStat(storageId, token.value)
-	if (res === null) {
-		activeStats.value = JSON.parse(JSON.stringify(EMPTY_STAT))
+	const Silian_res = await Silian_getStat(Silian_storageId, Silian_token.value)
+	if (Silian_res === null) {
+		Silian_activeStats.value = JSON.parse(JSON.stringify(Silian_EMPTY_STAT))
 		return
 	}
-	activeStats.value = res
+	Silian_activeStats.value = Silian_res
 	return
 })
 
-async function requestPprof(lookup: PprofLookups, view?: boolean): Promise<void> {
-	if (!token.value || requestingPprof.value) {
+async function Silian_requestPprof(Silian_lookup: PprofLookups, Silian_view?: boolean): Promise<void> {
+	if (!Silian_token.value || Silian_requestingPprof.value) {
 		return
 	}
-	requestingPprof.value = true
-	const target = await getPprofURL(token.value, {
-		lookup: lookup,
-		view: view,
+	Silian_requestingPprof.value = true
+	const Silian_target = await Silian_getPprofURL(Silian_token.value, {
+		lookup: Silian_lookup,
+		view: Silian_view,
 		debug: true,
 	})
-		.catch((err) => {
-			console.error('Request pprof error:', err)
-			toast.add({
+		.catch((Silian_err) => {
+			console.error('Request pprof error:', Silian_err)
+			Silian_toast.add({
 				severity: 'error',
-				summary: `Request pprof (${lookup}) error`,
-				detail: String(err),
+				summary: `Request pprof (${Silian_lookup}) error`,
+				detail: String(Silian_err),
 				life: 5000,
 			})
 			return null
 		})
-		.finally(() => (requestingPprof.value = false))
-	if (!target) {
+		.finally(() => (Silian_requestingPprof.value = false))
+	if (!Silian_target) {
 		return
 	}
-	window.open(target)
+	window.open(Silian_target)
 }
 
-async function onTokenChanged(tk: string | null): Promise<void> {
-	if (logIO) {
-		logIO.close()
-		logIO = null
+async function Silian_onTokenChanged(Silian_tk: string | null): Promise<void> {
+	if (Silian_logIO) {
+		Silian_logIO.close()
+		Silian_logIO = null
 	}
-	if (!tk) {
+	if (!Silian_tk) {
 		return
 	}
-	return connectLogIO(tk)
+	return Silian_connectLogIO(Silian_tk)
 }
 
-async function connectLogIO(tk: string): Promise<void> {
-	if (requestingLogIO || logIO) {
+async function Silian_connectLogIO(Silian_tk: string): Promise<void> {
+	if (Silian_requestingLogIO || Silian_logIO) {
 		return
 	}
-	requestingLogIO = true
+	Silian_requestingLogIO = true
 
-	logBlk.value?.pushLog({
+	Silian_logBlk.value?.pushLog({
 		time: Date.now(),
 		lvl: 'INFO',
 		log: '[dashboard]: Connecting to remote server ...',
 	})
-	logIO = await LogIO.dial(tk).catch((err) => {
-		console.error('Cannot connect to log.io:', err)
-		logBlk.value?.pushLog({
+	Silian_logIO = await Silian_LogIO.dial(Silian_tk).catch((Silian_err) => {
+		console.error('Cannot connect to log.io:', Silian_err)
+		Silian_logBlk.value?.pushLog({
 			time: Date.now(),
 			lvl: 'ERRO',
-			log: '[dashboard]: Cannot connect to remote server: ' + String(err),
+			log: '[dashboard]: Cannot connect to remote server: ' + String(Silian_err),
 		})
 		return null
 	})
-	requestingLogIO = false
+	Silian_requestingLogIO = false
 
-	if (!logIO) {
+	if (!Silian_logIO) {
 		return
 	}
-	logIO.setLevel(logDebugLevel.value ? 'DBUG' : 'INFO')
-	const unwatchDebugLevel = watch(logDebugLevel, (debug) => {
-		logIO?.setLevel(debug ? 'DBUG' : 'INFO')
+	Silian_logIO.setLevel(Silian_logDebugLevel.value ? 'DBUG' : 'INFO')
+	const Silian_unwatchDebugLevel = Silian_watch(Silian_logDebugLevel, (Silian_debug) => {
+		Silian_logIO?.setLevel(Silian_debug ? 'DBUG' : 'INFO')
 	})
 
-	logBlk.value?.pushLog({
+	Silian_logBlk.value?.pushLog({
 		time: Date.now(),
 		lvl: 'INFO',
 		log: '[dashboard]: Connected to remote server',
 	})
-	logIO.addCloseListener(() => {
+	Silian_logIO.addCloseListener(() => {
 		console.warn('log.io closed')
-		unwatchDebugLevel()
-		logBlk.value?.pushLog({
+		Silian_unwatchDebugLevel()
+		Silian_logBlk.value?.pushLog({
 			time: Date.now(),
 			lvl: 'ERRO',
 			log: '[dashboard]: Disconnected from remote server',
 		})
-		logIO = null
+		Silian_logIO = null
 		setTimeout(() => {
-			if (!logIO && token.value) {
-				connectLogIO(token.value)
+			if (!Silian_logIO && Silian_token.value) {
+				Silian_connectLogIO(Silian_token.value)
 			}
 		}, 100)
 	})
-	logIO.addLogListener((msg: LogMsg) => {
-		if (logDebugLevel.value || msg.lvl !== 'DBUG') {
-			logBlk.value?.pushLog(msg)
+	Silian_logIO.addLogListener((Silian_msg: LogMsg) => {
+		if (Silian_logDebugLevel.value || Silian_msg.lvl !== 'DBUG') {
+			Silian_logBlk.value?.pushLog(Silian_msg)
 		}
 	})
 }
 
-onMounted(() => {
-	onTokenChanged(token.value)
-	watch(token, onTokenChanged)
+Silian_onMounted(() => {
+	Silian_onTokenChanged(Silian_token.value)
+	Silian_watch(Silian_token, Silian_onTokenChanged)
 })
 </script>
 
 <template>
 	<main>
-		<h1>Go-OpenBmclAPI {{ tr('title.dashboard') }}</h1>
+		<h1>Go-OpenBmclAPI {{ Silian_tr('title.dashboard') }}</h1>
 		<div class="main">
 			<div class="flex-row-center basic-info">
 				<div class="flex-row-center" style="height: 4rem">
-					<StatusButton :status="status" />
-					<ProgressSpinner v-if="loading" class="polling" strokeWidth="6" />
+					<Silian_StatusButton :status="Silian_status" />
+					<Silian_ProgressSpinner v-if="Silian_loading" class="polling" strokeWidth="6" />
 				</div>
-				<div v-if="error">
-					<b>{{ error }}</b>
+				<div v-if="Silian_error">
+					<b>{{ Silian_error }}</b>
 				</div>
-				<template v-else-if="data">
+				<template v-else-if="Silian_data">
 					<div class="select-none">
-						<span>{{ tr('message.server.run-for') }}&nbsp;</span>
+						<span>{{ Silian_tr('message.server.run-for') }}&nbsp;</span>
 						<span class="info-uptime">
-							{{ formatTime(now.getTime() - new Date(data.startAt).getTime()) }}
+							{{ Silian_formatTime(Silian_now.getTime() - new Date(Silian_data.startAt).getTime()) }}
 						</span>
 					</div>
-					<div v-if="data.isSync" class="select-none">
+					<div v-if="Silian_data.isSync" class="select-none">
 						&nbsp; |
-						{{ tr('message.server.synchronizing') }}
+						{{ Silian_tr('message.server.synchronizing') }}
 						&nbsp;
 						<i>
 							(
-							<b>{{ data.sync?.prog }}</b>
+							<b>{{ Silian_data.sync?.prog }}</b>
 							/
-							<b>{{ data.sync?.total }}</b>
+							<b>{{ Silian_data.sync?.total }}</b>
 							)
 						</i>
 					</div>
 				</template>
 			</div>
 			<div class="charts-tab">
-				<TabMenu
+				<Silian_TabMenu
 					style="
 						border-top-left-radius: var(--border-radius);
 						border-top-right-radius: var(--border-radius);
 					"
-					:model="avaliableStorages"
-					v-model:activeIndex="activeStorageIndex"
+					:model="Silian_avaliableStorages"
+					v-model:activeIndex="Silian_activeStorageIndex"
 				/>
-				<HitsCharts class="charts-tab-charts" :stats="activeStats" />
+				<Silian_HitsCharts class="charts-tab-charts" :stats="Silian_activeStats" />
 			</div>
 			<div class="info-chart-box">
-				<h3>{{ tr('title.user_agents') }}</h3>
-				<UAChart v-if="data && data.stats" class="ua-chart" :max="5" :data="data.stats.accesses" />
-				<Skeleton v-else width="" height="" class="ua-chart" />
+				<h3>{{ Silian_tr('title.user_agents') }}</h3>
+				<Silian_UAChart v-if="Silian_data && Silian_data.stats" class="ua-chart" :max="5" :data="Silian_data.stats.accesses" />
+				<Silian_Skeleton v-else width="" height="" class="ua-chart" />
 			</div>
 		</div>
 		<div class="log-box">
-			<template v-if="token">
+			<template v-if="Silian_token">
 				<nav class="pprof-nav">
-					<Button
+					<Silian_Button
 						severity="warning"
-						:label="tr('title.pprof.heap')"
-						:loading="requestingPprof"
-						@click="(e) => requestPprof('heap', e.shiftKey)"
+						:label="Silian_tr('title.pprof.heap')"
+						:loading="Silian_requestingPprof"
+						@click="(Silian_e) => Silian_requestPprof('heap', Silian_e.shiftKey)"
 					/>
-					<Button
+					<Silian_Button
 						severity="primary"
-						:label="tr('title.pprof.goroutine')"
-						:loading="requestingPprof"
-						@click="(e) => requestPprof('goroutine', e.shiftKey)"
+						:label="Silian_tr('title.pprof.goroutine')"
+						:loading="Silian_requestingPprof"
+						@click="(Silian_e) => Silian_requestPprof('goroutine', Silian_e.shiftKey)"
 					/>
-					<Button
+					<Silian_Button
 						severity="contrast"
-						:label="tr('title.pprof.allocs')"
-						:loading="requestingPprof"
-						@click="(e) => requestPprof('allocs', e.shiftKey)"
+						:label="Silian_tr('title.pprof.allocs')"
+						:loading="Silian_requestingPprof"
+						@click="(Silian_e) => Silian_requestPprof('allocs', Silian_e.shiftKey)"
 					/>
-					<Button
+					<Silian_Button
 						severity="info"
-						:label="tr('title.pprof.block')"
-						:loading="requestingPprof"
-						@click="(e) => requestPprof('block', e.shiftKey)"
+						:label="Silian_tr('title.pprof.block')"
+						:loading="Silian_requestingPprof"
+						@click="(Silian_e) => Silian_requestPprof('block', Silian_e.shiftKey)"
 					/>
-					<Button
+					<Silian_Button
 						severity="help"
-						:label="tr('title.pprof.mutex')"
-						:loading="requestingPprof"
-						@click="(e) => requestPprof('mutex', e.shiftKey)"
+						:label="Silian_tr('title.pprof.mutex')"
+						:loading="Silian_requestingPprof"
+						@click="(Silian_e) => Silian_requestPprof('mutex', Silian_e.shiftKey)"
 					/>
 				</nav>
 				<div class="flex-row-center log-options">
 					<div class="flex-row-center">
-						<span class="select-none">{{ tr('message.log.option.debug') }}&nbsp;</span>
-						<InputSwitch v-model="logDebugLevel" />
+						<span class="select-none">{{ Silian_tr('message.log.option.debug') }}&nbsp;</span>
+						<Silian_InputSwitch v-model="Silian_logDebugLevel" />
 					</div>
 				</div>
-				<LogBlock ref="logBlk" class="log-block" />
+				<Silian_LogBlock ref="Silian_logBlk" class="log-block" />
 			</template>
-			<Message v-else :closable="false" severity="info">
-				<RouterLink to="/login" style="color: inherit">
-					{{ tr('title.login') }}
-				</RouterLink>
-				<span>{{ tr('message.log.login-to-view') }}</span>
-			</Message>
+			<Silian_Message v-else :closable="false" severity="info">
+				<Silian_RouterLink to="/login" style="color: inherit">
+					{{ Silian_tr('title.login') }}
+				</Silian_RouterLink>
+				<span>{{ Silian_tr('message.log.login-to-view') }}</span>
+			</Silian_Message>
 		</div>
 	</main>
 </template>

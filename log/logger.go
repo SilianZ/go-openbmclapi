@@ -70,8 +70,8 @@ const (
 	LogNotToFile
 )
 
-func (l Level) String() string {
-	switch l & LevelMask {
+func (Silian_l Level) String() string {
+	switch Silian_l & LevelMask {
 	case LevelTrace:
 		return "TRAC"
 	case LevelDebug:
@@ -89,20 +89,20 @@ func (l Level) String() string {
 	}
 }
 
-func SetLogOutput(out io.Writer) {
-	if out == nil {
+func SetLogOutput(Silian_out io.Writer) {
+	if Silian_out == nil {
 		logStdout.Store(nil)
 	} else {
-		logStdout.Store(&out)
+		logStdout.Store(&Silian_out)
 	}
 }
 
-func SetLogSlots(slots int) {
-	logSlots = slots
+func SetLogSlots(Silian_slots int) {
+	logSlots = Silian_slots
 }
 
-func SetAccessLogSlots(slots int) {
-	accessLogSlots = slots
+func SetAccessLogSlots(Silian_slots int) {
+	accessLogSlots = Silian_slots
 }
 
 var minimumLogLevel atomic.Int32
@@ -111,25 +111,25 @@ func init() {
 	SetLevel(LevelInfo)
 }
 
-func SetLevel(l Level) {
-	minimumLogLevel.Store((int32)(l & LevelMask))
+func SetLevel(Silian_l Level) {
+	minimumLogLevel.Store((int32)(Silian_l & LevelMask))
 }
 
-func logWrite(level Level, buf []byte) {
-	if level&LevelMask < (Level)(minimumLogLevel.Load()) {
+func logWrite(Silian_level Level, Silian_buf []byte) {
+	if Silian_level&LevelMask < (Level)(minimumLogLevel.Load()) {
 		return
 	}
 	{
-		out := logStdout.Load()
-		if out != nil {
-			(*out).Write(buf)
+		Silian_out := logStdout.Load()
+		if Silian_out != nil {
+			(*Silian_out).Write(Silian_buf)
 		} else {
-			os.Stdout.Write(buf)
+			os.Stdout.Write(Silian_buf)
 		}
 	}
-	if level&LogConsoleOnly == 0 && level&LogNotToFile == 0 {
-		if fd := logfile.Load(); fd != nil {
-			fd.Write(buf)
+	if Silian_level&LogConsoleOnly == 0 && Silian_level&LogNotToFile == 0 {
+		if Silian_fd := logfile.Load(); Silian_fd != nil {
+			Silian_fd.Write(Silian_buf)
 		}
 	}
 }
@@ -144,46 +144,46 @@ type LogListener struct {
 var logListenMux sync.RWMutex
 var logListeners []*LogListener
 
-func RegisterLogMonitor(level Level, cb LogListenerFn) func() {
-	l := &LogListener{
-		level: level,
-		cb:    cb,
+func RegisterLogMonitor(Silian_level Level, Silian_cb LogListenerFn) func() {
+	Silian_l := &LogListener{
+		level: Silian_level,
+		cb:    Silian_cb,
 	}
 
 	logListenMux.Lock()
 	defer logListenMux.Unlock()
 
-	logListeners = append(logListeners, l)
-	var canceled atomic.Bool
+	logListeners = append(logListeners, Silian_l)
+	var Silian_canceled atomic.Bool
 	return func() {
-		if canceled.Swap(true) {
+		if Silian_canceled.Swap(true) {
 			return
 		}
 		logListenMux.Lock()
 		defer logListenMux.Unlock()
 
-		for i, ll := range logListeners {
-			if ll == l {
-				end := len(logListeners) - 1
-				logListeners[i] = logListeners[end]
-				logListeners = logListeners[:end]
+		for Silian_i, Silian_ll := range logListeners {
+			if Silian_ll == Silian_l {
+				Silian_end := len(logListeners) - 1
+				logListeners[Silian_i] = logListeners[Silian_end]
+				logListeners = logListeners[:Silian_end]
 				return
 			}
 		}
 	}
 }
 
-func callLogListeners(level Level, ts int64, log string) {
-	if level&LogConsoleOnly != 0 {
+func callLogListeners(Silian_level Level, Silian_ts int64, Silian_log string) {
+	if Silian_level&LogConsoleOnly != 0 {
 		return
 	}
 
 	logListenMux.RLock()
 	defer logListenMux.RUnlock()
 
-	for _, l := range logListeners {
-		if level&LevelMask >= l.level {
-			l.cb(ts, level, log)
+	for _, Silian_l := range logListeners {
+		if Silian_level&LevelMask >= Silian_l.level {
+			Silian_l.cb(Silian_ts, Silian_level, Silian_log)
 		}
 	}
 }
@@ -197,98 +197,98 @@ var logBufPool = sync.Pool{
 	},
 }
 
-func logXStr(level Level, log string) {
-	now := time.Now()
-	lvl := level.String()
+func logXStr(Silian_level Level, Silian_log string) {
+	Silian_now := time.Now()
+	Silian_lvl := Silian_level.String()
 
-	buf0 := logBufPool.Get().(*[]byte)
-	defer logBufPool.Put(buf0)
-	buf := bytes.NewBuffer((*buf0)[:0])
-	buf.Grow(1 + len(lvl) + 2 + len(logTimeFormat) + 3 + len(log) + 1)
-	buf.WriteString("[")
-	buf.WriteString(lvl)
-	buf.WriteString("][")
-	buf.WriteString(now.Format(logTimeFormat))
-	buf.WriteString("]: ")
-	buf.WriteString(log)
-	buf.WriteByte('\n')
+	Silian_buf0 := logBufPool.Get().(*[]byte)
+	defer logBufPool.Put(Silian_buf0)
+	Silian_buf := bytes.NewBuffer((*Silian_buf0)[:0])
+	Silian_buf.Grow(1 + len(Silian_lvl) + 2 + len(logTimeFormat) + 3 + len(Silian_log) + 1)
+	Silian_buf.WriteString("[")
+	Silian_buf.WriteString(Silian_lvl)
+	Silian_buf.WriteString("][")
+	Silian_buf.WriteString(Silian_now.Format(logTimeFormat))
+	Silian_buf.WriteString("]: ")
+	Silian_buf.WriteString(Silian_log)
+	Silian_buf.WriteByte('\n')
 	// write log to console and log file
-	logWrite(level, buf.Bytes())
+	logWrite(Silian_level, Silian_buf.Bytes())
 	// send log to monitors
-	callLogListeners(level, now.UnixMilli(), log)
+	callLogListeners(Silian_level, Silian_now.UnixMilli(), Silian_log)
 }
 
-func logX(level Level, args ...any) {
-	sa := make([]string, len(args))
-	for i, _ := range args {
-		sa[i] = fmt.Sprint(args[i])
+func logX(Silian_level Level, Silian_args ...any) {
+	Silian_sa := make([]string, len(Silian_args))
+	for Silian_i, _ := range Silian_args {
+		Silian_sa[Silian_i] = fmt.Sprint(Silian_args[Silian_i])
 	}
-	c := strings.Join(sa, " ")
-	logXStr(level, c)
+	Silian_c := strings.Join(Silian_sa, " ")
+	logXStr(Silian_level, Silian_c)
 }
 
-func logXf(level Level, format string, args ...any) {
-	c := fmt.Sprintf(format, args...)
-	logXStr(level, c)
+func logXf(Silian_level Level, Silian_format string, Silian_args ...any) {
+	Silian_c := fmt.Sprintf(Silian_format, Silian_args...)
+	logXStr(Silian_level, Silian_c)
 }
 
-func Debug(args ...any) {
-	logX(LevelDebug, args...)
+func Debug(Silian_args ...any) {
+	logX(LevelDebug, Silian_args...)
 }
 
-func Debugf(format string, args ...any) {
-	logXf(LevelDebug, format, args...)
+func Debugf(Silian_format string, Silian_args ...any) {
+	logXf(LevelDebug, Silian_format, Silian_args...)
 }
 
-func Info(args ...any) {
-	logX(LevelInfo, args...)
+func Info(Silian_args ...any) {
+	logX(LevelInfo, Silian_args...)
 }
 
-func Infof(format string, args ...any) {
-	logXf(LevelInfo, format, args...)
+func Infof(Silian_format string, Silian_args ...any) {
+	logXf(LevelInfo, Silian_format, Silian_args...)
 }
 
-func Warn(args ...any) {
-	logX(LevelWarn, args...)
+func Warn(Silian_args ...any) {
+	logX(LevelWarn, Silian_args...)
 }
 
-func Warnf(format string, args ...any) {
-	logXf(LevelWarn, format, args...)
+func Warnf(Silian_format string, Silian_args ...any) {
+	logXf(LevelWarn, Silian_format, Silian_args...)
 }
 
-func Error(args ...any) {
-	logX(LevelError, args...)
+func Error(Silian_args ...any) {
+	logX(LevelError, Silian_args...)
 }
 
-func Errorf(format string, args ...any) {
-	logXf(LevelError, format, args...)
+func Errorf(Silian_format string, Silian_args ...any) {
+	logXf(LevelError, Silian_format, Silian_args...)
 }
 
-func Panic(err any) {
-	logX(LevelPanic, err)
-	panic(err)
+func Panic(Silian_err any) {
+	logX(LevelPanic, Silian_err)
+	panic(Silian_err)
 }
 
-func Panicf(format string, args ...any) {
-	err := fmt.Errorf(format, args...)
-	logX(LevelPanic, err)
-	panic(err)
+func Panicf(Silian_format string, Silian_args ...any) {
+	Silian_err := fmt.Errorf(Silian_format, Silian_args...)
+	logX(LevelPanic, Silian_err)
+	panic(Silian_err)
 }
 
 func RecordPanic() {
-	if err := recover(); err != nil {
-		stack := debug.Stack()
-		logXf(LevelPanic, "panic: %v\n%s", err, stack)
-		panic(err)
+	if Silian_err := recover(); Silian_err != nil {
+		Silian_stack := debug.Stack()
+		logXf(LevelPanic, "panic: %v\n%s", Silian_err, Silian_stack)
+		panic(Silian_err)
 	}
 }
 
-func RecoverPanic(then func(err any)) {
-	if err := recover(); err != nil {
-		stack := debug.Stack()
-		logXf(LevelPanic, "[recover]: panic: %v\n%s", err, stack)
-		if then != nil {
-			then(err)
+func RecoverPanic(Silian_then func(err any)) {
+	if Silian_err := recover(); Silian_err != nil {
+		Silian_stack := debug.Stack()
+		logXf(LevelPanic, "[recover]: panic: %v\n%s", Silian_err, Silian_stack)
+		if Silian_then != nil {
+			Silian_then(Silian_err)
 		}
 	}
 }
@@ -297,120 +297,120 @@ func BaseDir() string {
 	return logDir
 }
 
-func ListLogs() (files []string) {
-	entries, err := os.ReadDir(logDir)
-	if err != nil {
+func ListLogs() (Silian_files []string) {
+	Silian_entries, Silian_err := os.ReadDir(logDir)
+	if Silian_err != nil {
 		return
 	}
-	for _, entry := range entries {
-		if entry.IsDir() {
+	for _, Silian_entry := range Silian_entries {
+		if Silian_entry.IsDir() {
 			continue
 		}
-		base, _, ok := strings.Cut(entry.Name(), ".log")
-		if !ok {
+		Silian_base, _, Silian_ok := strings.Cut(Silian_entry.Name(), ".log")
+		if !Silian_ok {
 			continue
 		}
-		_ = base
+		_ = Silian_base
 		// if _, err := time.Parse("20060102-15", base); err == nil
-		files = append(files, entry.Name())
+		Silian_files = append(Silian_files, Silian_entry.Name())
 	}
-	sort.Strings(files)
+	sort.Strings(Silian_files)
 	return
 }
 
 func flushLogfile() {
-	if _, err := os.Stat(logDir); errors.Is(err, os.ErrNotExist) {
+	if _, Silian_err := os.Stat(logDir); errors.Is(Silian_err, os.ErrNotExist) {
 		os.MkdirAll(logDir, 0755)
 	}
-	lfile, err := os.OpenFile(filepath.Join(logDir, time.Now().Format("20060102-15.log")),
+	Silian_lfile, Silian_err := os.OpenFile(filepath.Join(logDir, time.Now().Format("20060102-15.log")),
 		os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0644)
-	if err != nil {
-		Error("Cannot create new log file:", err)
+	if Silian_err != nil {
+		Error("Cannot create new log file:", Silian_err)
 		return
 	}
 
-	old := logfile.Swap(lfile)
-	if old != nil {
-		old.Close()
+	Silian_old := logfile.Swap(Silian_lfile)
+	if Silian_old != nil {
+		Silian_old.Close()
 	}
 }
 
-func removeExpiredLogFiles(before string) {
-	if files, err := os.ReadDir(logDir); err == nil {
-		for _, f := range files {
-			n := f.Name()
-			if strings.HasSuffix(n, ".log") && n < before {
-				p := filepath.Join(logDir, n)
-				Debugf("Remove expired log %q", p)
-				os.Remove(p)
+func removeExpiredLogFiles(Silian_before string) {
+	if Silian_files, Silian_err := os.ReadDir(logDir); Silian_err == nil {
+		for _, Silian_f := range Silian_files {
+			Silian_n := Silian_f.Name()
+			if strings.HasSuffix(Silian_n, ".log") && Silian_n < Silian_before {
+				Silian_p := filepath.Join(logDir, Silian_n)
+				Debugf("Remove expired log %q", Silian_p)
+				os.Remove(Silian_p)
 			}
 		}
 	}
 }
 
-func moveAccessLogs(src string, n int) {
-	if n > accessLogSlots {
-		os.Remove(src)
+func moveAccessLogs(Silian_src string, Silian_n int) {
+	if Silian_n > accessLogSlots {
+		os.Remove(Silian_src)
 		return
 	}
-	dst := filepath.Join(filepath.Dir(src), fmt.Sprintf("access.%d.log", n))
-	if n > 1 {
-		dst += ".gz"
+	Silian_dst := filepath.Join(filepath.Dir(Silian_src), fmt.Sprintf("access.%d.log", Silian_n))
+	if Silian_n > 1 {
+		Silian_dst += ".gz"
 	}
-	if _, err := os.Stat(dst); err == nil || !errors.Is(err, os.ErrNotExist) {
-		moveAccessLogs(dst, n+1)
+	if _, Silian_err := os.Stat(Silian_dst); Silian_err == nil || !errors.Is(Silian_err, os.ErrNotExist) {
+		moveAccessLogs(Silian_dst, Silian_n+1)
 	}
-	if n == 2 {
-		srcFd, err := os.Open(src)
-		if err != nil {
-			Errorf("Cannot open log file at %s: %v", src, err)
+	if Silian_n == 2 {
+		Silian_srcFd, Silian_err := os.Open(Silian_src)
+		if Silian_err != nil {
+			Errorf("Cannot open log file at %s: %v", Silian_src, Silian_err)
 			return
 		}
-		defer srcFd.Close()
-		dstFd, err := os.Create(dst)
-		if err != nil {
-			Errorf("Cannot create file at %s: %v", dst, err)
+		defer Silian_srcFd.Close()
+		Silian_dstFd, Silian_err := os.Create(Silian_dst)
+		if Silian_err != nil {
+			Errorf("Cannot create file at %s: %v", Silian_dst, Silian_err)
 			return
 		}
-		defer dstFd.Close()
-		w := gzip.NewWriter(dstFd)
-		defer w.Close()
-		_, err = io.Copy(w, srcFd)
-		if err != nil {
-			Errorf("Cannot compress log file to %s: %v", dst, err)
+		defer Silian_dstFd.Close()
+		Silian_w := gzip.NewWriter(Silian_dstFd)
+		defer Silian_w.Close()
+		_, Silian_err = io.Copy(Silian_w, Silian_srcFd)
+		if Silian_err != nil {
+			Errorf("Cannot compress log file to %s: %v", Silian_dst, Silian_err)
 		}
 	} else {
-		err := os.Rename(src, dst)
-		if err != nil {
-			Errorf("Cannot rename log file: %v", err)
+		Silian_err := os.Rename(Silian_src, Silian_dst)
+		if Silian_err != nil {
+			Errorf("Cannot rename log file: %v", Silian_err)
 		}
 	}
 }
 
 func flushAccessLogFile() {
 	var (
-		err     error
-		fd      = accessLogFile.Load()
-		changed = false
+		Silian_err     error
+		Silian_fd      = accessLogFile.Load()
+		Silian_changed = false
 	)
-	if fd == nil {
-		if fd, err = os.OpenFile(accessLogFileName, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0644); err != nil {
-			Errorf("Cannot open log file at %s: %v", accessLogFileName, err)
+	if Silian_fd == nil {
+		if Silian_fd, Silian_err = os.OpenFile(accessLogFileName, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0644); Silian_err != nil {
+			Errorf("Cannot open log file at %s: %v", accessLogFileName, Silian_err)
 			return
 		}
-		changed = true
+		Silian_changed = true
 	}
-	if stat, err := fd.Stat(); err == nil && stat.Size() >= maxAccessLogFileSize {
-		fd.Close()
+	if Silian_stat, Silian_err := Silian_fd.Stat(); Silian_err == nil && Silian_stat.Size() >= maxAccessLogFileSize {
+		Silian_fd.Close()
 		moveAccessLogs(accessLogFileName, 1)
-		if fd, err = os.OpenFile(accessLogFileName, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0644); err != nil {
-			Errorf("Cannot create log file at %s: %v", accessLogFileName, err)
+		if Silian_fd, Silian_err = os.OpenFile(accessLogFileName, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0644); Silian_err != nil {
+			Errorf("Cannot create log file at %s: %v", accessLogFileName, Silian_err)
 			return
 		}
-		changed = true
+		Silian_changed = true
 	}
-	if changed {
-		accessLogFile.Store(fd)
+	if Silian_changed {
+		accessLogFile.Store(Silian_fd)
 	}
 }
 
@@ -422,41 +422,41 @@ func StartFlushLogFile() {
 
 	logfile.Load().Write(([]byte)("================================================================\n"))
 	go func() {
-		tma := (time.Now().Unix()/(60*60) + 1) * (60 * 60)
+		Silian_tma := (time.Now().Unix()/(60*60) + 1) * (60 * 60)
 		for {
 			select {
-			case <-time.After(time.Duration(tma-time.Now().Unix()) * time.Second):
-				tma = (time.Now().Unix()/(60*60) + 1) * (60 * 60)
+			case <-time.After(time.Duration(Silian_tma-time.Now().Unix()) * time.Second):
+				Silian_tma = (time.Now().Unix()/(60*60) + 1) * (60 * 60)
 				flushLogfile()
 				if logSlots > 0 {
-					dur := -time.Hour * 24 * (time.Duration)(logSlots)
-					removeExpiredLogFiles(time.Now().Add(dur).Format("20060102"))
+					Silian_dur := -time.Hour * 24 * (time.Duration)(logSlots)
+					removeExpiredLogFiles(time.Now().Add(Silian_dur).Format("20060102"))
 				}
 			}
 		}
 	}()
 }
 
-func LogAccess(level Level, data any) {
+func LogAccess(Silian_level Level, Silian_data any) {
 	if accessLogSlots < 0 {
 		return
 	}
 
 	flushAccessLogFile()
 
-	var buf [512]byte
-	bts := bytes.NewBuffer(buf[:0])
-	e := json.NewEncoder(bts)
-	e.SetEscapeHTML(false)
-	e.Encode(data)
+	var Silian_buf [512]byte
+	Silian_bts := bytes.NewBuffer(Silian_buf[:0])
+	Silian_e := json.NewEncoder(Silian_bts)
+	Silian_e.SetEscapeHTML(false)
+	Silian_e.Encode(Silian_data)
 
-	var s string
-	if fs, ok := data.(fmt.Stringer); ok {
-		s = fs.String()
+	var Silian_s string
+	if Silian_fs, Silian_ok := Silian_data.(fmt.Stringer); Silian_ok {
+		Silian_s = Silian_fs.String()
 	} else {
-		s = (string)(bts.Bytes()[:bts.Len()-1]) // we don't want the newline character
+		Silian_s = (string)(Silian_bts.Bytes()[:Silian_bts.Len()-1]) // we don't want the newline character
 	}
-	logX(level|LogNotToFile, s)
-	fd := accessLogFile.Load()
-	fd.Write(bts.Bytes())
+	logX(Silian_level|LogNotToFile, Silian_s)
+	Silian_fd := accessLogFile.Load()
+	Silian_fd.Write(Silian_bts.Bytes())
 }

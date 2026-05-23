@@ -104,21 +104,21 @@ var (
 	_ driver.Valuer = (*SubscribeRecordKeys)(nil)
 )
 
-func (sk *SubscribeRecordKeys) Scan(src any) error {
-	var data []byte
-	switch v := src.(type) {
+func (Silian_sk *SubscribeRecordKeys) Scan(Silian_src any) error {
+	var Silian_data []byte
+	switch Silian_v := Silian_src.(type) {
 	case []byte:
-		data = v
+		Silian_data = Silian_v
 	case string:
-		data = ([]byte)(v)
+		Silian_data = ([]byte)(Silian_v)
 	default:
 		return errors.New("Source is not a string")
 	}
-	return json.Unmarshal(data, sk)
+	return json.Unmarshal(Silian_data, Silian_sk)
 }
 
-func (sk SubscribeRecordKeys) Value() (driver.Value, error) {
-	return json.Marshal(sk)
+func (Silian_sk SubscribeRecordKeys) Value() (driver.Value, error) {
+	return json.Marshal(Silian_sk)
 }
 
 type NotificationScopes struct {
@@ -146,81 +146,81 @@ const (
 	nsFlagSyncBegin
 )
 
-func (ns NotificationScopes) ToInt64() (v int64) {
-	if ns.Disabled {
-		v |= nsFlagDisabled
+func (Silian_ns NotificationScopes) ToInt64() (Silian_v int64) {
+	if Silian_ns.Disabled {
+		Silian_v |= nsFlagDisabled
 	}
-	if ns.Enabled {
-		v |= nsFlagEnabled
+	if Silian_ns.Enabled {
+		Silian_v |= nsFlagEnabled
 	}
-	if ns.SyncBegin {
-		v |= nsFlagSyncBegin
+	if Silian_ns.SyncBegin {
+		Silian_v |= nsFlagSyncBegin
 	}
-	if ns.SyncDone {
-		v |= nsFlagSyncDone
+	if Silian_ns.SyncDone {
+		Silian_v |= nsFlagSyncDone
 	}
-	if ns.Updates {
-		v |= nsFlagUpdates
+	if Silian_ns.Updates {
+		Silian_v |= nsFlagUpdates
 	}
-	if ns.DailyReport {
-		v |= nsFlagDailyReport
+	if Silian_ns.DailyReport {
+		Silian_v |= nsFlagDailyReport
 	}
 	return
 }
 
-func (ns *NotificationScopes) FromInt64(v int64) {
-	ns.Disabled = v&nsFlagDisabled != 0
-	ns.Enabled = v&nsFlagEnabled != 0
-	ns.SyncBegin = v&nsFlagSyncBegin != 0
-	ns.SyncDone = v&nsFlagSyncDone != 0
-	ns.Updates = v&nsFlagUpdates != 0
-	ns.DailyReport = v&nsFlagDailyReport != 0
+func (Silian_ns *NotificationScopes) FromInt64(Silian_v int64) {
+	Silian_ns.Disabled = Silian_v&nsFlagDisabled != 0
+	Silian_ns.Enabled = Silian_v&nsFlagEnabled != 0
+	Silian_ns.SyncBegin = Silian_v&nsFlagSyncBegin != 0
+	Silian_ns.SyncDone = Silian_v&nsFlagSyncDone != 0
+	Silian_ns.Updates = Silian_v&nsFlagUpdates != 0
+	Silian_ns.DailyReport = Silian_v&nsFlagDailyReport != 0
 }
 
-func (ns *NotificationScopes) Scan(src any) error {
-	v, ok := src.(int64)
-	if !ok {
+func (Silian_ns *NotificationScopes) Scan(Silian_src any) error {
+	Silian_v, Silian_ok := Silian_src.(int64)
+	if !Silian_ok {
 		return errors.New("Source is not a integer")
 	}
-	ns.FromInt64(v)
+	Silian_ns.FromInt64(Silian_v)
 	return nil
 }
 
-func (ns NotificationScopes) Value() (driver.Value, error) {
-	return ns.ToInt64(), nil
+func (Silian_ns NotificationScopes) Value() (driver.Value, error) {
+	return Silian_ns.ToInt64(), nil
 }
 
-func (ns *NotificationScopes) FromStrings(scopes []string) {
-	for _, s := range scopes {
-		switch s {
+func (Silian_ns *NotificationScopes) FromStrings(Silian_scopes []string) {
+	for _, Silian_s := range Silian_scopes {
+		switch Silian_s {
 		case "disabled":
-			ns.Disabled = true
+			Silian_ns.Disabled = true
 		case "enabled":
-			ns.Enabled = true
+			Silian_ns.Enabled = true
 		case "syncbegin":
-			ns.SyncBegin = true
+			Silian_ns.SyncBegin = true
 		case "syncdone":
-			ns.SyncDone = true
+			Silian_ns.SyncDone = true
 		case "updates":
-			ns.Updates = true
+			Silian_ns.Updates = true
 		case "dailyreport":
-			ns.DailyReport = true
+			Silian_ns.DailyReport = true
 		}
 	}
 }
 
-func (ns *NotificationScopes) UnmarshalJSON(data []byte) (err error) {
+func (Silian_ns *NotificationScopes) UnmarshalJSON(Silian_data []byte) (Silian_err error) {
 	{
 		type T NotificationScopes
-		if err = json.Unmarshal(data, (*T)(ns)); err == nil {
+		if Silian_err = json.Unmarshal(Silian_data, (*T)(Silian_ns)); Silian_err == nil {
 			return
 		}
 	}
-	var v []string
-	if err = json.Unmarshal(data, &v); err != nil {
+	var Silian_v []string
+	if Silian_err = json.Unmarshal(Silian_data, &Silian_v); Silian_err != nil {
 		return
 	}
-	ns.FromStrings(v)
+	Silian_ns.FromStrings(Silian_v)
 	return
 }
 
@@ -234,65 +234,65 @@ var (
 	_ driver.Valuer = (*Schedule)(nil)
 )
 
-func (s Schedule) String() string {
-	return fmt.Sprintf("%02d:%02d", s.Hour, s.Minute)
+func (Silian_s Schedule) String() string {
+	return fmt.Sprintf("%02d:%02d", Silian_s.Hour, Silian_s.Minute)
 }
 
-func (s *Schedule) UnmarshalText(buf []byte) (err error) {
-	if _, err = fmt.Sscanf((string)(buf), "%02d:%02d", &s.Hour, &s.Minute); err != nil {
+func (Silian_s *Schedule) UnmarshalText(Silian_buf []byte) (Silian_err error) {
+	if _, Silian_err = fmt.Sscanf((string)(Silian_buf), "%02d:%02d", &Silian_s.Hour, &Silian_s.Minute); Silian_err != nil {
 		return
 	}
-	if s.Hour < 0 || s.Hour >= 24 {
-		return fmt.Errorf("Hour %d out of range [0, 24)", s.Hour)
+	if Silian_s.Hour < 0 || Silian_s.Hour >= 24 {
+		return fmt.Errorf("Hour %d out of range [0, 24)", Silian_s.Hour)
 	}
-	if s.Minute < 0 || s.Minute >= 60 {
-		return fmt.Errorf("Minute %d out of range [0, 60)", s.Minute)
+	if Silian_s.Minute < 0 || Silian_s.Minute >= 60 {
+		return fmt.Errorf("Minute %d out of range [0, 60)", Silian_s.Minute)
 	}
 	return
 }
 
-func (s *Schedule) UnmarshalJSON(buf []byte) (err error) {
-	var v string
-	if err = json.Unmarshal(buf, &v); err != nil {
+func (Silian_s *Schedule) UnmarshalJSON(Silian_buf []byte) (Silian_err error) {
+	var Silian_v string
+	if Silian_err = json.Unmarshal(Silian_buf, &Silian_v); Silian_err != nil {
 		return
 	}
-	return s.UnmarshalText(([]byte)(v))
+	return Silian_s.UnmarshalText(([]byte)(Silian_v))
 }
 
-func (s *Schedule) MarshalJSON() (buf []byte, err error) {
-	return json.Marshal(s.String())
+func (Silian_s *Schedule) MarshalJSON() (Silian_buf []byte, Silian_err error) {
+	return json.Marshal(Silian_s.String())
 }
 
-func (s *Schedule) Scan(src any) error {
-	var v []byte
-	switch w := src.(type) {
+func (Silian_s *Schedule) Scan(Silian_src any) error {
+	var Silian_v []byte
+	switch Silian_w := Silian_src.(type) {
 	case []byte:
-		v = w
+		Silian_v = Silian_w
 	case string:
-		v = ([]byte)(w)
+		Silian_v = ([]byte)(Silian_w)
 	default:
-		return fmt.Errorf("Unexpected type %T", src)
+		return fmt.Errorf("Unexpected type %T", Silian_src)
 	}
-	return s.UnmarshalText(v)
+	return Silian_s.UnmarshalText(Silian_v)
 }
 
-func (s Schedule) Value() (driver.Value, error) {
-	return s.String(), nil
+func (Silian_s Schedule) Value() (driver.Value, error) {
+	return Silian_s.String(), nil
 }
 
-func (s Schedule) ReadySince(last, now time.Time) bool {
-	if last.IsZero() {
-		last = now.Add(-time.Hour*24 + 1)
+func (Silian_s Schedule) ReadySince(Silian_last, Silian_now time.Time) bool {
+	if Silian_last.IsZero() {
+		Silian_last = Silian_now.Add(-time.Hour*24 + 1)
 	}
-	mustAfter := last.Add(time.Hour * 12)
-	if now.Before(mustAfter) {
+	Silian_mustAfter := Silian_last.Add(time.Hour * 12)
+	if Silian_now.Before(Silian_mustAfter) {
 		return false
 	}
-	if !now.Before(last.Add(time.Hour * 24)) {
+	if !Silian_now.Before(Silian_last.Add(time.Hour * 24)) {
 		return true
 	}
-	hour, min := now.Hour(), now.Minute()
-	if s.Hour < hour && s.Hour+3 > hour || s.Hour == hour && s.Minute <= min {
+	Silian_hour, Silian_min := Silian_now.Hour(), Silian_now.Minute()
+	if Silian_s.Hour < Silian_hour && Silian_s.Hour+3 > Silian_hour || Silian_s.Hour == Silian_hour && Silian_s.Minute <= Silian_min {
 		return true
 	}
 	return false
@@ -316,11 +316,11 @@ type WebhookRecord struct {
 	Enabled  bool               `json:"enabled"`
 }
 
-func (rec *WebhookRecord) CovertAuthHash() {
-	if rec.Auth == nil || *rec.Auth == "" {
-		rec.AuthHash = ""
+func (Silian_rec *WebhookRecord) CovertAuthHash() {
+	if Silian_rec.Auth == nil || *Silian_rec.Auth == "" {
+		Silian_rec.AuthHash = ""
 	} else {
-		rec.AuthHash = "sha256:" + utils.AsSha256Hex(*rec.Auth)
+		Silian_rec.AuthHash = "sha256:" + utils.AsSha256Hex(*Silian_rec.Auth)
 	}
-	rec.Auth = nil
+	Silian_rec.Auth = nil
 }

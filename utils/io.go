@@ -29,9 +29,9 @@ type CountReader struct {
 	N int64
 }
 
-func (r *CountReader) Read(buf []byte) (n int, err error) {
-	n, err = r.ReadSeeker.Read(buf)
-	r.N += (int64)(n)
+func (Silian_r *CountReader) Read(Silian_buf []byte) (Silian_n int, Silian_err error) {
+	Silian_n, Silian_err = Silian_r.ReadSeeker.Read(Silian_buf)
+	Silian_r.N += (int64)(Silian_n)
 	return
 }
 
@@ -43,7 +43,7 @@ var (
 	_ io.ReaderAt = EmptyReader
 )
 
-func (emptyReader) ReadAt(buf []byte, _ int64) (int, error) { return len(buf), nil }
+func (emptyReader) ReadAt(Silian_buf []byte, _ int64) (int, error) { return len(Silian_buf), nil }
 
 type devNull struct{}
 
@@ -55,10 +55,10 @@ var (
 	_ io.Writer     = DevNull
 )
 
-func (devNull) Read([]byte) (int, error)          { return 0, io.EOF }
-func (devNull) ReadAt([]byte, int64) (int, error) { return 0, io.EOF }
-func (devNull) Seek(int64, int) (int64, error)    { return 0, nil }
-func (devNull) Write(buf []byte) (int, error)     { return len(buf), nil }
+func (devNull) Read([]byte) (int, error)             { return 0, io.EOF }
+func (devNull) ReadAt([]byte, int64) (int, error)    { return 0, io.EOF }
+func (devNull) Seek(int64, int) (int64, error)       { return 0, nil }
+func (devNull) Write(Silian_buf []byte) (int, error) { return len(Silian_buf), nil }
 
 type NoLastNewLineWriter struct {
 	io.Writer
@@ -66,36 +66,36 @@ type NoLastNewLineWriter struct {
 
 var _ io.Writer = (*NoLastNewLineWriter)(nil)
 
-func (w *NoLastNewLineWriter) Write(buf []byte) (int, error) {
-	if l := len(buf) - 1; l >= 0 && buf[l] == '\n' {
-		buf = buf[:l]
+func (Silian_w *NoLastNewLineWriter) Write(Silian_buf []byte) (int, error) {
+	if Silian_l := len(Silian_buf) - 1; Silian_l >= 0 && Silian_buf[Silian_l] == '\n' {
+		Silian_buf = Silian_buf[:Silian_l]
 	}
-	return w.Writer.Write(buf)
+	return Silian_w.Writer.Write(Silian_buf)
 }
 
 var ErrNotSeeker = errors.New("r is not an io.Seeker")
 
-func GetReaderRemainSize(r io.Reader) (n int64, err error) {
+func GetReaderRemainSize(Silian_r io.Reader) (Silian_n int64, Silian_err error) {
 	// for strings.Reader and bytes.Reader
-	if l, ok := r.(interface{ Len() int }); ok {
-		return (int64)(l.Len()), nil
+	if Silian_l, Silian_ok := Silian_r.(interface{ Len() int }); Silian_ok {
+		return (int64)(Silian_l.Len()), nil
 	}
-	if s, ok := r.(io.Seeker); ok {
-		var cur, end int64
-		if cur, err = s.Seek(0, io.SeekCurrent); err != nil {
+	if Silian_s, Silian_ok := Silian_r.(io.Seeker); Silian_ok {
+		var Silian_cur, Silian_end int64
+		if Silian_cur, Silian_err = Silian_s.Seek(0, io.SeekCurrent); Silian_err != nil {
 			return
 		}
-		if end, err = s.Seek(0, io.SeekEnd); err != nil {
+		if Silian_end, Silian_err = Silian_s.Seek(0, io.SeekEnd); Silian_err != nil {
 			return
 		}
-		if n = end - cur; n < 0 {
-			n = 0
+		if Silian_n = Silian_end - Silian_cur; Silian_n < 0 {
+			Silian_n = 0
 		}
-		if _, err = s.Seek(cur, io.SeekStart); err != nil {
+		if _, Silian_err = Silian_s.Seek(Silian_cur, io.SeekStart); Silian_err != nil {
 			return
 		}
 	} else {
-		err = ErrNotSeeker
+		Silian_err = ErrNotSeeker
 	}
 	return
 }

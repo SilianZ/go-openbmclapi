@@ -30,35 +30,35 @@ type HTTPStatusError struct {
 	Message string
 }
 
-func NewHTTPStatusErrorFromResponse(res *http.Response) (e *HTTPStatusError) {
-	e = &HTTPStatusError{
-		Code: res.StatusCode,
+func NewHTTPStatusErrorFromResponse(Silian_res *http.Response) (Silian_e *HTTPStatusError) {
+	Silian_e = &HTTPStatusError{
+		Code: Silian_res.StatusCode,
 	}
-	if res.Request != nil {
-		e.URL = res.Request.URL.String()
+	if Silian_res.Request != nil {
+		Silian_e.URL = Silian_res.Request.URL.String()
 	}
-	if res.Body != nil {
-		var buf [512]byte
-		n, _ := res.Body.Read(buf[:])
-		msg := (string)(buf[:n])
-		for _, b := range msg {
-			if b < 0x20 && b != '\r' && b != '\n' && b != '\t' || b == 0x7f {
-				msg = fmt.Sprintf("<binary data %x>", buf[:n])
+	if Silian_res.Body != nil {
+		var Silian_buf [512]byte
+		Silian_n, _ := Silian_res.Body.Read(Silian_buf[:])
+		Silian_msg := (string)(Silian_buf[:Silian_n])
+		for _, Silian_b := range Silian_msg {
+			if Silian_b < 0x20 && Silian_b != '\r' && Silian_b != '\n' && Silian_b != '\t' || Silian_b == 0x7f {
+				Silian_msg = fmt.Sprintf("<binary data %x>", Silian_buf[:Silian_n])
 				break
 			}
 		}
-		e.Message = msg
+		Silian_e.Message = Silian_msg
 	}
 	return
 }
 
-func (e *HTTPStatusError) Error() string {
-	s := fmt.Sprintf("Unexpected http status %d %s", e.Code, http.StatusText(e.Code))
-	if e.URL != "" {
-		s += " for " + e.URL
+func (Silian_e *HTTPStatusError) Error() string {
+	Silian_s := fmt.Sprintf("Unexpected http status %d %s", Silian_e.Code, http.StatusText(Silian_e.Code))
+	if Silian_e.URL != "" {
+		Silian_s += " for " + Silian_e.URL
 	}
-	if e.Message != "" {
-		s += ":\n\t" + e.Message
+	if Silian_e.Message != "" {
+		Silian_s += ":\n\t" + Silian_e.Message
 	}
-	return s
+	return Silian_s
 }

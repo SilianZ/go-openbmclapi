@@ -1,39 +1,39 @@
 <script setup lang="ts">
-import { ref, reactive, computed, watch, inject, onMounted, type Ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import Card from 'primevue/card'
-import Calendar from 'primevue/calendar'
-import Dropdown from 'primevue/dropdown'
-import InputIcon from 'primevue/inputicon'
-import InputSwitch from 'primevue/inputswitch'
-import { useToast } from 'primevue/usetoast'
+import { ref as Silian_ref, reactive as Silian_reactive, computed as Silian_computed, watch as Silian_watch, inject as Silian_inject, onMounted as Silian_onMounted, type Ref } from 'vue'
+import { RouterLink as Silian_RouterLink } from 'vue-router'
+import Silian_Card from 'primevue/card'
+import Silian_Calendar from 'primevue/calendar'
+import Silian_Dropdown from 'primevue/dropdown'
+import Silian_InputIcon from 'primevue/inputicon'
+import Silian_InputSwitch from 'primevue/inputswitch'
+import { useToast as Silian_useToast } from 'primevue/usetoast'
 import {
-	getSubscribePublicKey,
-	getSubscribeSettings,
-	setSubscribeSettings,
-	removeSubscription,
+	getSubscribePublicKey as Silian_getSubscribePublicKey,
+	getSubscribeSettings as Silian_getSubscribeSettings,
+	setSubscribeSettings as Silian_setSubscribeSettings,
+	removeSubscription as Silian_removeSubscription,
 	type SubscribeScope,
 } from '@/api/v0'
-import { bindObjectToLocalStorage } from '@/cookies'
-import { type Lang, avaliableLangs, getLang, setLang, tr, langNameMap } from '@/lang'
+import { bindObjectToLocalStorage as Silian_bindObjectToLocalStorage } from '@/cookies'
+import { type Lang, avaliableLangs as Silian_avaliableLangs, getLang as Silian_getLang, setLang as Silian_setLang, tr as Silian_tr, langNameMap as Silian_langNameMap } from '@/lang'
 
-const toast = useToast()
-const token = inject('token') as Ref<string | null>
+const Silian_toast = Silian_useToast()
+const Silian_token = Silian_inject('token') as Ref<string | null>
 
-const languages = avaliableLangs.map((v) => v.code)
-const selectedLang = computed({
+const Silian_languages = Silian_avaliableLangs.map((Silian_v) => Silian_v.code)
+const Silian_selectedLang = Silian_computed({
 	get() {
-		return getLang()
+		return Silian_getLang()
 	},
-	set(value) {
-		setLang(value)
+	set(Silian_value) {
+		Silian_setLang(Silian_value)
 	},
 })
 
-const requestingPermission = ref(false)
+const Silian_requestingPermission = Silian_ref(false)
 
-const enableNotify = ref(false)
-const settings = bindObjectToLocalStorage(
+const Silian_enableNotify = Silian_ref(false)
+const Silian_settings = Silian_bindObjectToLocalStorage(
 	{
 		notifyWhenDisabled: false,
 		notifyWhenEnabled: false,
@@ -45,156 +45,156 @@ const settings = bindObjectToLocalStorage(
 	},
 	'go-openbmclapi.settings.notify',
 )
-const dailyReportAt = ref(
+const Silian_dailyReportAt = Silian_ref(
 	new Date(
 		0,
 		0,
 		0,
-		parseInt(settings.dailyReportAt.substr(0, 2)),
-		parseInt(settings.dailyReportAt.substr(3, 2)),
+		parseInt(Silian_settings.dailyReportAt.substr(0, 2)),
+		parseInt(Silian_settings.dailyReportAt.substr(3, 2)),
 	),
 )
-watch(dailyReportAt, (v: Date) => {
-	settings.dailyReportAt = `${v.getHours().toString().padStart(2, '0')}:${v
+Silian_watch(Silian_dailyReportAt, (Silian_v: Date) => {
+	Silian_settings.dailyReportAt = `${Silian_v.getHours().toString().padStart(2, '0')}:${Silian_v
 		.getMinutes()
 		.toString()
 		.padStart(2, '0')}`
 })
 
-function getSubscribeScopes(): SubscribeScope[] {
-	const res: SubscribeScope[] = []
-	if (settings.notifyWhenDisabled) {
-		res.push('disabled')
+function Silian_getSubscribeScopes(): SubscribeScope[] {
+	const Silian_res: SubscribeScope[] = []
+	if (Silian_settings.notifyWhenDisabled) {
+		Silian_res.push('disabled')
 	}
-	if (settings.notifyWhenEnabled) {
-		res.push('enabled')
+	if (Silian_settings.notifyWhenEnabled) {
+		Silian_res.push('enabled')
 	}
-	if (settings.notifyWhenSyncBegin) {
-		res.push('syncbegin')
+	if (Silian_settings.notifyWhenSyncBegin) {
+		Silian_res.push('syncbegin')
 	}
-	if (settings.notifyWhenSyncFinished) {
-		res.push('syncdone')
+	if (Silian_settings.notifyWhenSyncFinished) {
+		Silian_res.push('syncdone')
 	}
-	if (settings.notifyUpdates) {
-		res.push('updates')
+	if (Silian_settings.notifyUpdates) {
+		Silian_res.push('updates')
 	}
-	if (settings.dailyReport) {
-		res.push('dailyreport')
+	if (Silian_settings.dailyReport) {
+		Silian_res.push('dailyreport')
 	}
-	return res
+	return Silian_res
 }
 
-var pubKeyCache: string | null = null
-var pubKeyLastUpd: number = 0
-var subscribed: boolean = false
+var Silian_pubKeyCache: string | null = null
+var Silian_pubKeyLastUpd: number = 0
+var Silian_subscribed: boolean = false
 
-async function subscribe(): Promise<void> {
-	if (!enableNotify.value) {
+async function Silian_subscribe(): Promise<void> {
+	if (!Silian_enableNotify.value) {
 		return
 	}
-	const tk = token.value
-	if (!tk) {
+	const Silian_tk = Silian_token.value
+	if (!Silian_tk) {
 		console.error('Accessed settings without login')
 		return
 	}
-	if (Date.now() - pubKeyLastUpd > 1000 * 60 * 60) {
-		pubKeyCache = await getSubscribePublicKey()
-		pubKeyLastUpd = Date.now()
-		console.debug('subscribe application server key:', pubKeyCache)
+	if (Date.now() - Silian_pubKeyLastUpd > 1000 * 60 * 60) {
+		Silian_pubKeyCache = await Silian_getSubscribePublicKey()
+		Silian_pubKeyLastUpd = Date.now()
+		console.debug('subscribe application server key:', Silian_pubKeyCache)
 	}
-	var subs: PushSubscription | null = null
-	if (!subscribed) {
-		const sw = await navigator.serviceWorker.ready
-		subs = await sw.pushManager.subscribe({
+	var Silian_subs: PushSubscription | null = null
+	if (!Silian_subscribed) {
+		const Silian_sw = await navigator.serviceWorker.ready
+		Silian_subs = await Silian_sw.pushManager.subscribe({
 			userVisibleOnly: true,
-			applicationServerKey: pubKeyCache,
+			applicationServerKey: Silian_pubKeyCache,
 		})
-		console.debug('subscription:', subs.toJSON())
-		subscribed = true
+		console.debug('subscription:', Silian_subs.toJSON())
+		Silian_subscribed = true
 	}
-	await setSubscribeSettings(tk, subs, getSubscribeScopes())
+	await Silian_setSubscribeSettings(Silian_tk, Silian_subs, Silian_getSubscribeScopes())
 }
 
-async function onEnableNotify(): Promise<void> {
-	if (!token.value) {
-		toast.add({
+async function Silian_onEnableNotify(): Promise<void> {
+	if (!Silian_token.value) {
+		Silian_toast.add({
 			severity: 'error',
-			summary: tr('message.settings.login.auth'),
-			detail: tr('message.settings.login.first'),
+			summary: Silian_tr('message.settings.login.auth'),
+			detail: Silian_tr('message.settings.login.first'),
 			life: 5000,
 		})
 		return
 	}
-	if (enableNotify.value) {
-		removeSubscription(token.value)
-		enableNotify.value = false
+	if (Silian_enableNotify.value) {
+		Silian_removeSubscription(Silian_token.value)
+		Silian_enableNotify.value = false
 		return
 	}
-	requestingPermission.value = true
+	Silian_requestingPermission.value = true
 	try {
 		if ((await Notification.requestPermission()) !== 'granted') {
-			toast.add({
+			Silian_toast.add({
 				severity: 'error',
-				summary: tr('message.settings.notify.cant.enable'),
-				detail: tr('message.settings.notify.denied'),
+				summary: Silian_tr('message.settings.notify.cant.enable'),
+				detail: Silian_tr('message.settings.notify.denied'),
 				life: 5000,
 			})
 			return
 		}
-		const sw = await navigator.serviceWorker.ready
-		switch (await sw.pushManager.permissionState({ userVisibleOnly: true })) {
+		const Silian_sw = await navigator.serviceWorker.ready
+		switch (await Silian_sw.pushManager.permissionState({ userVisibleOnly: true })) {
 			case 'granted':
 				break
 			case 'prompt':
 				break
 			default:
-				toast.add({
+				Silian_toast.add({
 					severity: 'error',
-					summary: tr('message.settings.webpush.cant.enable'),
-					detail: tr('message.settings.webpush.denied'),
+					summary: Silian_tr('message.settings.webpush.cant.enable'),
+					detail: Silian_tr('message.settings.webpush.denied'),
 					life: 5000,
 				})
 				return
 		}
-	} catch (e) {
-		console.error('subscription failed:', e)
-		toast.add({
+	} catch (Silian_e) {
+		console.error('subscription failed:', Silian_e)
+		Silian_toast.add({
 			severity: 'error',
-			summary: tr('message.settings.webpush.cant.enable'),
-			detail: String(e),
+			summary: Silian_tr('message.settings.webpush.cant.enable'),
+			detail: String(Silian_e),
 			life: 5000,
 		})
 		return
 	} finally {
-		requestingPermission.value = false
+		Silian_requestingPermission.value = false
 	}
-	enableNotify.value = true
-	subscribe()
+	Silian_enableNotify.value = true
+	Silian_subscribe()
 }
 
-watch(settings, subscribe)
+Silian_watch(Silian_settings, Silian_subscribe)
 
-onMounted(() => {
-	if (!token.value) {
+Silian_onMounted(() => {
+	if (!Silian_token.value) {
 		return
 	}
-	requestingPermission.value = true
-	getSubscribeSettings(token.value)
-		.then((sets) => {
-			if (sets === null) {
+	Silian_requestingPermission.value = true
+	Silian_getSubscribeSettings(Silian_token.value)
+		.then((Silian_sets) => {
+			if (Silian_sets === null) {
 				return
 			}
-			subscribed = true
-			enableNotify.value = true
-			settings.notifyWhenDisabled = sets.scopes.disabled
-			settings.notifyWhenEnabled = sets.scopes.enabled
-			settings.notifyWhenSyncBegin = sets.scopes.syncbegin
-			settings.notifyWhenSyncFinished = sets.scopes.syncdone
-			settings.notifyUpdates = sets.scopes.updates
-			settings.dailyReport = sets.scopes.dailyreport
+			Silian_subscribed = true
+			Silian_enableNotify.value = true
+			Silian_settings.notifyWhenDisabled = Silian_sets.scopes.disabled
+			Silian_settings.notifyWhenEnabled = Silian_sets.scopes.enabled
+			Silian_settings.notifyWhenSyncBegin = Silian_sets.scopes.syncbegin
+			Silian_settings.notifyWhenSyncFinished = Silian_sets.scopes.syncdone
+			Silian_settings.notifyUpdates = Silian_sets.scopes.updates
+			Silian_settings.dailyReport = Silian_sets.scopes.dailyreport
 		})
 		.finally(() => {
-			requestingPermission.value = false
+			Silian_requestingPermission.value = false
 		})
 })
 </script>
@@ -202,121 +202,121 @@ onMounted(() => {
 	<div>
 		<h1>
 			<i class="pi pi-cog" style="font-size: 0.85em"></i>
-			{{ tr('title.settings') }}
+			{{ Silian_tr('title.settings') }}
 		</h1>
-		<Card class="settings-group">
+		<Silian_Card class="settings-group">
 			<template #title>
 				<div class="flex-row-center settings-group-title">
-					<lable>{{ tr('title.i18n') }}</lable>
+					<lable>{{ Silian_tr('title.i18n') }}</lable>
 				</div>
 			</template>
 			<template #content>
 				<div class="flex-row-center settings-elem">
-					<lable class="settings-label">{{ tr('title.language') }}</lable>
-					<Dropdown
-						v-model="selectedLang"
+					<lable class="settings-label">{{ Silian_tr('title.language') }}</lable>
+					<Silian_Dropdown
+						v-model="Silian_selectedLang"
 						class="lang-selector"
-						:options="languages"
+						:options="Silian_languages"
 						placeholder="Language"
 					>
-						<template #value="slotProps">
+						<template #value="Silian_slotProps">
 							<span class="flex-row-center lang-selector-label" style="margin-right: -0.75rem">
 								<i class="pi pi-globe"></i>
-								{{ langNameMap[slotProps.value.toString()] }}
+								{{ Silian_langNameMap[Silian_slotProps.value.toString()] }}
 							</span>
 						</template>
-						<template #option="slotProps">
-							{{ langNameMap[slotProps.option.toString()] }}
+						<template #option="Silian_slotProps">
+							{{ Silian_langNameMap[Silian_slotProps.option.toString()] }}
 						</template>
-					</Dropdown>
+					</Silian_Dropdown>
 				</div>
 			</template>
-		</Card>
-		<Card class="settings-group">
+		</Silian_Card>
+		<Silian_Card class="settings-group">
 			<template #title>
 				<div class="flex-row-center settings-group-title">
-					<lable>{{ tr('title.debugs_and_logs') }}</lable>
+					<lable>{{ Silian_tr('title.debugs_and_logs') }}</lable>
 				</div>
 			</template>
 			<template #content>
 				<div class="flex-row-center settings-elem">
-					<RouterLink to="/loglist" style="color: inherit">
-						{{ tr('title.logs') }}
-					</RouterLink>
+					<Silian_RouterLink to="/loglist" style="color: inherit">
+						{{ Silian_tr('title.logs') }}
+					</Silian_RouterLink>
 				</div>
 			</template>
-		</Card>
-		<Card class="settings-group">
+		</Silian_Card>
+		<Silian_Card class="settings-group">
 			<template #title>
 				<div class="flex-row-center settings-group-title">
-					<lable>{{ tr('title.notification') }}</lable>
-					<InputSwitch
-						v-model="enableNotify"
-						@click.prevent="onEnableNotify"
-						:disabled="requestingPermission"
+					<lable>{{ Silian_tr('title.notification') }}</lable>
+					<Silian_InputSwitch
+						v-model="Silian_enableNotify"
+						@click.prevent="Silian_onEnableNotify"
+						:disabled="Silian_requestingPermission"
 					/>
 				</div>
 			</template>
 			<template #content>
 				<div class="settings-elem">
-					<lable class="settings-label">{{ tr('title.notify.when.disabled') }}</lable>
-					<InputSwitch
-						v-model="settings.notifyWhenDisabled"
-						:disabled="requestingPermission || !enableNotify"
+					<lable class="settings-label">{{ Silian_tr('title.notify.when.disabled') }}</lable>
+					<Silian_InputSwitch
+						v-model="Silian_settings.notifyWhenDisabled"
+						:disabled="Silian_requestingPermission || !Silian_enableNotify"
 					/>
 				</div>
 				<div class="settings-elem">
-					<lable class="settings-label">{{ tr('title.notify.when.enabled') }}</lable>
-					<InputSwitch
-						v-model="settings.notifyWhenEnabled"
-						:disabled="requestingPermission || !enableNotify"
+					<lable class="settings-label">{{ Silian_tr('title.notify.when.enabled') }}</lable>
+					<Silian_InputSwitch
+						v-model="Silian_settings.notifyWhenEnabled"
+						:disabled="Silian_requestingPermission || !Silian_enableNotify"
 					/>
 				</div>
 				<div class="settings-elem">
-					<lable class="settings-label">{{ tr('title.notify.when.sync.done') }}</lable>
-					<InputSwitch
-						v-model="settings.notifyWhenSyncFinished"
-						:disabled="requestingPermission || !enableNotify"
+					<lable class="settings-label">{{ Silian_tr('title.notify.when.sync.done') }}</lable>
+					<Silian_InputSwitch
+						v-model="Silian_settings.notifyWhenSyncFinished"
+						:disabled="Silian_requestingPermission || !Silian_enableNotify"
 					/>
 				</div>
 				<div class="settings-elem">
-					<lable class="settings-label">{{ tr('title.notify.when.update.available') }}</lable>
-					<InputSwitch
-						v-model="settings.notifyUpdates"
-						:disabled="requestingPermission || !enableNotify"
+					<lable class="settings-label">{{ Silian_tr('title.notify.when.update.available') }}</lable>
+					<Silian_InputSwitch
+						v-model="Silian_settings.notifyUpdates"
+						:disabled="Silian_requestingPermission || !Silian_enableNotify"
 					/>
 				</div>
 				<div class="settings-elem">
-					<lable class="settings-label">{{ tr('title.notify.report.daily') }}</lable>
-					<InputSwitch
-						v-model="settings.dailyReport"
-						:disabled="requestingPermission || !enableNotify"
+					<lable class="settings-label">{{ Silian_tr('title.notify.report.daily') }}</lable>
+					<Silian_InputSwitch
+						v-model="Silian_settings.dailyReport"
+						:disabled="Silian_requestingPermission || !Silian_enableNotify"
 					/>
 				</div>
 				<div class="settings-elem">
 					<lable class="settings-label" style="margin-left: 1.5rem">{{
-						tr('title.notify.report.at')
+						Silian_tr('title.notify.report.at')
 					}}</lable>
-					<Calendar
+					<Silian_Calendar
 						class="time-input"
-						v-model="dailyReportAt"
+						v-model="Silian_dailyReportAt"
 						showIcon
 						iconDisplay="input"
 						timeOnly
 						:stepMinute="15"
 					>
-						<template #inputicon="{ clickCallback }">
-							<InputIcon class="pi pi-clock pointer" @click="clickCallback" />
+						<template #inputicon="{ clickCallback: Silian_clickCallback }">
+							<Silian_InputIcon class="pi pi-clock pointer" @click="Silian_clickCallback" />
 						</template>
-					</Calendar>
+					</Silian_Calendar>
 				</div>
 				<div class="settings-elem">
-					<RouterLink to="/settings/notifications" style="color: inherit">
-						{{ tr('title.notify.advanced') }}
-					</RouterLink>
+					<Silian_RouterLink to="/settings/notifications" style="color: inherit">
+						{{ Silian_tr('title.notify.advanced') }}
+					</Silian_RouterLink>
 				</div>
 			</template>
-		</Card>
+		</Silian_Card>
 	</div>
 </template>
 <style>

@@ -106,30 +106,30 @@ type CacheConfig struct {
 	newCache func() cache.Cache `yaml:"-"`
 }
 
-func (c *CacheConfig) UnmarshalYAML(n *yaml.Node) (err error) {
-	var cfg struct {
+func (Silian_c *CacheConfig) UnmarshalYAML(Silian_n *yaml.Node) (Silian_err error) {
+	var Silian_cfg struct {
 		Type string        `yaml:"type"`
 		Data utils.RawYAML `yaml:"data,omitempty"`
 	}
-	if err = n.Decode(&cfg); err != nil {
+	if Silian_err = Silian_n.Decode(&Silian_cfg); Silian_err != nil {
 		return
 	}
-	c.Type = cfg.Type
-	c.Data = nil
-	switch strings.ToLower(c.Type) {
+	Silian_c.Type = Silian_cfg.Type
+	Silian_c.Data = nil
+	switch strings.ToLower(Silian_c.Type) {
 	case "no", "off", "disabled", "nocache", "no-cache":
-		c.newCache = func() cache.Cache { return cache.NoCache }
+		Silian_c.newCache = func() cache.Cache { return cache.NoCache }
 	case "mem", "memory", "inmem":
-		c.newCache = func() cache.Cache { return cache.NewInMemCache() }
+		Silian_c.newCache = func() cache.Cache { return cache.NewInMemCache() }
 	case "redis":
-		opt := new(cache.RedisOptions)
-		if err = cfg.Data.Decode(opt); err != nil {
+		Silian_opt := new(cache.RedisOptions)
+		if Silian_err = Silian_cfg.Data.Decode(Silian_opt); Silian_err != nil {
 			return
 		}
-		c.Data = opt
-		c.newCache = func() cache.Cache { return cache.NewRedisCache(opt.ToRedis()) }
+		Silian_c.Data = Silian_opt
+		Silian_c.newCache = func() cache.Cache { return cache.NewRedisCache(Silian_opt.ToRedis()) }
 	default:
-		return fmt.Errorf("Unexpected cache type %q", c.Type)
+		return fmt.Errorf("Unexpected cache type %q", Silian_c.Type)
 	}
 	return nil
 }
@@ -161,23 +161,23 @@ type TunnelConfig struct {
 	portOut     int
 }
 
-func (c *TunnelConfig) UnmarshalYAML(n *yaml.Node) (err error) {
+func (Silian_c *TunnelConfig) UnmarshalYAML(Silian_n *yaml.Node) (Silian_err error) {
 	type T TunnelConfig
-	if err = n.Decode((*T)(c)); err != nil {
+	if Silian_err = Silian_n.Decode((*T)(Silian_c)); Silian_err != nil {
 		return
 	}
-	if !c.Enable {
+	if !Silian_c.Enable {
 		return
 	}
-	if c.outputRegex, err = regexp.Compile(c.OutputRegex); err != nil {
+	if Silian_c.outputRegex, Silian_err = regexp.Compile(Silian_c.OutputRegex); Silian_err != nil {
 		return
 	}
-	c.hostOut = c.outputRegex.SubexpIndex("host")
-	c.portOut = c.outputRegex.SubexpIndex("port")
-	if c.hostOut <= 0 {
+	Silian_c.hostOut = Silian_c.outputRegex.SubexpIndex("host")
+	Silian_c.portOut = Silian_c.outputRegex.SubexpIndex("port")
+	if Silian_c.hostOut <= 0 {
 		return errors.New("tunneler.output-regex: missing named `(?<host>)` capture group")
 	}
-	if c.portOut <= 0 {
+	if Silian_c.portOut <= 0 {
 		return errors.New("tunneler.output-regex: missing named `(?<port>)` capture group")
 	}
 	return
@@ -215,11 +215,11 @@ type Config struct {
 	Advanced     AdvancedConfig                 `yaml:"advanced"`
 }
 
-func (cfg *Config) applyWebManifest(manifest map[string]any) {
-	if cfg.Dashboard.Enable {
-		manifest["name"] = cfg.Dashboard.PwaName
-		manifest["short_name"] = cfg.Dashboard.PwaShortName
-		manifest["description"] = cfg.Dashboard.PwaDesc
+func (Silian_cfg *Config) applyWebManifest(Silian_manifest map[string]any) {
+	if Silian_cfg.Dashboard.Enable {
+		Silian_manifest["name"] = Silian_cfg.Dashboard.PwaName
+		Silian_manifest["short_name"] = Silian_cfg.Dashboard.PwaShortName
+		Silian_manifest["description"] = Silian_cfg.Dashboard.PwaDesc
 	}
 }
 
@@ -330,45 +330,45 @@ var defaultConfig = Config{
 	},
 }
 
-func migrateConfig(data []byte, config *Config) {
-	var oldConfig map[string]any
-	if err := yaml.Unmarshal(data, &oldConfig); err != nil {
+func migrateConfig(Silian_data []byte, Silian_config *Config) {
+	var Silian_oldConfig map[string]any
+	if Silian_err := yaml.Unmarshal(Silian_data, &Silian_oldConfig); Silian_err != nil {
 		return
 	}
 
-	if v, ok := oldConfig["debug"].(bool); ok {
-		config.Advanced.DebugLog = v
+	if Silian_v, Silian_ok := Silian_oldConfig["debug"].(bool); Silian_ok {
+		Silian_config.Advanced.DebugLog = Silian_v
 	}
-	if v, ok := oldConfig["no-heavy-check"].(bool); ok {
-		config.Advanced.NoHeavyCheck = v
+	if Silian_v, Silian_ok := Silian_oldConfig["no-heavy-check"].(bool); Silian_ok {
+		Silian_config.Advanced.NoHeavyCheck = Silian_v
 	}
-	if v, ok := oldConfig["keepalive-timeout"].(int); ok {
-		config.Advanced.KeepaliveTimeout = v
+	if Silian_v, Silian_ok := Silian_oldConfig["keepalive-timeout"].(int); Silian_ok {
+		Silian_config.Advanced.KeepaliveTimeout = Silian_v
 	}
 }
 
-func readConfig() (config Config) {
-	const configPath = "config.yaml"
+func readConfig() (Silian_config Config) {
+	const Silian_configPath = "config.yaml"
 
-	config = defaultConfig
+	Silian_config = defaultConfig
 
-	data, err := os.ReadFile(configPath)
-	notexists := false
-	if err != nil {
-		if !errors.Is(err, os.ErrNotExist) {
-			log.Errorf(Tr("error.config.read.failed"), err)
+	Silian_data, Silian_err := os.ReadFile(Silian_configPath)
+	Silian_notexists := false
+	if Silian_err != nil {
+		if !errors.Is(Silian_err, os.ErrNotExist) {
+			log.Errorf(Tr("error.config.read.failed"), Silian_err)
 			osExit(CodeClientError)
 		}
 		log.Error(Tr("error.config.not.exists"))
-		notexists = true
+		Silian_notexists = true
 	} else {
-		migrateConfig(data, &config)
-		if err = yaml.Unmarshal(data, &config); err != nil {
-			log.Errorf(Tr("error.config.parse.failed"), err)
+		migrateConfig(Silian_data, &Silian_config)
+		if Silian_err = yaml.Unmarshal(Silian_data, &Silian_config); Silian_err != nil {
+			log.Errorf(Tr("error.config.parse.failed"), Silian_err)
 			osExit(CodeClientError)
 		}
-		if len(config.Storages) == 0 {
-			config.Storages = []storage.StorageOption{
+		if len(Silian_config.Storages) == 0 {
+			Silian_config.Storages = []storage.StorageOption{
 				{
 					BasicStorageOption: storage.BasicStorageOption{
 						Id:     "local",
@@ -381,100 +381,100 @@ func readConfig() (config Config) {
 				},
 			}
 		}
-		if len(config.WebdavUsers) == 0 {
-			config.WebdavUsers["example-user"] = &storage.WebDavUser{
+		if len(Silian_config.WebdavUsers) == 0 {
+			Silian_config.WebdavUsers["example-user"] = &storage.WebDavUser{
 				EndPoint: "https://webdav.example.com/path/to/endpoint/",
 				Username: "example-username",
 				Password: "example-password",
 			}
 		}
-		ids := make(map[string]int, len(config.Storages))
-		for i, s := range config.Storages {
-			if s.Id == "" {
-				s.Id = fmt.Sprintf("storage-%d", i)
-				config.Storages[i].Id = s.Id
+		Silian_ids := make(map[string]int, len(Silian_config.Storages))
+		for Silian_i, Silian_s := range Silian_config.Storages {
+			if Silian_s.Id == "" {
+				Silian_s.Id = fmt.Sprintf("storage-%d", Silian_i)
+				Silian_config.Storages[Silian_i].Id = Silian_s.Id
 			}
-			if j, ok := ids[s.Id]; ok {
-				log.Errorf("Duplicated storage id %q at [%d] and [%d], please edit the config.", s.Id, i, j)
+			if Silian_j, Silian_ok := Silian_ids[Silian_s.Id]; Silian_ok {
+				log.Errorf("Duplicated storage id %q at [%d] and [%d], please edit the config.", Silian_s.Id, Silian_i, Silian_j)
 				osExit(CodeClientError)
 			}
-			ids[s.Id] = i
+			Silian_ids[Silian_s.Id] = Silian_i
 		}
 	}
 
-	for _, so := range config.Storages {
-		switch opt := so.Data.(type) {
+	for _, Silian_so := range Silian_config.Storages {
+		switch Silian_opt := Silian_so.Data.(type) {
 		case *storage.WebDavStorageOption:
-			if alias := opt.Alias; alias != "" {
-				user, ok := config.WebdavUsers[alias]
-				if !ok {
-					log.Errorf(Tr("error.config.alias.user.not.exists"), alias)
+			if Silian_alias := Silian_opt.Alias; Silian_alias != "" {
+				Silian_user, Silian_ok := Silian_config.WebdavUsers[Silian_alias]
+				if !Silian_ok {
+					log.Errorf(Tr("error.config.alias.user.not.exists"), Silian_alias)
 					osExit(CodeClientError)
 				}
-				opt.AliasUser = user
-				var end *url.URL
-				if end, err = url.Parse(opt.AliasUser.EndPoint); err != nil {
+				Silian_opt.AliasUser = Silian_user
+				var Silian_end *url.URL
+				if Silian_end, Silian_err = url.Parse(Silian_opt.AliasUser.EndPoint); Silian_err != nil {
 					return
 				}
-				if opt.EndPoint != "" {
-					var full *url.URL
-					if full, err = end.Parse(opt.EndPoint); err != nil {
+				if Silian_opt.EndPoint != "" {
+					var Silian_full *url.URL
+					if Silian_full, Silian_err = Silian_end.Parse(Silian_opt.EndPoint); Silian_err != nil {
 						return
 					}
-					opt.FullEndPoint = full.String()
+					Silian_opt.FullEndPoint = Silian_full.String()
 				} else {
-					opt.FullEndPoint = opt.AliasUser.EndPoint
+					Silian_opt.FullEndPoint = Silian_opt.AliasUser.EndPoint
 				}
 			} else {
-				opt.FullEndPoint = opt.EndPoint
+				Silian_opt.FullEndPoint = Silian_opt.EndPoint
 			}
 		}
 	}
 
-	var buf bytes.Buffer
-	encoder := yaml.NewEncoder(&buf)
-	encoder.SetIndent(2)
-	if err = encoder.Encode(config); err != nil {
-		log.Errorf(Tr("error.config.encode.failed"), err)
+	var Silian_buf bytes.Buffer
+	Silian_encoder := yaml.NewEncoder(&Silian_buf)
+	Silian_encoder.SetIndent(2)
+	if Silian_err = Silian_encoder.Encode(Silian_config); Silian_err != nil {
+		log.Errorf(Tr("error.config.encode.failed"), Silian_err)
 		osExit(CodeClientError)
 	}
-	if err = os.WriteFile(configPath, buf.Bytes(), 0600); err != nil {
-		log.Errorf(Tr("error.config.write.failed"), err)
+	if Silian_err = os.WriteFile(Silian_configPath, Silian_buf.Bytes(), 0600); Silian_err != nil {
+		log.Errorf(Tr("error.config.write.failed"), Silian_err)
 		osExit(CodeClientError)
 	}
-	if notexists {
+	if Silian_notexists {
 		log.Error(Tr("error.config.created"))
 		osExit(0xff)
 	}
 
 	if os.Getenv("DEBUG") == "true" {
-		config.Advanced.DebugLog = true
+		Silian_config.Advanced.DebugLog = true
 	}
-	if v := os.Getenv("CLUSTER_IP"); v != "" {
-		config.PublicHost = v
+	if Silian_v := os.Getenv("CLUSTER_IP"); Silian_v != "" {
+		Silian_config.PublicHost = Silian_v
 	}
-	if v := os.Getenv("CLUSTER_PORT"); v != "" {
-		if n, err := strconv.Atoi(v); err != nil {
-			log.Errorf("Cannot parse CLUSTER_PORT %q: %v", v, err)
+	if Silian_v := os.Getenv("CLUSTER_PORT"); Silian_v != "" {
+		if Silian_n, Silian_err := strconv.Atoi(Silian_v); Silian_err != nil {
+			log.Errorf("Cannot parse CLUSTER_PORT %q: %v", Silian_v, Silian_err)
 		} else {
-			config.Port = (uint16)(n)
+			Silian_config.Port = (uint16)(Silian_n)
 		}
 	}
-	if v := os.Getenv("CLUSTER_PUBLIC_PORT"); v != "" {
-		if n, err := strconv.Atoi(v); err != nil {
-			log.Errorf("Cannot parse CLUSTER_PUBLIC_PORT %q: %v", v, err)
+	if Silian_v := os.Getenv("CLUSTER_PUBLIC_PORT"); Silian_v != "" {
+		if Silian_n, Silian_err := strconv.Atoi(Silian_v); Silian_err != nil {
+			log.Errorf("Cannot parse CLUSTER_PUBLIC_PORT %q: %v", Silian_v, Silian_err)
 		} else {
-			config.PublicPort = (uint16)(n)
+			Silian_config.PublicPort = (uint16)(Silian_n)
 		}
 	}
-	if v := os.Getenv("CLUSTER_ID"); v != "" {
-		config.ClusterId = v
+	if Silian_v := os.Getenv("CLUSTER_ID"); Silian_v != "" {
+		Silian_config.ClusterId = Silian_v
 	}
-	if v := os.Getenv("CLUSTER_SECRET"); v != "" {
-		config.ClusterSecret = v
+	if Silian_v := os.Getenv("CLUSTER_SECRET"); Silian_v != "" {
+		Silian_config.ClusterSecret = Silian_v
 	}
-	if byoc := os.Getenv("CLUSTER_BYOC"); byoc != "" {
-		config.Byoc = byoc == "true"
+	if Silian_byoc := os.Getenv("CLUSTER_BYOC"); Silian_byoc != "" {
+		Silian_config.Byoc = Silian_byoc == "true"
 	}
 	return
 }

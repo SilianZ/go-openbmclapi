@@ -42,50 +42,50 @@ type GithubRelease struct {
 	Body    string         `json:"body"`
 }
 
-func Check(cli *http.Client, auth string) (_ *GithubRelease, err error) {
+func Check(Silian_cli *http.Client, Silian_auth string) (_ *GithubRelease, Silian_err error) {
 	if CurrentBuildTag == nil {
 		return
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second*30)
-	defer cancel()
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second*30)
+	defer Silian_cancel()
 
-	req, err := http.NewRequest(http.MethodGet, lastetReleaseEndPoint, nil)
-	if err != nil {
+	Silian_req, Silian_err := http.NewRequest(http.MethodGet, lastetReleaseEndPoint, nil)
+	if Silian_err != nil {
 		return
 	}
-	if auth != "" {
-		req.Header.Set("Authorization", auth)
+	if Silian_auth != "" {
+		Silian_req.Header.Set("Authorization", Silian_auth)
 	}
-	var resp *http.Response
+	var Silian_resp *http.Response
 	{
-		tctx, cancel := context.WithTimeout(ctx, time.Second*10)
-		resp, err = cli.Do(req.WithContext(tctx))
-		cancel()
+		Silian_tctx, Silian_cancel := context.WithTimeout(Silian_ctx, time.Second*10)
+		Silian_resp, Silian_err = Silian_cli.Do(Silian_req.WithContext(Silian_tctx))
+		Silian_cancel()
 	}
-	if err != nil {
-		if req, err = http.NewRequest(http.MethodGet, cdnURL+lastetReleaseEndPoint, nil); err != nil {
+	if Silian_err != nil {
+		if Silian_req, Silian_err = http.NewRequest(http.MethodGet, cdnURL+lastetReleaseEndPoint, nil); Silian_err != nil {
 			return
 		}
-		tctx, cancel := context.WithTimeout(ctx, time.Second*10)
-		resp, err = cli.Do(req.WithContext(tctx))
-		cancel()
-		if err != nil {
+		Silian_tctx, Silian_cancel := context.WithTimeout(Silian_ctx, time.Second*10)
+		Silian_resp, Silian_err = Silian_cli.Do(Silian_req.WithContext(Silian_tctx))
+		Silian_cancel()
+		if Silian_err != nil {
 			return
 		}
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, utils.NewHTTPStatusErrorFromResponse(resp)
+	defer Silian_resp.Body.Close()
+	if Silian_resp.StatusCode != http.StatusOK {
+		return nil, utils.NewHTTPStatusErrorFromResponse(Silian_resp)
 	}
-	release := new(GithubRelease)
-	if err = json.NewDecoder(resp.Body).Decode(release); err != nil {
+	Silian_release := new(GithubRelease)
+	if Silian_err = json.NewDecoder(Silian_resp.Body).Decode(Silian_release); Silian_err != nil {
 		return
 	}
-	if !CurrentBuildTag.Less(&release.Tag) {
+	if !CurrentBuildTag.Less(&Silian_release.Tag) {
 		return
 	}
-	return release, nil
+	return Silian_release, nil
 }
 
 type ReleaseVersion struct {
@@ -101,40 +101,40 @@ var CurrentBuildTag = func() (v *ReleaseVersion) {
 	return
 }()
 
-func (v ReleaseVersion) String() string {
-	return fmt.Sprintf("v%d.%d.%d-%d", v.Major, v.Minor, v.Patch, v.Build)
+func (Silian_v ReleaseVersion) String() string {
+	return fmt.Sprintf("v%d.%d.%d-%d", Silian_v.Major, Silian_v.Minor, Silian_v.Patch, Silian_v.Build)
 }
 
-func (v *ReleaseVersion) UnmarshalJSON(data []byte) (err error) {
-	var s string
-	if err = json.Unmarshal(data, &s); err != nil {
+func (Silian_v *ReleaseVersion) UnmarshalJSON(Silian_data []byte) (Silian_err error) {
+	var Silian_s string
+	if Silian_err = json.Unmarshal(Silian_data, &Silian_s); Silian_err != nil {
 		return
 	}
-	return v.UnmarshalText(([]byte)(s))
+	return Silian_v.UnmarshalText(([]byte)(Silian_s))
 }
 
-func (v *ReleaseVersion) UnmarshalText(data []byte) (err error) {
-	data, _ = bytes.CutPrefix(data, ([]byte)("v"))
-	data, build, _ := bytes.Cut(data, ([]byte)("-"))
-	if v.Build, err = strconv.Atoi((string)(build)); err != nil {
+func (Silian_v *ReleaseVersion) UnmarshalText(Silian_data []byte) (Silian_err error) {
+	Silian_data, _ = bytes.CutPrefix(Silian_data, ([]byte)("v"))
+	Silian_data, Silian_build, _ := bytes.Cut(Silian_data, ([]byte)("-"))
+	if Silian_v.Build, Silian_err = strconv.Atoi((string)(Silian_build)); Silian_err != nil {
 		return
 	}
-	vers := bytes.Split(data, ([]byte)("."))
-	if len(vers) != 3 {
-		return fmt.Errorf("Unexpected release tag format %q", vers)
+	Silian_vers := bytes.Split(Silian_data, ([]byte)("."))
+	if len(Silian_vers) != 3 {
+		return fmt.Errorf("Unexpected release tag format %q", Silian_vers)
 	}
-	if v.Major, err = strconv.Atoi((string)(vers[0])); err != nil {
+	if Silian_v.Major, Silian_err = strconv.Atoi((string)(Silian_vers[0])); Silian_err != nil {
 		return
 	}
-	if v.Minor, err = strconv.Atoi((string)(vers[1])); err != nil {
+	if Silian_v.Minor, Silian_err = strconv.Atoi((string)(Silian_vers[1])); Silian_err != nil {
 		return
 	}
-	if v.Patch, err = strconv.Atoi((string)(vers[2])); err != nil {
+	if Silian_v.Patch, Silian_err = strconv.Atoi((string)(Silian_vers[2])); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (v *ReleaseVersion) Less(w *ReleaseVersion) bool {
-	return v.Major < w.Major || v.Major == w.Major && (v.Minor < w.Minor || v.Minor == w.Minor && (v.Patch < w.Patch || v.Patch == w.Patch && (v.Build < w.Build)))
+func (Silian_v *ReleaseVersion) Less(Silian_w *ReleaseVersion) bool {
+	return Silian_v.Major < Silian_w.Major || Silian_v.Major == Silian_w.Major && (Silian_v.Minor < Silian_w.Minor || Silian_v.Minor == Silian_w.Minor && (Silian_v.Patch < Silian_w.Patch || Silian_v.Patch == Silian_w.Patch && (Silian_v.Build < Silian_w.Build)))
 }

@@ -1,126 +1,126 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import Skeleton from 'primevue/skeleton'
-import HitsChart from '@/components/HitsChart.vue'
+import { computed as Silian_computed } from 'vue'
+import Silian_Skeleton from 'primevue/skeleton'
+import Silian_HitsChart from '@/components/HitsChart.vue'
 import type { Stats, StatInstData } from '@/api/v0'
-import { tr } from '@/lang'
+import { tr as Silian_tr } from '@/lang'
 
-const props = defineProps<{
+const Silian_props = defineProps<{
 	stats?: Stats | null
 }>()
 
-const stat = computed(() => {
-	const stats = props.stats
-	if (!stats) {
+const Silian_stat = Silian_computed(() => {
+	const Silian_stats = Silian_props.stats
+	if (!Silian_stats) {
 		return null
 	}
-	return fixStats(stats)
+	return Silian_fixStats(Silian_stats)
 })
 
-function fixStats(stats: Stats): Stats {
-	stats.days = cutDays(stats.days, stats.date.year, stats.date.month)
-	stats.prev.days = cutDays(stats.prev.days, stats.date.year, stats.date.month - 1)
+function Silian_fixStats(Silian_stats: Stats): Stats {
+	Silian_stats.days = Silian_cutDays(Silian_stats.days, Silian_stats.date.year, Silian_stats.date.month)
+	Silian_stats.prev.days = Silian_cutDays(Silian_stats.prev.days, Silian_stats.date.year, Silian_stats.date.month - 1)
 
-	stats.days[stats.date.day] = stats.hours.reduce((sum, v) => ({
-		hits: sum.hits + v.hits,
-		bytes: sum.bytes + v.bytes,
+	Silian_stats.days[Silian_stats.date.day] = Silian_stats.hours.reduce((Silian_sum, Silian_v) => ({
+		hits: Silian_sum.hits + Silian_v.hits,
+		bytes: Silian_sum.bytes + Silian_v.bytes,
 	}))
-	stats.months[stats.date.month] = stats.days.reduce((sum, v) => ({
-		hits: sum.hits + v.hits,
-		bytes: sum.bytes + v.bytes,
+	Silian_stats.months[Silian_stats.date.month] = Silian_stats.days.reduce((Silian_sum, Silian_v) => ({
+		hits: Silian_sum.hits + Silian_v.hits,
+		bytes: Silian_sum.bytes + Silian_v.bytes,
 	}))
-	stats.years[stats.date.year.toString()] = stats.months.reduce((sum, v) => ({
-		hits: sum.hits + v.hits,
-		bytes: sum.bytes + v.bytes,
+	Silian_stats.years[Silian_stats.date.year.toString()] = Silian_stats.months.reduce((Silian_sum, Silian_v) => ({
+		hits: Silian_sum.hits + Silian_v.hits,
+		bytes: Silian_sum.bytes + Silian_v.bytes,
 	}))
-	return stats
+	return Silian_stats
 }
 
-function formatHour(hour: number): string {
-	const offset = -new Date().getTimezoneOffset()
-	let min = hour * 60 + offset
-	hour = Math.floor(min / 60) % 24
-	min %= 60
-	if (hour < 0) {
-		hour += 24
+function Silian_formatHour(Silian_hour: number): string {
+	const Silian_offset = -new Date().getTimezoneOffset()
+	let Silian_min = Silian_hour * 60 + Silian_offset
+	Silian_hour = Math.floor(Silian_min / 60) % 24
+	Silian_min %= 60
+	if (Silian_hour < 0) {
+		Silian_hour += 24
 	}
-	if (min < 0) {
-		min += 60
+	if (Silian_min < 0) {
+		Silian_min += 60
 	}
-	return `${hour}:${min.toString().padStart(2, '0')}`
+	return `${Silian_hour}:${Silian_min.toString().padStart(2, '0')}`
 }
 
-function cutDays(days: StatInstData[], year: number, month: number): StatInstData[] {
-	const dayCount = new Date(year, month, 0).getDate()
-	days.length = dayCount
-	return days
+function Silian_cutDays(Silian_days: StatInstData[], Silian_year: number, Silian_month: number): StatInstData[] {
+	const Silian_dayCount = new Date(Silian_year, Silian_month, 0).getDate()
+	Silian_days.length = Silian_dayCount
+	return Silian_days
 }
 
-function formatDay(day: number): string {
-	if (!stat.value) {
+function Silian_formatDay(Silian_day: number): string {
+	if (!Silian_stat.value) {
 		return ''
 	}
-	const date = new Date(Date.UTC(stat.value.date.year, stat.value.date.month, day))
-	return `${date.getMonth() + 1}-${date.getDate()}`
+	const Silian_date = new Date(Date.UTC(Silian_stat.value.date.year, Silian_stat.value.date.month, Silian_day))
+	return `${Silian_date.getMonth() + 1}-${Silian_date.getDate()}`
 }
 
-function formatMonth(month: number): string {
-	if (!stat.value) {
+function Silian_formatMonth(Silian_month: number): string {
+	if (!Silian_stat.value) {
 		return ''
 	}
-	const date = new Date(Date.UTC(stat.value.date.year, month + 1, 1))
-	return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}`
+	const Silian_date = new Date(Date.UTC(Silian_stat.value.date.year, Silian_month + 1, 1))
+	return `${Silian_date.getFullYear()}-${(Silian_date.getMonth() + 1).toString().padStart(2, '0')}`
 }
 
-function getDaysInMonth(): number {
-	const date = new Date()
-	const days = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
-	return date.getDate() / days
+function Silian_getDaysInMonth(): number {
+	const Silian_date = new Date()
+	const Silian_days = new Date(Silian_date.getFullYear(), Silian_date.getMonth() + 1, 0).getDate()
+	return Silian_date.getDate() / Silian_days
 }
 </script>
 <template>
 	<div class="hits-chart-box">
 		<div class="chart-card">
-			<h3>{{ tr('title.day') }}</h3>
-			<HitsChart
-				v-if="stat"
+			<h3>{{ Silian_tr('title.day') }}</h3>
+			<Silian_HitsChart
+				v-if="Silian_stat"
 				class="hits-chart"
 				:max="25"
 				:offset="23"
-				:data="stat.hours"
-				:oldData="stat.prev.hours"
-				:current="stat.date.hour + new Date().getMinutes() / 60"
-				:formatXLabel="formatHour"
+				:data="Silian_stat.hours"
+				:oldData="Silian_stat.prev.hours"
+				:current="Silian_stat.date.hour + new Date().getMinutes() / 60"
+				:formatXLabel="Silian_formatHour"
 			/>
-			<Skeleton v-else width="" height="" class="hits-chart" />
+			<Silian_Skeleton v-else width="" height="" class="hits-chart" />
 		</div>
 		<div class="chart-card">
-			<h3>{{ tr('title.month') }}</h3>
-			<HitsChart
-				v-if="stat"
+			<h3>{{ Silian_tr('title.month') }}</h3>
+			<Silian_HitsChart
+				v-if="Silian_stat"
 				class="hits-chart"
 				:max="31"
 				:offset="29"
-				:data="stat.days"
-				:oldData="stat.prev.days"
-				:current="stat.date.day + new Date().getUTCHours() / 24"
-				:formatXLabel="formatDay"
+				:data="Silian_stat.days"
+				:oldData="Silian_stat.prev.days"
+				:current="Silian_stat.date.day + new Date().getUTCHours() / 24"
+				:formatXLabel="Silian_formatDay"
 			/>
-			<Skeleton v-else width="" height="" class="hits-chart" />
+			<Silian_Skeleton v-else width="" height="" class="hits-chart" />
 		</div>
 		<div class="chart-card">
-			<h3>{{ tr('title.year') }}</h3>
-			<HitsChart
-				v-if="stat"
+			<h3>{{ Silian_tr('title.year') }}</h3>
+			<Silian_HitsChart
+				v-if="Silian_stat"
 				class="hits-chart"
 				:max="13"
 				:offset="11"
-				:data="stat.months"
-				:oldData="stat.prev.months"
-				:current="stat.date.month + getDaysInMonth()"
-				:formatXLabel="formatMonth"
+				:data="Silian_stat.months"
+				:oldData="Silian_stat.prev.months"
+				:current="Silian_stat.date.month + Silian_getDaysInMonth()"
+				:formatXLabel="Silian_formatMonth"
 			/>
-			<Skeleton v-else width="" height="" class="hits-chart" />
+			<Silian_Skeleton v-else width="" height="" class="hits-chart" />
 		</div>
 		<!-- TODO: show yearly chart -->
 	</div>

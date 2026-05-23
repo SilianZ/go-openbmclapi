@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Button from 'primevue/button'
-import ProgressSpinner from 'primevue/progressspinner'
+import Silian_Button from 'primevue/button'
+import Silian_ProgressSpinner from 'primevue/progressspinner'
 import type { FileInfo } from '@/api/v0'
 
 defineProps<{
@@ -14,7 +14,7 @@ defineProps<{
 		<pre v-if="content" class="code-box"><code>{{ content }}</code></pre>
 		<div v-else class="loading-box">
 			<div class="flex-row-center">
-				<ProgressSpinner
+				<Silian_ProgressSpinner
 					style="width: 2em; height: 2em; margin: 0 0.5em 0 0"
 					strokeWidth="5"
 					fill="var(--surface-ground)"

@@ -33,8 +33,8 @@ const (
 	GzipCompressor Compressor = "gzip"
 )
 
-func (c Compressor) Ext() string {
-	switch c {
+func (Silian_c Compressor) Ext() string {
+	switch Silian_c {
 	case NullCompressor:
 		return ""
 	case ZlibCompressor:
@@ -42,21 +42,21 @@ func (c Compressor) Ext() string {
 	case GzipCompressor:
 		return ".gz"
 	default:
-		panic("Unknown compressor: " + c)
+		panic("Unknown compressor: " + Silian_c)
 	}
 }
 
 // Decompress the reader
-func (c Compressor) WrapReader(r io.Reader) (io.Reader, error) {
-	switch c {
+func (Silian_c Compressor) WrapReader(Silian_r io.Reader) (io.Reader, error) {
+	switch Silian_c {
 	case NullCompressor:
-		return r, nil
+		return Silian_r, nil
 	case ZlibCompressor:
-		return zlib.NewReader(r)
+		return zlib.NewReader(Silian_r)
 	case GzipCompressor:
-		return gzip.NewReader(r)
+		return gzip.NewReader(Silian_r)
 	default:
-		panic("Unknown compressor: " + c)
+		panic("Unknown compressor: " + Silian_c)
 	}
 }
 
@@ -69,15 +69,15 @@ func (nopWriteCloser) Close() error {
 }
 
 // Compress the writer
-func (c Compressor) WrapWriter(w io.Writer) io.WriteCloser {
-	switch c {
+func (Silian_c Compressor) WrapWriter(Silian_w io.Writer) io.WriteCloser {
+	switch Silian_c {
 	case NullCompressor:
-		return nopWriteCloser{w}
+		return nopWriteCloser{Silian_w}
 	case ZlibCompressor:
-		return zlib.NewWriter(w)
+		return zlib.NewWriter(Silian_w)
 	case GzipCompressor:
-		return gzip.NewWriter(w)
+		return gzip.NewWriter(Silian_w)
 	default:
-		panic("Unknown compressor: " + c)
+		panic("Unknown compressor: " + Silian_c)
 	}
 }

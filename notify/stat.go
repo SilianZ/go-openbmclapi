@@ -36,9 +36,9 @@ type statInstData struct {
 	Bytes int64 `json:"bytes"`
 }
 
-func (d *statInstData) update(o *statInstData) {
-	d.Hits += o.Hits
-	d.Bytes += o.Bytes
+func (Silian_d *statInstData) update(Silian_o *statInstData) {
+	Silian_d.Hits += Silian_o.Hits
+	Silian_d.Bytes += Silian_o.Bytes
 }
 
 // statTime always save a UTC time
@@ -49,18 +49,18 @@ type statTime struct {
 	Year  int `json:"year"`
 }
 
-func makeStatTime(t time.Time) (st statTime) {
-	t = t.UTC()
-	st.Hour = t.Hour()
-	y, m, d := t.Date()
-	st.Day = d - 1
-	st.Month = (int)(m) - 1
-	st.Year = y
+func makeStatTime(Silian_t time.Time) (Silian_st statTime) {
+	Silian_t = Silian_t.UTC()
+	Silian_st.Hour = Silian_t.Hour()
+	Silian_y, Silian_m, Silian_d := Silian_t.Date()
+	Silian_st.Day = Silian_d - 1
+	Silian_st.Month = (int)(Silian_m) - 1
+	Silian_st.Year = Silian_y
 	return
 }
 
-func (t statTime) IsLastDay() bool {
-	return time.Date(t.Year, (time.Month)(t.Month+1), t.Day+1+1, 0, 0, 0, 0, time.UTC).Day() == 1
+func (Silian_t statTime) IsLastDay() bool {
+	return time.Date(Silian_t.Year, (time.Month)(Silian_t.Month+1), Silian_t.Day+1+1, 0, 0, 0, 0, time.UTC).Day() == 1
 }
 
 type (
@@ -84,136 +84,136 @@ type StatData struct {
 	Accesses map[string]int `json:"accesses"`
 }
 
-func (d *StatData) Clone() *StatData {
-	cloned := new(StatData)
-	*cloned = *d
-	cloned.Years = make(map[string]statInstData, len(d.Years))
-	for k, v := range d.Years {
-		cloned.Years[k] = v
+func (Silian_d *StatData) Clone() *StatData {
+	Silian_cloned := new(StatData)
+	*Silian_cloned = *Silian_d
+	Silian_cloned.Years = make(map[string]statInstData, len(Silian_d.Years))
+	for Silian_k, Silian_v := range Silian_d.Years {
+		Silian_cloned.Years[Silian_k] = Silian_v
 	}
-	cloned.Accesses = make(map[string]int, len(d.Accesses))
-	for k, v := range d.Accesses {
-		cloned.Accesses[k] = v
+	Silian_cloned.Accesses = make(map[string]int, len(Silian_d.Accesses))
+	for Silian_k, Silian_v := range Silian_d.Accesses {
+		Silian_cloned.Accesses[Silian_k] = Silian_v
 	}
-	return cloned
+	return Silian_cloned
 }
 
-func (d *StatData) update(newData *statInstData) {
-	now := makeStatTime(time.Now())
-	if d.Date.Year != 0 {
+func (Silian_d *StatData) update(Silian_newData *statInstData) {
+	Silian_now := makeStatTime(time.Now())
+	if Silian_d.Date.Year != 0 {
 		switch {
-		case d.Date.Year != now.Year:
-			iscont := now.Year == d.Date.Year+1
-			isMonthCont := iscont && now.Month == 0 && d.Date.Month+1 == len(d.Months)
-			var inst statInstData
-			for i := 0; i < d.Date.Month; i++ {
-				inst.update(&d.Months[i])
+		case Silian_d.Date.Year != Silian_now.Year:
+			Silian_iscont := Silian_now.Year == Silian_d.Date.Year+1
+			Silian_isMonthCont := Silian_iscont && Silian_now.Month == 0 && Silian_d.Date.Month+1 == len(Silian_d.Months)
+			var Silian_inst statInstData
+			for Silian_i := 0; Silian_i < Silian_d.Date.Month; Silian_i++ {
+				Silian_inst.update(&Silian_d.Months[Silian_i])
 			}
-			if iscont {
-				for i := 0; i <= d.Date.Day; i++ {
-					inst.update(&d.Days[i])
+			if Silian_iscont {
+				for Silian_i := 0; Silian_i <= Silian_d.Date.Day; Silian_i++ {
+					Silian_inst.update(&Silian_d.Days[Silian_i])
 				}
-				if isMonthCont {
-					for i := 0; i <= d.Date.Hour; i++ {
-						inst.update(&d.Hours[i])
+				if Silian_isMonthCont {
+					for Silian_i := 0; Silian_i <= Silian_d.Date.Hour; Silian_i++ {
+						Silian_inst.update(&Silian_d.Hours[Silian_i])
 					}
 				}
 			}
-			d.Years[strconv.Itoa(d.Date.Year)] = inst
+			Silian_d.Years[strconv.Itoa(Silian_d.Date.Year)] = Silian_inst
 			// update history data
-			if iscont {
-				if isMonthCont {
-					if now.Day == 0 && d.Date.IsLastDay() {
-						d.Prev.Hours = d.Hours
-						for i := d.Date.Hour + 1; i < len(d.Hours); i++ {
-							d.Prev.Hours[i] = statInstData{}
+			if Silian_iscont {
+				if Silian_isMonthCont {
+					if Silian_now.Day == 0 && Silian_d.Date.IsLastDay() {
+						Silian_d.Prev.Hours = Silian_d.Hours
+						for Silian_i := Silian_d.Date.Hour + 1; Silian_i < len(Silian_d.Hours); Silian_i++ {
+							Silian_d.Prev.Hours[Silian_i] = statInstData{}
 						}
 					} else {
-						d.Prev.Hours = statDataHours{}
+						Silian_d.Prev.Hours = statDataHours{}
 					}
-					d.Hours = statDataHours{}
-					d.Prev.Days = d.Days
-					for i := d.Date.Day + 1; i < len(d.Days); i++ {
-						d.Prev.Days[i] = statInstData{}
-					}
-				} else {
-					d.Prev.Days = statDataDays{}
-				}
-				d.Days = statDataDays{}
-				d.Prev.Months = d.Months
-				for i := d.Date.Month + 1; i < len(d.Months); i++ {
-					d.Prev.Months[i] = statInstData{}
-				}
-			} else {
-				d.Prev.Months = statDataMonths{}
-			}
-			d.Months = statDataMonths{}
-		case d.Date.Month != now.Month:
-			iscont := now.Month == d.Date.Month+1
-			var inst statInstData
-			for i := 0; i < d.Date.Day; i++ {
-				inst.update(&d.Days[i])
-			}
-			if iscont {
-				for i := 0; i <= d.Date.Hour; i++ {
-					inst.update(&d.Hours[i])
-				}
-			}
-			d.Months[d.Date.Month] = inst
-			// clean up
-			for i := d.Date.Month + 1; i < now.Month; i++ {
-				d.Months[i] = statInstData{}
-			}
-			clear(d.Accesses)
-			// update history data
-			if iscont {
-				if now.Day == 0 && d.Date.IsLastDay() {
-					d.Prev.Hours = d.Hours
-					for i := d.Date.Hour + 1; i < len(d.Hours); i++ {
-						d.Prev.Hours[i] = statInstData{}
+					Silian_d.Hours = statDataHours{}
+					Silian_d.Prev.Days = Silian_d.Days
+					for Silian_i := Silian_d.Date.Day + 1; Silian_i < len(Silian_d.Days); Silian_i++ {
+						Silian_d.Prev.Days[Silian_i] = statInstData{}
 					}
 				} else {
-					d.Prev.Hours = statDataHours{}
+					Silian_d.Prev.Days = statDataDays{}
 				}
-				d.Hours = statDataHours{}
-				d.Prev.Days = d.Days
-				for i := d.Date.Day + 1; i < len(d.Days); i++ {
-					d.Prev.Days[i] = statInstData{}
+				Silian_d.Days = statDataDays{}
+				Silian_d.Prev.Months = Silian_d.Months
+				for Silian_i := Silian_d.Date.Month + 1; Silian_i < len(Silian_d.Months); Silian_i++ {
+					Silian_d.Prev.Months[Silian_i] = statInstData{}
 				}
 			} else {
-				d.Prev.Days = statDataDays{}
+				Silian_d.Prev.Months = statDataMonths{}
 			}
-			d.Days = statDataDays{}
-		case d.Date.Day != now.Day:
-			var inst statInstData
-			for i := 0; i <= d.Date.Hour; i++ {
-				inst.update(&d.Hours[i])
+			Silian_d.Months = statDataMonths{}
+		case Silian_d.Date.Month != Silian_now.Month:
+			Silian_iscont := Silian_now.Month == Silian_d.Date.Month+1
+			var Silian_inst statInstData
+			for Silian_i := 0; Silian_i < Silian_d.Date.Day; Silian_i++ {
+				Silian_inst.update(&Silian_d.Days[Silian_i])
 			}
-			d.Days[d.Date.Day] = inst
+			if Silian_iscont {
+				for Silian_i := 0; Silian_i <= Silian_d.Date.Hour; Silian_i++ {
+					Silian_inst.update(&Silian_d.Hours[Silian_i])
+				}
+			}
+			Silian_d.Months[Silian_d.Date.Month] = Silian_inst
 			// clean up
-			for i := d.Date.Day + 1; i < now.Day; i++ {
-				d.Days[i] = statInstData{}
+			for Silian_i := Silian_d.Date.Month + 1; Silian_i < Silian_now.Month; Silian_i++ {
+				Silian_d.Months[Silian_i] = statInstData{}
+			}
+			clear(Silian_d.Accesses)
+			// update history data
+			if Silian_iscont {
+				if Silian_now.Day == 0 && Silian_d.Date.IsLastDay() {
+					Silian_d.Prev.Hours = Silian_d.Hours
+					for Silian_i := Silian_d.Date.Hour + 1; Silian_i < len(Silian_d.Hours); Silian_i++ {
+						Silian_d.Prev.Hours[Silian_i] = statInstData{}
+					}
+				} else {
+					Silian_d.Prev.Hours = statDataHours{}
+				}
+				Silian_d.Hours = statDataHours{}
+				Silian_d.Prev.Days = Silian_d.Days
+				for Silian_i := Silian_d.Date.Day + 1; Silian_i < len(Silian_d.Days); Silian_i++ {
+					Silian_d.Prev.Days[Silian_i] = statInstData{}
+				}
+			} else {
+				Silian_d.Prev.Days = statDataDays{}
+			}
+			Silian_d.Days = statDataDays{}
+		case Silian_d.Date.Day != Silian_now.Day:
+			var Silian_inst statInstData
+			for Silian_i := 0; Silian_i <= Silian_d.Date.Hour; Silian_i++ {
+				Silian_inst.update(&Silian_d.Hours[Silian_i])
+			}
+			Silian_d.Days[Silian_d.Date.Day] = Silian_inst
+			// clean up
+			for Silian_i := Silian_d.Date.Day + 1; Silian_i < Silian_now.Day; Silian_i++ {
+				Silian_d.Days[Silian_i] = statInstData{}
 			}
 			// update history data
-			if now.Day == d.Date.Day+1 {
-				d.Prev.Hours = d.Hours
-				for i := d.Date.Hour + 1; i < len(d.Hours); i++ {
-					d.Prev.Hours[i] = statInstData{}
+			if Silian_now.Day == Silian_d.Date.Day+1 {
+				Silian_d.Prev.Hours = Silian_d.Hours
+				for Silian_i := Silian_d.Date.Hour + 1; Silian_i < len(Silian_d.Hours); Silian_i++ {
+					Silian_d.Prev.Hours[Silian_i] = statInstData{}
 				}
 			} else {
-				d.Prev.Hours = statDataHours{}
+				Silian_d.Prev.Hours = statDataHours{}
 			}
-			d.Hours = statDataHours{}
-		case d.Date.Hour != now.Hour:
+			Silian_d.Hours = statDataHours{}
+		case Silian_d.Date.Hour != Silian_now.Hour:
 			// clean up
-			for i := d.Date.Hour + 1; i < now.Hour; i++ {
-				d.Hours[i] = statInstData{}
+			for Silian_i := Silian_d.Date.Hour + 1; Silian_i < Silian_now.Hour; Silian_i++ {
+				Silian_d.Hours[Silian_i] = statInstData{}
 			}
 		}
 	}
 
-	d.Hours[now.Hour].update(newData)
-	d.Date = now
+	Silian_d.Hours[Silian_now.Hour].update(Silian_newData)
+	Silian_d.Date = Silian_now
 }
 
 type Stats struct {
@@ -229,62 +229,62 @@ type Stats struct {
 const statsDirName = "stats"
 const statsFileName = "stat.json"
 
-func (s *Stats) Clone() *StatData {
-	s.RLock()
-	defer s.RUnlock()
-	return s.StatData.Clone()
+func (Silian_s *Stats) Clone() *StatData {
+	Silian_s.RLock()
+	defer Silian_s.RUnlock()
+	return Silian_s.StatData.Clone()
 }
 
-func (s *Stats) MarshalJSON() ([]byte, error) {
-	s.RLock()
-	defer s.RUnlock()
+func (Silian_s *Stats) MarshalJSON() ([]byte, error) {
+	Silian_s.RLock()
+	defer Silian_s.RUnlock()
 
-	return json.Marshal(&s.StatData)
+	return json.Marshal(&Silian_s.StatData)
 }
 
-func (s *Stats) MarshalSubStat(name string) ([]byte, error) {
-	s.RLock()
-	defer s.RUnlock()
+func (Silian_s *Stats) MarshalSubStat(Silian_name string) ([]byte, error) {
+	Silian_s.RLock()
+	defer Silian_s.RUnlock()
 
-	return json.Marshal(s.subStat[name])
+	return json.Marshal(Silian_s.subStat[Silian_name])
 }
 
-func (s *StatData) load(name string) (err error) {
-	if err = parseFileOrOld(name, func(buf []byte) error {
-		return json.Unmarshal(buf, s)
-	}); err != nil {
+func (Silian_s *StatData) load(Silian_name string) (Silian_err error) {
+	if Silian_err = parseFileOrOld(Silian_name, func(Silian_buf []byte) error {
+		return json.Unmarshal(Silian_buf, Silian_s)
+	}); Silian_err != nil {
 		return
 	}
 
-	if s.Years == nil {
-		s.Years = make(map[string]statInstData, 2)
+	if Silian_s.Years == nil {
+		Silian_s.Years = make(map[string]statInstData, 2)
 	}
-	if s.Accesses == nil {
-		s.Accesses = make(map[string]int, 5)
+	if Silian_s.Accesses == nil {
+		Silian_s.Accesses = make(map[string]int, 5)
 	}
 	return
 }
 
-func (s *Stats) Load(dir string) (err error) {
-	s.Lock()
-	defer s.Unlock()
+func (Silian_s *Stats) Load(Silian_dir string) (Silian_err error) {
+	Silian_s.Lock()
+	defer Silian_s.Unlock()
 
-	if err = s.StatData.load(filepath.Join(dir, statsFileName)); err != nil {
+	if Silian_err = Silian_s.StatData.load(filepath.Join(Silian_dir, statsFileName)); Silian_err != nil {
 		return
 	}
-	s.subStat = make(map[string]*StatData)
+	Silian_s.subStat = make(map[string]*StatData)
 
-	if entries, err := os.ReadDir(filepath.Join(dir, statsDirName)); err == nil {
-		for _, entry := range entries {
-			if entry.IsDir() {
+	if Silian_entries, Silian_err := os.ReadDir(filepath.Join(Silian_dir, statsDirName)); Silian_err == nil {
+		for _, Silian_entry := range Silian_entries {
+			if Silian_entry.IsDir() {
 				continue
 			}
-			if name, ok := strings.CutSuffix(entry.Name(), ".json"); ok {
-				data := new(StatData)
-				if err := data.load(filepath.Join(dir, statsDirName, entry.Name())); err != nil {
-					return err
+			if Silian_name, Silian_ok := strings.CutSuffix(Silian_entry.Name(), ".json"); Silian_ok {
+				Silian_data := new(StatData)
+				if Silian_err := Silian_data.load(filepath.Join(Silian_dir, statsDirName, Silian_entry.Name())); Silian_err != nil {
+					return Silian_err
 				}
-				s.subStat[name] = data
+				Silian_s.subStat[Silian_name] = Silian_data
 			}
 		}
 	}
@@ -292,100 +292,100 @@ func (s *Stats) Load(dir string) (err error) {
 }
 
 // Save
-func (s *Stats) Save(dir string) (err error) {
-	s.RLock()
-	defer s.RUnlock()
+func (Silian_s *Stats) Save(Silian_dir string) (Silian_err error) {
+	Silian_s.RLock()
+	defer Silian_s.RUnlock()
 
-	var buf []byte
-	if buf, err = json.Marshal(&s.StatData); err != nil {
+	var Silian_buf []byte
+	if Silian_buf, Silian_err = json.Marshal(&Silian_s.StatData); Silian_err != nil {
 		return
 	}
-	if err = writeFileWithOld(filepath.Join(dir, statsFileName), buf, 0644); err != nil {
+	if Silian_err = writeFileWithOld(filepath.Join(Silian_dir, statsFileName), Silian_buf, 0644); Silian_err != nil {
 		return
 	}
 
-	if err := os.Mkdir(filepath.Join(dir, statsDirName), 0755); err != nil && !errors.Is(err, os.ErrExist) {
-		return err
+	if Silian_err := os.Mkdir(filepath.Join(Silian_dir, statsDirName), 0755); Silian_err != nil && !errors.Is(Silian_err, os.ErrExist) {
+		return Silian_err
 	}
-	for name, data := range s.subStat {
-		if buf, err = json.Marshal(data); err != nil {
+	for Silian_name, Silian_data := range Silian_s.subStat {
+		if Silian_buf, Silian_err = json.Marshal(Silian_data); Silian_err != nil {
 			return
 		}
-		if err = writeFileWithOld(filepath.Join(dir, statsDirName, name+".json"), buf, 0644); err != nil {
+		if Silian_err = writeFileWithOld(filepath.Join(Silian_dir, statsDirName, Silian_name+".json"), Silian_buf, 0644); Silian_err != nil {
 			return
 		}
 	}
 	return
 }
 
-func (s *Stats) GetTmpHits() (hits int32, bts int64) {
-	return s.hits.Load(), s.bts.Load()
+func (Silian_s *Stats) GetTmpHits() (Silian_hits int32, Silian_bts int64) {
+	return Silian_s.hits.Load(), Silian_s.bts.Load()
 }
 
-func (s *Stats) AddHits(hits int32, bytes int64, name string) {
-	s.hits.Add(hits)
-	s.bts.Add(bytes)
+func (Silian_s *Stats) AddHits(Silian_hits int32, Silian_bytes int64, Silian_name string) {
+	Silian_s.hits.Add(Silian_hits)
+	Silian_s.bts.Add(Silian_bytes)
 
-	s.Lock()
-	defer s.Unlock()
+	Silian_s.Lock()
+	defer Silian_s.Unlock()
 
-	data := &statInstData{
-		Hits:  hits,
-		Bytes: bytes,
+	Silian_data := &statInstData{
+		Hits:  Silian_hits,
+		Bytes: Silian_bytes,
 	}
-	s.update(data)
-	if name != "" {
-		ss := s.subStat[name]
-		if ss == nil {
-			ss = new(StatData)
-			ss.Years = make(map[string]statInstData, 2)
-			ss.Accesses = make(map[string]int, 5)
-			if s.subStat == nil {
-				s.subStat = make(map[string]*StatData)
+	Silian_s.update(Silian_data)
+	if Silian_name != "" {
+		Silian_ss := Silian_s.subStat[Silian_name]
+		if Silian_ss == nil {
+			Silian_ss = new(StatData)
+			Silian_ss.Years = make(map[string]statInstData, 2)
+			Silian_ss.Accesses = make(map[string]int, 5)
+			if Silian_s.subStat == nil {
+				Silian_s.subStat = make(map[string]*StatData)
 			}
-			s.subStat[name] = ss
+			Silian_s.subStat[Silian_name] = Silian_ss
 		}
-		ss.update(data)
+		Silian_ss.update(Silian_data)
 	}
 }
 
-func parseFileOrOld(path string, parser func(buf []byte) error) error {
-	oldpath := path + ".old"
-	buf, err := os.ReadFile(path)
-	if err == nil {
-		if err = parser(buf); err == nil {
-			return err
+func parseFileOrOld(Silian_path string, Silian_parser func(buf []byte) error) error {
+	Silian_oldpath := Silian_path + ".old"
+	Silian_buf, Silian_err := os.ReadFile(Silian_path)
+	if Silian_err == nil {
+		if Silian_err = Silian_parser(Silian_buf); Silian_err == nil {
+			return Silian_err
 		}
 	}
-	buf, er := os.ReadFile(oldpath)
-	if er == nil {
-		if er = parser(buf); er == nil {
-			os.WriteFile(path, buf, 0644)
+	Silian_buf, Silian_er := os.ReadFile(Silian_oldpath)
+	if Silian_er == nil {
+		if Silian_er = Silian_parser(Silian_buf); Silian_er == nil {
+			os.WriteFile(Silian_path, Silian_buf, 0644)
 			return nil
 		}
 	}
-	if errors.Is(err, os.ErrNotExist) {
-		if errors.Is(er, os.ErrNotExist) {
+	if errors.Is(Silian_err, os.ErrNotExist) {
+		if errors.Is(Silian_er, os.ErrNotExist) {
 			return nil
 		}
-		err = er
+		Silian_err = Silian_er
 	}
-	return err
+	return Silian_err
 }
 
-func writeFileWithOld(path string, buf []byte, mode os.FileMode) error {
-	oldpath := path + ".old"
-	if err := os.Remove(oldpath); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
+func writeFileWithOld(Silian_path string, Silian_buf []byte, Silian_mode os.FileMode) error {
+	Silian_oldpath := Silian_path + ".old"
+	if Silian_err := os.Remove(Silian_oldpath); Silian_err != nil && !errors.Is(Silian_err, os.ErrNotExist) {
+		return Silian_err
 	}
-	if err := os.Rename(path, oldpath); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
+	if Silian_err := os.Rename(Silian_path, Silian_oldpath); Silian_err != nil && !errors.Is(Silian_err, os.ErrNotExist) {
+		return Silian_err
 	}
-	if err := os.WriteFile(path, buf, mode); err != nil {
-		return err
+	if Silian_err := os.WriteFile(Silian_path, Silian_buf, Silian_mode); Silian_err != nil {
+		return Silian_err
 	}
-	if err := os.WriteFile(oldpath, buf, mode); err != nil {
-		return err
+	if Silian_err := os.WriteFile(Silian_oldpath, Silian_buf, Silian_mode); Silian_err != nil {
+		return Silian_err
 	}
 	return nil
 }

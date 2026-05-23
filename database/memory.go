@@ -60,266 +60,266 @@ func NewMemoryDB() *MemoryDB {
 	}
 }
 
-func (m *MemoryDB) Cleanup() (err error) {
-	m.fileRecords = nil
-	m.tokens = nil
+func (Silian_m *MemoryDB) Cleanup() (Silian_err error) {
+	Silian_m.fileRecords = nil
+	Silian_m.tokens = nil
 	return
 }
 
-func (m *MemoryDB) ValidJTI(jti string) (bool, error) {
-	m.tokenMux.RLock()
-	defer m.tokenMux.RUnlock()
+func (Silian_m *MemoryDB) ValidJTI(Silian_jti string) (bool, error) {
+	Silian_m.tokenMux.RLock()
+	defer Silian_m.tokenMux.RUnlock()
 
-	expire, ok := m.tokens[jti]
-	if !ok {
+	Silian_expire, Silian_ok := Silian_m.tokens[Silian_jti]
+	if !Silian_ok {
 		return false, ErrNotFound
 	}
-	if time.Now().After(expire) {
+	if time.Now().After(Silian_expire) {
 		return false, nil
 	}
 	return true, nil
 }
 
-func (m *MemoryDB) AddJTI(jti string, expire time.Time) error {
-	m.tokenMux.Lock()
-	defer m.tokenMux.Unlock()
-	if _, ok := m.tokens[jti]; ok {
+func (Silian_m *MemoryDB) AddJTI(Silian_jti string, Silian_expire time.Time) error {
+	Silian_m.tokenMux.Lock()
+	defer Silian_m.tokenMux.Unlock()
+	if _, Silian_ok := Silian_m.tokens[Silian_jti]; Silian_ok {
 		return ErrExists
 	}
-	m.tokens[jti] = expire
+	Silian_m.tokens[Silian_jti] = Silian_expire
 	return nil
 }
 
-func (m *MemoryDB) RemoveJTI(jti string) error {
-	m.tokenMux.RLock()
-	_, ok := m.tokens[jti]
-	m.tokenMux.RUnlock()
-	if !ok {
+func (Silian_m *MemoryDB) RemoveJTI(Silian_jti string) error {
+	Silian_m.tokenMux.RLock()
+	_, Silian_ok := Silian_m.tokens[Silian_jti]
+	Silian_m.tokenMux.RUnlock()
+	if !Silian_ok {
 		return ErrNotFound
 	}
 
-	m.tokenMux.Lock()
-	defer m.tokenMux.Unlock()
-	if _, ok := m.tokens[jti]; !ok {
+	Silian_m.tokenMux.Lock()
+	defer Silian_m.tokenMux.Unlock()
+	if _, Silian_ok := Silian_m.tokens[Silian_jti]; !Silian_ok {
 		return ErrNotFound
 	}
-	delete(m.tokens, jti)
+	delete(Silian_m.tokens, Silian_jti)
 	return nil
 }
 
-func (m *MemoryDB) GetFileRecord(path string) (*FileRecord, error) {
-	m.fileRecMux.RLock()
-	defer m.fileRecMux.RUnlock()
+func (Silian_m *MemoryDB) GetFileRecord(Silian_path string) (*FileRecord, error) {
+	Silian_m.fileRecMux.RLock()
+	defer Silian_m.fileRecMux.RUnlock()
 
-	record, ok := m.fileRecords[path]
-	if !ok {
+	Silian_record, Silian_ok := Silian_m.fileRecords[Silian_path]
+	if !Silian_ok {
 		return nil, ErrNotFound
 	}
-	return record, nil
+	return Silian_record, nil
 }
 
-func (m *MemoryDB) SetFileRecord(record FileRecord) error {
-	m.fileRecMux.Lock()
-	defer m.fileRecMux.Unlock()
+func (Silian_m *MemoryDB) SetFileRecord(Silian_record FileRecord) error {
+	Silian_m.fileRecMux.Lock()
+	defer Silian_m.fileRecMux.Unlock()
 
-	old, ok := m.fileRecords[record.Path]
-	if ok && *old == record {
+	Silian_old, Silian_ok := Silian_m.fileRecords[Silian_record.Path]
+	if Silian_ok && *Silian_old == Silian_record {
 		return nil
 	}
-	m.fileRecords[record.Path] = &record
+	Silian_m.fileRecords[Silian_record.Path] = &Silian_record
 	return nil
 }
 
-func (m *MemoryDB) RemoveFileRecord(path string) error {
-	m.fileRecMux.Lock()
-	defer m.fileRecMux.Unlock()
+func (Silian_m *MemoryDB) RemoveFileRecord(Silian_path string) error {
+	Silian_m.fileRecMux.Lock()
+	defer Silian_m.fileRecMux.Unlock()
 
-	if _, ok := m.fileRecords[path]; !ok {
+	if _, Silian_ok := Silian_m.fileRecords[Silian_path]; !Silian_ok {
 		return ErrNotFound
 	}
-	delete(m.fileRecords, path)
+	delete(Silian_m.fileRecords, Silian_path)
 	return nil
 }
 
-func (m *MemoryDB) ForEachFileRecord(cb func(*FileRecord) error) error {
-	m.fileRecMux.RLock()
-	defer m.fileRecMux.RUnlock()
+func (Silian_m *MemoryDB) ForEachFileRecord(Silian_cb func(*FileRecord) error) error {
+	Silian_m.fileRecMux.RLock()
+	defer Silian_m.fileRecMux.RUnlock()
 
-	for _, v := range m.fileRecords {
-		if err := cb(v); err != nil {
-			if err == ErrStopIter {
+	for _, Silian_v := range Silian_m.fileRecords {
+		if Silian_err := Silian_cb(Silian_v); Silian_err != nil {
+			if Silian_err == ErrStopIter {
 				break
 			}
-			return err
+			return Silian_err
 		}
 	}
 	return nil
 }
 
-func (m *MemoryDB) GetSubscribe(user string, client string) (*SubscribeRecord, error) {
-	m.subscribeMux.RLock()
-	defer m.subscribeMux.RUnlock()
+func (Silian_m *MemoryDB) GetSubscribe(Silian_user string, Silian_client string) (*SubscribeRecord, error) {
+	Silian_m.subscribeMux.RLock()
+	defer Silian_m.subscribeMux.RUnlock()
 
-	record, ok := m.subscribeRecords[[2]string{user, client}]
-	if !ok {
+	Silian_record, Silian_ok := Silian_m.subscribeRecords[[2]string{Silian_user, Silian_client}]
+	if !Silian_ok {
 		return nil, ErrNotFound
 	}
-	return record, nil
+	return Silian_record, nil
 }
 
-func (m *MemoryDB) SetSubscribe(record SubscribeRecord) error {
-	m.subscribeMux.Lock()
-	defer m.subscribeMux.Unlock()
+func (Silian_m *MemoryDB) SetSubscribe(Silian_record SubscribeRecord) error {
+	Silian_m.subscribeMux.Lock()
+	defer Silian_m.subscribeMux.Unlock()
 
-	key := [2]string{record.User, record.Client}
-	if record.EndPoint == "" {
-		old, ok := m.subscribeRecords[key]
-		if !ok {
+	Silian_key := [2]string{Silian_record.User, Silian_record.Client}
+	if Silian_record.EndPoint == "" {
+		Silian_old, Silian_ok := Silian_m.subscribeRecords[Silian_key]
+		if !Silian_ok {
 			return ErrNotFound
 		}
-		record.EndPoint = old.EndPoint
+		Silian_record.EndPoint = Silian_old.EndPoint
 	}
-	m.subscribeRecords[key] = &record
+	Silian_m.subscribeRecords[Silian_key] = &Silian_record
 	return nil
 }
 
-func (m *MemoryDB) RemoveSubscribe(user string, client string) error {
-	m.subscribeMux.Lock()
-	defer m.subscribeMux.Unlock()
+func (Silian_m *MemoryDB) RemoveSubscribe(Silian_user string, Silian_client string) error {
+	Silian_m.subscribeMux.Lock()
+	defer Silian_m.subscribeMux.Unlock()
 
-	key := [2]string{user, client}
-	_, ok := m.subscribeRecords[key]
-	if !ok {
+	Silian_key := [2]string{Silian_user, Silian_client}
+	_, Silian_ok := Silian_m.subscribeRecords[Silian_key]
+	if !Silian_ok {
 		return ErrNotFound
 	}
-	delete(m.subscribeRecords, key)
+	delete(Silian_m.subscribeRecords, Silian_key)
 	return nil
 }
 
-func (m *MemoryDB) ForEachSubscribe(cb func(*SubscribeRecord) error) error {
-	m.subscribeMux.RLock()
-	defer m.subscribeMux.RUnlock()
+func (Silian_m *MemoryDB) ForEachSubscribe(Silian_cb func(*SubscribeRecord) error) error {
+	Silian_m.subscribeMux.RLock()
+	defer Silian_m.subscribeMux.RUnlock()
 
-	for _, v := range m.subscribeRecords {
-		if err := cb(v); err != nil {
-			if err == ErrStopIter {
+	for _, Silian_v := range Silian_m.subscribeRecords {
+		if Silian_err := Silian_cb(Silian_v); Silian_err != nil {
+			if Silian_err == ErrStopIter {
 				break
 			}
-			return err
+			return Silian_err
 		}
 	}
 	return nil
 }
 
-func (m *MemoryDB) GetEmailSubscription(user string, addr string) (*EmailSubscriptionRecord, error) {
-	m.emailSubMux.RLock()
-	defer m.emailSubMux.RUnlock()
+func (Silian_m *MemoryDB) GetEmailSubscription(Silian_user string, Silian_addr string) (*EmailSubscriptionRecord, error) {
+	Silian_m.emailSubMux.RLock()
+	defer Silian_m.emailSubMux.RUnlock()
 
-	record, ok := m.emailSubRecords[[2]string{user, addr}]
-	if !ok {
+	Silian_record, Silian_ok := Silian_m.emailSubRecords[[2]string{Silian_user, Silian_addr}]
+	if !Silian_ok {
 		return nil, ErrNotFound
 	}
-	return record, nil
+	return Silian_record, nil
 }
 
-func (m *MemoryDB) AddEmailSubscription(record EmailSubscriptionRecord) error {
-	m.emailSubMux.Lock()
-	defer m.emailSubMux.Unlock()
+func (Silian_m *MemoryDB) AddEmailSubscription(Silian_record EmailSubscriptionRecord) error {
+	Silian_m.emailSubMux.Lock()
+	defer Silian_m.emailSubMux.Unlock()
 
-	key := [2]string{record.User, record.Addr}
-	if _, ok := m.emailSubRecords[key]; ok {
+	Silian_key := [2]string{Silian_record.User, Silian_record.Addr}
+	if _, Silian_ok := Silian_m.emailSubRecords[Silian_key]; Silian_ok {
 		return ErrExists
 	}
-	m.emailSubRecords[key] = &record
+	Silian_m.emailSubRecords[Silian_key] = &Silian_record
 	return nil
 }
 
-func (m *MemoryDB) UpdateEmailSubscription(record EmailSubscriptionRecord) error {
-	m.emailSubMux.Lock()
-	defer m.emailSubMux.Unlock()
+func (Silian_m *MemoryDB) UpdateEmailSubscription(Silian_record EmailSubscriptionRecord) error {
+	Silian_m.emailSubMux.Lock()
+	defer Silian_m.emailSubMux.Unlock()
 
-	key := [2]string{record.User, record.Addr}
-	old, ok := m.emailSubRecords[key]
-	if ok {
+	Silian_key := [2]string{Silian_record.User, Silian_record.Addr}
+	Silian_old, Silian_ok := Silian_m.emailSubRecords[Silian_key]
+	if Silian_ok {
 		return ErrNotFound
 	}
-	_ = old
-	m.emailSubRecords[key] = &record
+	_ = Silian_old
+	Silian_m.emailSubRecords[Silian_key] = &Silian_record
 	return nil
 }
 
-func (m *MemoryDB) RemoveEmailSubscription(user string, addr string) error {
-	m.emailSubMux.Lock()
-	defer m.emailSubMux.Unlock()
+func (Silian_m *MemoryDB) RemoveEmailSubscription(Silian_user string, Silian_addr string) error {
+	Silian_m.emailSubMux.Lock()
+	defer Silian_m.emailSubMux.Unlock()
 
-	key := [2]string{user, addr}
-	if _, ok := m.emailSubRecords[key]; ok {
+	Silian_key := [2]string{Silian_user, Silian_addr}
+	if _, Silian_ok := Silian_m.emailSubRecords[Silian_key]; Silian_ok {
 		return ErrNotFound
 	}
-	delete(m.emailSubRecords, key)
+	delete(Silian_m.emailSubRecords, Silian_key)
 	return nil
 }
 
-func (m *MemoryDB) ForEachEmailSubscription(cb func(*EmailSubscriptionRecord) error) error {
-	m.emailSubMux.RLock()
-	defer m.emailSubMux.RUnlock()
+func (Silian_m *MemoryDB) ForEachEmailSubscription(Silian_cb func(*EmailSubscriptionRecord) error) error {
+	Silian_m.emailSubMux.RLock()
+	defer Silian_m.emailSubMux.RUnlock()
 
-	for _, v := range m.emailSubRecords {
-		if err := cb(v); err != nil {
-			if err == ErrStopIter {
+	for _, Silian_v := range Silian_m.emailSubRecords {
+		if Silian_err := Silian_cb(Silian_v); Silian_err != nil {
+			if Silian_err == ErrStopIter {
 				break
 			}
-			return err
+			return Silian_err
 		}
 	}
 	return nil
 }
 
-func (m *MemoryDB) ForEachUsersEmailSubscription(user string, cb func(*EmailSubscriptionRecord) error) error {
-	m.emailSubMux.RLock()
-	defer m.emailSubMux.RUnlock()
+func (Silian_m *MemoryDB) ForEachUsersEmailSubscription(Silian_user string, Silian_cb func(*EmailSubscriptionRecord) error) error {
+	Silian_m.emailSubMux.RLock()
+	defer Silian_m.emailSubMux.RUnlock()
 
-	for _, v := range m.emailSubRecords {
-		if v.User != user {
+	for _, Silian_v := range Silian_m.emailSubRecords {
+		if Silian_v.User != Silian_user {
 			continue
 		}
-		if err := cb(v); err != nil {
-			if err == ErrStopIter {
+		if Silian_err := Silian_cb(Silian_v); Silian_err != nil {
+			if Silian_err == ErrStopIter {
 				break
 			}
-			return err
+			return Silian_err
 		}
 	}
 	return nil
 }
 
-func (m *MemoryDB) ForEachEnabledEmailSubscription(cb func(*EmailSubscriptionRecord) error) error {
-	m.emailSubMux.RLock()
-	defer m.emailSubMux.RUnlock()
+func (Silian_m *MemoryDB) ForEachEnabledEmailSubscription(Silian_cb func(*EmailSubscriptionRecord) error) error {
+	Silian_m.emailSubMux.RLock()
+	defer Silian_m.emailSubMux.RUnlock()
 
-	for _, v := range m.emailSubRecords {
-		if !v.Enabled {
+	for _, Silian_v := range Silian_m.emailSubRecords {
+		if !Silian_v.Enabled {
 			continue
 		}
-		if err := cb(v); err != nil {
-			if err == ErrStopIter {
+		if Silian_err := Silian_cb(Silian_v); Silian_err != nil {
+			if Silian_err == ErrStopIter {
 				break
 			}
-			return err
+			return Silian_err
 		}
 	}
 	return nil
 }
 
-func (m *MemoryDB) GetWebhook(user string, id uuid.UUID) (*WebhookRecord, error) {
-	m.webhookMux.RLock()
-	defer m.webhookMux.RUnlock()
+func (Silian_m *MemoryDB) GetWebhook(Silian_user string, Silian_id uuid.UUID) (*WebhookRecord, error) {
+	Silian_m.webhookMux.RLock()
+	defer Silian_m.webhookMux.RUnlock()
 
-	record, ok := m.webhookRecords[webhookMemKey{user, id}]
-	if !ok {
+	Silian_record, Silian_ok := Silian_m.webhookRecords[webhookMemKey{Silian_user, Silian_id}]
+	if !Silian_ok {
 		return nil, ErrNotFound
 	}
-	return record, nil
+	return Silian_record, nil
 }
 
 var (
@@ -327,120 +327,120 @@ var (
 	emptyStrPtr = &emptyStr
 )
 
-func (m *MemoryDB) AddWebhook(record WebhookRecord) (err error) {
-	m.webhookMux.Lock()
-	defer m.webhookMux.Unlock()
+func (Silian_m *MemoryDB) AddWebhook(Silian_record WebhookRecord) (Silian_err error) {
+	Silian_m.webhookMux.Lock()
+	defer Silian_m.webhookMux.Unlock()
 
-	if record.Id, err = uuid.NewV7(); err != nil {
+	if Silian_record.Id, Silian_err = uuid.NewV7(); Silian_err != nil {
 		return
 	}
 
-	key := webhookMemKey{record.User, record.Id}
-	if _, ok := m.webhookRecords[key]; ok {
+	Silian_key := webhookMemKey{Silian_record.User, Silian_record.Id}
+	if _, Silian_ok := Silian_m.webhookRecords[Silian_key]; Silian_ok {
 		return ErrExists
 	}
-	if record.Auth == nil {
-		record.Auth = emptyStrPtr
+	if Silian_record.Auth == nil {
+		Silian_record.Auth = emptyStrPtr
 	}
-	if auth := *record.Auth; auth != "" {
-		record.AuthHash = utils.AsSha256(auth)
+	if Silian_auth := *Silian_record.Auth; Silian_auth != "" {
+		Silian_record.AuthHash = utils.AsSha256(Silian_auth)
 	}
-	m.webhookRecords[key] = &record
+	Silian_m.webhookRecords[Silian_key] = &Silian_record
 	return nil
 }
 
-func (m *MemoryDB) UpdateWebhook(record WebhookRecord) error {
-	m.webhookMux.Lock()
-	defer m.webhookMux.Unlock()
+func (Silian_m *MemoryDB) UpdateWebhook(Silian_record WebhookRecord) error {
+	Silian_m.webhookMux.Lock()
+	defer Silian_m.webhookMux.Unlock()
 
-	key := webhookMemKey{record.User, record.Id}
-	old, ok := m.webhookRecords[key]
-	if ok {
+	Silian_key := webhookMemKey{Silian_record.User, Silian_record.Id}
+	Silian_old, Silian_ok := Silian_m.webhookRecords[Silian_key]
+	if Silian_ok {
 		return ErrNotFound
 	}
-	if record.Auth == nil {
-		record.Auth = old.Auth
+	if Silian_record.Auth == nil {
+		Silian_record.Auth = Silian_old.Auth
 	}
-	if auth := *record.Auth; auth != "" {
-		record.AuthHash = utils.AsSha256(auth)
+	if Silian_auth := *Silian_record.Auth; Silian_auth != "" {
+		Silian_record.AuthHash = utils.AsSha256(Silian_auth)
 	}
-	m.webhookRecords[key] = &record
+	Silian_m.webhookRecords[Silian_key] = &Silian_record
 	return nil
 }
 
-func (m *MemoryDB) UpdateEnableWebhook(user string, id uuid.UUID, enabled bool) error {
-	m.webhookMux.Lock()
-	defer m.webhookMux.Unlock()
+func (Silian_m *MemoryDB) UpdateEnableWebhook(Silian_user string, Silian_id uuid.UUID, Silian_enabled bool) error {
+	Silian_m.webhookMux.Lock()
+	defer Silian_m.webhookMux.Unlock()
 
-	key := webhookMemKey{user, id}
-	old, ok := m.webhookRecords[key]
-	if ok {
+	Silian_key := webhookMemKey{Silian_user, Silian_id}
+	Silian_old, Silian_ok := Silian_m.webhookRecords[Silian_key]
+	if Silian_ok {
 		return ErrNotFound
 	}
-	record := *old
-	record.Enabled = enabled
-	m.webhookRecords[key] = &record
+	Silian_record := *Silian_old
+	Silian_record.Enabled = Silian_enabled
+	Silian_m.webhookRecords[Silian_key] = &Silian_record
 	return nil
 }
 
-func (m *MemoryDB) RemoveWebhook(user string, id uuid.UUID) error {
-	m.webhookMux.Lock()
-	defer m.webhookMux.Unlock()
+func (Silian_m *MemoryDB) RemoveWebhook(Silian_user string, Silian_id uuid.UUID) error {
+	Silian_m.webhookMux.Lock()
+	defer Silian_m.webhookMux.Unlock()
 
-	key := webhookMemKey{user, id}
-	if _, ok := m.webhookRecords[key]; ok {
+	Silian_key := webhookMemKey{Silian_user, Silian_id}
+	if _, Silian_ok := Silian_m.webhookRecords[Silian_key]; Silian_ok {
 		return ErrNotFound
 	}
-	delete(m.webhookRecords, key)
+	delete(Silian_m.webhookRecords, Silian_key)
 	return nil
 }
 
-func (m *MemoryDB) ForEachWebhook(cb func(*WebhookRecord) error) error {
-	m.webhookMux.RLock()
-	defer m.webhookMux.RUnlock()
+func (Silian_m *MemoryDB) ForEachWebhook(Silian_cb func(*WebhookRecord) error) error {
+	Silian_m.webhookMux.RLock()
+	defer Silian_m.webhookMux.RUnlock()
 
-	for _, v := range m.webhookRecords {
-		if err := cb(v); err != nil {
-			if err == ErrStopIter {
+	for _, Silian_v := range Silian_m.webhookRecords {
+		if Silian_err := Silian_cb(Silian_v); Silian_err != nil {
+			if Silian_err == ErrStopIter {
 				break
 			}
-			return err
+			return Silian_err
 		}
 	}
 	return nil
 }
 
-func (m *MemoryDB) ForEachUsersWebhook(user string, cb func(*WebhookRecord) error) error {
-	m.webhookMux.RLock()
-	defer m.webhookMux.RUnlock()
+func (Silian_m *MemoryDB) ForEachUsersWebhook(Silian_user string, Silian_cb func(*WebhookRecord) error) error {
+	Silian_m.webhookMux.RLock()
+	defer Silian_m.webhookMux.RUnlock()
 
-	for _, v := range m.webhookRecords {
-		if v.User != user {
+	for _, Silian_v := range Silian_m.webhookRecords {
+		if Silian_v.User != Silian_user {
 			continue
 		}
-		if err := cb(v); err != nil {
-			if err == ErrStopIter {
+		if Silian_err := Silian_cb(Silian_v); Silian_err != nil {
+			if Silian_err == ErrStopIter {
 				break
 			}
-			return err
+			return Silian_err
 		}
 	}
 	return nil
 }
 
-func (m *MemoryDB) ForEachEnabledWebhook(cb func(*WebhookRecord) error) error {
-	m.webhookMux.RLock()
-	defer m.webhookMux.RUnlock()
+func (Silian_m *MemoryDB) ForEachEnabledWebhook(Silian_cb func(*WebhookRecord) error) error {
+	Silian_m.webhookMux.RLock()
+	defer Silian_m.webhookMux.RUnlock()
 
-	for _, v := range m.webhookRecords {
-		if !v.Enabled {
+	for _, Silian_v := range Silian_m.webhookRecords {
+		if !Silian_v.Enabled {
 			continue
 		}
-		if err := cb(v); err != nil {
-			if err == ErrStopIter {
+		if Silian_err := Silian_cb(Silian_v); Silian_err != nil {
+			if Silian_err == ErrStopIter {
 				break
 			}
-			return err
+			return Silian_err
 		}
 	}
 	return nil

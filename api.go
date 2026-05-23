@@ -54,165 +54,165 @@ const (
 	clientIdKey = "go-openbmclapi.cluster.client.id"
 )
 
-func apiGetClientId(req *http.Request) (id string) {
-	return req.Context().Value(clientIdKey).(string)
+func apiGetClientId(Silian_req *http.Request) (Silian_id string) {
+	return Silian_req.Context().Value(clientIdKey).(string)
 }
 
-func (cr *Cluster) cliIdHandle(next http.Handler) http.Handler {
-	return (http.HandlerFunc)(func(rw http.ResponseWriter, req *http.Request) {
-		var id string
-		if cid, _ := req.Cookie(clientIdCookieName); cid != nil {
-			id = cid.Value
+func (Silian_cr *Cluster) cliIdHandle(Silian_next http.Handler) http.Handler {
+	return (http.HandlerFunc)(func(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+		var Silian_id string
+		if Silian_cid, _ := Silian_req.Cookie(clientIdCookieName); Silian_cid != nil {
+			Silian_id = Silian_cid.Value
 		} else {
-			var err error
-			id, err = utils.GenRandB64(16)
-			if err != nil {
-				http.Error(rw, "cannot generate random number", http.StatusInternalServerError)
+			var Silian_err error
+			Silian_id, Silian_err = utils.GenRandB64(16)
+			if Silian_err != nil {
+				http.Error(Silian_rw, "cannot generate random number", http.StatusInternalServerError)
 				return
 			}
-			http.SetCookie(rw, &http.Cookie{
+			http.SetCookie(Silian_rw, &http.Cookie{
 				Name:     clientIdCookieName,
-				Value:    id,
+				Value:    Silian_id,
 				Expires:  time.Now().Add(time.Hour * 24 * 365 * 16),
 				Secure:   true,
 				HttpOnly: true,
 			})
 		}
-		req = req.WithContext(context.WithValue(req.Context(), clientIdKey, utils.AsSha256(id)))
-		next.ServeHTTP(rw, req)
+		Silian_req = Silian_req.WithContext(context.WithValue(Silian_req.Context(), clientIdKey, utils.AsSha256(Silian_id)))
+		Silian_next.ServeHTTP(Silian_rw, Silian_req)
 	})
 }
 
-func (cr *Cluster) authMiddleware(rw http.ResponseWriter, req *http.Request, next http.Handler) {
-	cli := apiGetClientId(req)
+func (Silian_cr *Cluster) authMiddleware(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_next http.Handler) {
+	Silian_cli := apiGetClientId(Silian_req)
 
-	ctx := req.Context()
+	Silian_ctx := Silian_req.Context()
 
 	var (
-		id  string
-		uid string
-		err error
+		Silian_id  string
+		Silian_uid string
+		Silian_err error
 	)
-	if req.Method == http.MethodGet {
-		if tk := req.URL.Query().Get("_t"); tk != "" {
-			path := GetRequestRealPath(req)
-			if id, uid, err = cr.verifyAPIToken(cli, tk, path, req.URL.Query()); err == nil {
-				ctx = context.WithValue(ctx, tokenTypeKey, tokenTypeAPI)
+	if Silian_req.Method == http.MethodGet {
+		if Silian_tk := Silian_req.URL.Query().Get("_t"); Silian_tk != "" {
+			Silian_path := GetRequestRealPath(Silian_req)
+			if Silian_id, Silian_uid, Silian_err = Silian_cr.verifyAPIToken(Silian_cli, Silian_tk, Silian_path, Silian_req.URL.Query()); Silian_err == nil {
+				Silian_ctx = context.WithValue(Silian_ctx, tokenTypeKey, tokenTypeAPI)
 			}
 		}
 	}
-	if id == "" {
-		auth := req.Header.Get("Authorization")
-		tk, ok := strings.CutPrefix(auth, "Bearer ")
-		if !ok {
-			if err == nil {
-				err = ErrUnsupportAuthType
+	if Silian_id == "" {
+		Silian_auth := Silian_req.Header.Get("Authorization")
+		Silian_tk, Silian_ok := strings.CutPrefix(Silian_auth, "Bearer ")
+		if !Silian_ok {
+			if Silian_err == nil {
+				Silian_err = ErrUnsupportAuthType
 			}
-		} else if id, uid, err = cr.verifyAuthToken(cli, tk); err != nil {
-			id = ""
+		} else if Silian_id, Silian_uid, Silian_err = Silian_cr.verifyAuthToken(Silian_cli, Silian_tk); Silian_err != nil {
+			Silian_id = ""
 		} else {
-			ctx = context.WithValue(ctx, tokenTypeKey, tokenTypeAuth)
+			Silian_ctx = context.WithValue(Silian_ctx, tokenTypeKey, tokenTypeAuth)
 		}
 	}
-	if id != "" {
-		ctx = context.WithValue(ctx, loggedUserKey, uid)
-		ctx = context.WithValue(ctx, tokenIdKey, id)
-		req = req.WithContext(ctx)
+	if Silian_id != "" {
+		Silian_ctx = context.WithValue(Silian_ctx, loggedUserKey, Silian_uid)
+		Silian_ctx = context.WithValue(Silian_ctx, tokenIdKey, Silian_id)
+		Silian_req = Silian_req.WithContext(Silian_ctx)
 	}
-	next.ServeHTTP(rw, req)
+	Silian_next.ServeHTTP(Silian_rw, Silian_req)
 }
 
-func (cr *Cluster) apiAuthHandle(next http.Handler) http.Handler {
-	return (http.HandlerFunc)(func(rw http.ResponseWriter, req *http.Request) {
-		if req.Context().Value(tokenTypeKey) == nil {
-			writeJson(rw, http.StatusUnauthorized, Map{
+func (Silian_cr *Cluster) apiAuthHandle(Silian_next http.Handler) http.Handler {
+	return (http.HandlerFunc)(func(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+		if Silian_req.Context().Value(tokenTypeKey) == nil {
+			writeJson(Silian_rw, http.StatusUnauthorized, Map{
 				"error": "403 Unauthorized",
 			})
 			return
 		}
-		next.ServeHTTP(rw, req)
+		Silian_next.ServeHTTP(Silian_rw, Silian_req)
 	})
 }
 
-func (cr *Cluster) apiAuthHandleFunc(next http.HandlerFunc) http.Handler {
-	return cr.apiAuthHandle(next)
+func (Silian_cr *Cluster) apiAuthHandleFunc(Silian_next http.HandlerFunc) http.Handler {
+	return Silian_cr.apiAuthHandle(Silian_next)
 }
 
-func (cr *Cluster) initAPIv0() http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", func(rw http.ResponseWriter, req *http.Request) {
-		writeJson(rw, http.StatusNotFound, Map{
+func (Silian_cr *Cluster) initAPIv0() http.Handler {
+	Silian_mux := http.NewServeMux()
+	Silian_mux.HandleFunc("/", func(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+		writeJson(Silian_rw, http.StatusNotFound, Map{
 			"error": "404 not found",
-			"path":  req.URL.Path,
+			"path":  Silian_req.URL.Path,
 		})
 	})
 
-	mux.HandleFunc("/ping", cr.apiV1Ping)
-	mux.HandleFunc("/status", cr.apiV0Status)
-	mux.Handle("/stat/", http.StripPrefix("/stat/", (http.HandlerFunc)(cr.apiV0Stat)))
+	Silian_mux.HandleFunc("/ping", Silian_cr.apiV1Ping)
+	Silian_mux.HandleFunc("/status", Silian_cr.apiV0Status)
+	Silian_mux.Handle("/stat/", http.StripPrefix("/stat/", (http.HandlerFunc)(Silian_cr.apiV0Stat)))
 
-	mux.HandleFunc("/challenge", cr.apiV1Challenge)
-	mux.HandleFunc("/login", cr.apiV0Login)
-	mux.Handle("/requestToken", cr.apiAuthHandleFunc(cr.apiV0RequestToken))
-	mux.Handle("/logout", cr.apiAuthHandleFunc(cr.apiV1Logout))
+	Silian_mux.HandleFunc("/challenge", Silian_cr.apiV1Challenge)
+	Silian_mux.HandleFunc("/login", Silian_cr.apiV0Login)
+	Silian_mux.Handle("/requestToken", Silian_cr.apiAuthHandleFunc(Silian_cr.apiV0RequestToken))
+	Silian_mux.Handle("/logout", Silian_cr.apiAuthHandleFunc(Silian_cr.apiV1Logout))
 
-	mux.HandleFunc("/log.io", cr.apiV1LogIO)
-	mux.Handle("/pprof", cr.apiAuthHandleFunc(cr.apiV1Pprof))
-	mux.HandleFunc("/subscribeKey", cr.apiV0SubscribeKey)
-	mux.Handle("/subscribe", cr.apiAuthHandleFunc(cr.apiV0Subscribe))
-	mux.Handle("/subscribe_email", cr.apiAuthHandleFunc(cr.apiV0SubscribeEmail))
-	mux.Handle("/webhook", cr.apiAuthHandleFunc(cr.apiV0Webhook))
+	Silian_mux.HandleFunc("/log.io", Silian_cr.apiV1LogIO)
+	Silian_mux.Handle("/pprof", Silian_cr.apiAuthHandleFunc(Silian_cr.apiV1Pprof))
+	Silian_mux.HandleFunc("/subscribeKey", Silian_cr.apiV0SubscribeKey)
+	Silian_mux.Handle("/subscribe", Silian_cr.apiAuthHandleFunc(Silian_cr.apiV0Subscribe))
+	Silian_mux.Handle("/subscribe_email", Silian_cr.apiAuthHandleFunc(Silian_cr.apiV0SubscribeEmail))
+	Silian_mux.Handle("/webhook", Silian_cr.apiAuthHandleFunc(Silian_cr.apiV0Webhook))
 
-	mux.Handle("/log_files", cr.apiAuthHandleFunc(cr.apiV0LogFiles))
-	mux.Handle("/log_file/", cr.apiAuthHandle(http.StripPrefix("/log_file/", (http.HandlerFunc)(cr.apiV0LogFile))))
+	Silian_mux.Handle("/log_files", Silian_cr.apiAuthHandleFunc(Silian_cr.apiV0LogFiles))
+	Silian_mux.Handle("/log_file/", Silian_cr.apiAuthHandle(http.StripPrefix("/log_file/", (http.HandlerFunc)(Silian_cr.apiV0LogFile))))
 
-	next := cr.apiRateLimiter.WrapHandler(mux)
-	return (http.HandlerFunc)(func(rw http.ResponseWriter, req *http.Request) {
-		cr.authMiddleware(rw, req, next)
+	Silian_next := Silian_cr.apiRateLimiter.WrapHandler(Silian_mux)
+	return (http.HandlerFunc)(func(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+		Silian_cr.authMiddleware(Silian_rw, Silian_req, Silian_next)
 	})
 }
 
-func (cr *Cluster) initAPIv1() http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", func(rw http.ResponseWriter, req *http.Request) {
-		writeJson(rw, http.StatusNotFound, Map{
+func (Silian_cr *Cluster) initAPIv1() http.Handler {
+	Silian_mux := http.NewServeMux()
+	Silian_mux.HandleFunc("/", func(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+		writeJson(Silian_rw, http.StatusNotFound, Map{
 			"error": "404 not found",
-			"path":  req.URL.Path,
+			"path":  Silian_req.URL.Path,
 		})
 	})
 
-	mux.HandleFunc("/ping", cr.apiV1Ping)
+	Silian_mux.HandleFunc("/ping", Silian_cr.apiV1Ping)
 
-	mux.HandleFunc("/challenge", cr.apiV1Challenge)
-	mux.Handle("/logout", cr.apiAuthHandleFunc(cr.apiV1Logout))
+	Silian_mux.HandleFunc("/challenge", Silian_cr.apiV1Challenge)
+	Silian_mux.Handle("/logout", Silian_cr.apiAuthHandleFunc(Silian_cr.apiV1Logout))
 
-	mux.HandleFunc("/log.io", cr.apiV1LogIO)
-	mux.Handle("/pprof", cr.apiAuthHandleFunc(cr.apiV1Pprof))
+	Silian_mux.HandleFunc("/log.io", Silian_cr.apiV1LogIO)
+	Silian_mux.Handle("/pprof", Silian_cr.apiAuthHandleFunc(Silian_cr.apiV1Pprof))
 
-	next := cr.apiRateLimiter.WrapHandler(mux)
-	return (http.HandlerFunc)(func(rw http.ResponseWriter, req *http.Request) {
-		cr.authMiddleware(rw, req, next)
+	Silian_next := Silian_cr.apiRateLimiter.WrapHandler(Silian_mux)
+	return (http.HandlerFunc)(func(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+		Silian_cr.authMiddleware(Silian_rw, Silian_req, Silian_next)
 	})
 }
 
-func (cr *Cluster) apiV1Ping(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodGet) {
+func (Silian_cr *Cluster) apiV1Ping(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodGet) {
 		return
 	}
-	limited.SetSkipRateLimit(req)
-	authed := getRequestTokenType(req) == tokenTypeAuth
-	writeJson(rw, http.StatusOK, Map{
+	limited.SetSkipRateLimit(Silian_req)
+	Silian_authed := getRequestTokenType(Silian_req) == tokenTypeAuth
+	writeJson(Silian_rw, http.StatusOK, Map{
 		"version": build.BuildVersion,
 		"time":    time.Now().UnixMilli(),
-		"authed":  authed,
+		"authed":  Silian_authed,
 	})
 }
 
-func (cr *Cluster) apiV0Status(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodGet) {
+func (Silian_cr *Cluster) apiV0Status(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodGet) {
 		return
 	}
-	limited.SetSkipRateLimit(req)
+	limited.SetSkipRateLimit(Silian_req)
 	type syncData struct {
 		Prog  int64 `json:"prog"`
 		Total int64 `json:"total"`
@@ -225,259 +225,259 @@ func (cr *Cluster) apiV0Status(rw http.ResponseWriter, req *http.Request) {
 		Sync     *syncData     `json:"sync,omitempty"`
 		Storages []string      `json:"storages"`
 	}
-	storages := make([]string, len(cr.storageOpts))
-	for i, opt := range cr.storageOpts {
-		storages[i] = opt.Id
+	Silian_storages := make([]string, len(Silian_cr.storageOpts))
+	for Silian_i, Silian_opt := range Silian_cr.storageOpts {
+		Silian_storages[Silian_i] = Silian_opt.Id
 	}
-	status := statusData{
+	Silian_status := statusData{
 		StartAt:  startTime,
-		Stats:    &cr.stats,
-		Enabled:  cr.enabled.Load(),
-		IsSync:   cr.issync.Load(),
-		Storages: storages,
+		Stats:    &Silian_cr.stats,
+		Enabled:  Silian_cr.enabled.Load(),
+		IsSync:   Silian_cr.issync.Load(),
+		Storages: Silian_storages,
 	}
-	if status.IsSync {
-		status.Sync = &syncData{
-			Prog:  cr.syncProg.Load(),
-			Total: cr.syncTotal.Load(),
+	if Silian_status.IsSync {
+		Silian_status.Sync = &syncData{
+			Prog:  Silian_cr.syncProg.Load(),
+			Total: Silian_cr.syncTotal.Load(),
 		}
 	}
-	writeJson(rw, http.StatusOK, &status)
+	writeJson(Silian_rw, http.StatusOK, &Silian_status)
 }
 
-func (cr *Cluster) apiV0Stat(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodGet) {
+func (Silian_cr *Cluster) apiV0Stat(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodGet) {
 		return
 	}
-	limited.SetSkipRateLimit(req)
-	name := req.URL.Path
-	if name == "" {
-		rw.Header().Set("Cache-Control", "public, max-age=60")
-		writeJson(rw, http.StatusOK, &cr.stats)
+	limited.SetSkipRateLimit(Silian_req)
+	Silian_name := Silian_req.URL.Path
+	if Silian_name == "" {
+		Silian_rw.Header().Set("Cache-Control", "public, max-age=60")
+		writeJson(Silian_rw, http.StatusOK, &Silian_cr.stats)
 		return
 	}
-	data, err := cr.stats.MarshalSubStat(name)
-	if err != nil {
-		http.Error(rw, "Error when encoding response: "+err.Error(), http.StatusInternalServerError)
+	Silian_data, Silian_err := Silian_cr.stats.MarshalSubStat(Silian_name)
+	if Silian_err != nil {
+		http.Error(Silian_rw, "Error when encoding response: "+Silian_err.Error(), http.StatusInternalServerError)
 		return
 	}
-	rw.Header().Set("Cache-Control", "public, max-age=30")
-	writeJson(rw, http.StatusOK, (json.RawMessage)(data))
+	Silian_rw.Header().Set("Cache-Control", "public, max-age=30")
+	writeJson(Silian_rw, http.StatusOK, (json.RawMessage)(Silian_data))
 }
 
-func (cr *Cluster) apiV1Challenge(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodGet) {
+func (Silian_cr *Cluster) apiV1Challenge(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodGet) {
 		return
 	}
-	cli := apiGetClientId(req)
-	query := req.URL.Query()
-	action := query.Get("action")
-	token, err := cr.generateChallengeToken(cli, action)
-	if err != nil {
-		writeJson(rw, http.StatusInternalServerError, Map{
+	Silian_cli := apiGetClientId(Silian_req)
+	Silian_query := Silian_req.URL.Query()
+	Silian_action := Silian_query.Get("action")
+	Silian_token, Silian_err := Silian_cr.generateChallengeToken(Silian_cli, Silian_action)
+	if Silian_err != nil {
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "Cannot generate token",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	writeJson(rw, http.StatusOK, Map{
-		"token": token,
+	writeJson(Silian_rw, http.StatusOK, Map{
+		"token": Silian_token,
 	})
 }
 
-func (cr *Cluster) apiV0Login(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodPost) {
+func (Silian_cr *Cluster) apiV0Login(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodPost) {
 		return
 	}
 	if !config.Dashboard.Enable {
-		writeJson(rw, http.StatusServiceUnavailable, Map{
+		writeJson(Silian_rw, http.StatusServiceUnavailable, Map{
 			"error": "dashboard is disabled in the config",
 		})
 		return
 	}
-	cli := apiGetClientId(req)
+	Silian_cli := apiGetClientId(Silian_req)
 
 	type T = struct {
 		User      string `json:"username"`
 		Challenge string `json:"challenge"`
 		Signature string `json:"signature"`
 	}
-	data, ok := parseRequestBody(rw, req, func(rw http.ResponseWriter, req *http.Request, ct string, data *T) error {
-		switch ct {
+	Silian_data, Silian_ok := parseRequestBody(Silian_rw, Silian_req, func(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_ct string, Silian_data *T) error {
+		switch Silian_ct {
 		case "application/x-www-form-urlencoded":
-			data.User = req.PostFormValue("username")
-			data.Challenge = req.PostFormValue("challenge")
-			data.Signature = req.PostFormValue("signature")
+			Silian_data.User = Silian_req.PostFormValue("username")
+			Silian_data.Challenge = Silian_req.PostFormValue("challenge")
+			Silian_data.Signature = Silian_req.PostFormValue("signature")
 			return nil
 		default:
 			return errUnknownContent
 		}
 	})
-	if !ok {
+	if !Silian_ok {
 		return
 	}
 
-	expectUsername, expectPassword := config.Dashboard.Username, config.Dashboard.Password
-	if expectUsername == "" || expectPassword == "" {
-		writeJson(rw, http.StatusUnauthorized, Map{
+	Silian_expectUsername, Silian_expectPassword := config.Dashboard.Username, config.Dashboard.Password
+	if Silian_expectUsername == "" || Silian_expectPassword == "" {
+		writeJson(Silian_rw, http.StatusUnauthorized, Map{
 			"error": "The username or password was not set on the server",
 		})
 		return
 	}
 
-	if err := cr.verifyChallengeToken(cli, "login", data.Challenge); err != nil {
-		writeJson(rw, http.StatusUnauthorized, Map{
+	if Silian_err := Silian_cr.verifyChallengeToken(Silian_cli, "login", Silian_data.Challenge); Silian_err != nil {
+		writeJson(Silian_rw, http.StatusUnauthorized, Map{
 			"error": "Invalid challenge",
 		})
 		return
 	}
-	expectPassword = utils.AsSha256Hex(expectPassword)
-	expectSignature := utils.HMACSha256Hex(expectPassword, data.Challenge)
-	if subtle.ConstantTimeCompare(([]byte)(expectUsername), ([]byte)(data.User)) == 0 ||
-		subtle.ConstantTimeCompare(([]byte)(expectSignature), ([]byte)(data.Signature)) == 0 {
-		writeJson(rw, http.StatusUnauthorized, Map{
+	Silian_expectPassword = utils.AsSha256Hex(Silian_expectPassword)
+	Silian_expectSignature := utils.HMACSha256Hex(Silian_expectPassword, Silian_data.Challenge)
+	if subtle.ConstantTimeCompare(([]byte)(Silian_expectUsername), ([]byte)(Silian_data.User)) == 0 ||
+		subtle.ConstantTimeCompare(([]byte)(Silian_expectSignature), ([]byte)(Silian_data.Signature)) == 0 {
+		writeJson(Silian_rw, http.StatusUnauthorized, Map{
 			"error": "The username or password is incorrect",
 		})
 		return
 	}
-	token, err := cr.generateAuthToken(cli, data.User)
-	if err != nil {
-		writeJson(rw, http.StatusInternalServerError, Map{
+	Silian_token, Silian_err := Silian_cr.generateAuthToken(Silian_cli, Silian_data.User)
+	if Silian_err != nil {
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "Cannot generate token",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	writeJson(rw, http.StatusOK, Map{
-		"token": token,
+	writeJson(Silian_rw, http.StatusOK, Map{
+		"token": Silian_token,
 	})
 }
 
-func (cr *Cluster) apiV0RequestToken(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodPost) {
+func (Silian_cr *Cluster) apiV0RequestToken(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodPost) {
 		return
 	}
-	defer req.Body.Close()
-	if getRequestTokenType(req) != tokenTypeAuth {
-		writeJson(rw, http.StatusUnauthorized, Map{
+	defer Silian_req.Body.Close()
+	if getRequestTokenType(Silian_req) != tokenTypeAuth {
+		writeJson(Silian_rw, http.StatusUnauthorized, Map{
 			"error": "invalid authorization type",
 		})
 		return
 	}
 
-	var payload struct {
+	var Silian_payload struct {
 		Path  string            `json:"path"`
 		Query map[string]string `json:"query,omitempty"`
 	}
-	if err := json.NewDecoder(req.Body).Decode(&payload); err != nil {
-		writeJson(rw, http.StatusBadRequest, Map{
+	if Silian_err := json.NewDecoder(Silian_req.Body).Decode(&Silian_payload); Silian_err != nil {
+		writeJson(Silian_rw, http.StatusBadRequest, Map{
 			"error":   "cannot decode payload in json format",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 	}
-	log.Debugf("payload: %#v", payload)
-	if payload.Path == "" || payload.Path[0] != '/' {
-		writeJson(rw, http.StatusBadRequest, Map{
+	log.Debugf("payload: %#v", Silian_payload)
+	if Silian_payload.Path == "" || Silian_payload.Path[0] != '/' {
+		writeJson(Silian_rw, http.StatusBadRequest, Map{
 			"error":   "path is invalid",
 			"message": "'path' must be a non empty string which starts with '/'",
 		})
 		return
 	}
-	cli := apiGetClientId(req)
-	user := getLoggedUser(req)
-	token, err := cr.generateAPIToken(cli, user, payload.Path, payload.Query)
-	if err != nil {
-		writeJson(rw, http.StatusInternalServerError, Map{
+	Silian_cli := apiGetClientId(Silian_req)
+	Silian_user := getLoggedUser(Silian_req)
+	Silian_token, Silian_err := Silian_cr.generateAPIToken(Silian_cli, Silian_user, Silian_payload.Path, Silian_payload.Query)
+	if Silian_err != nil {
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "cannot generate token",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	writeJson(rw, http.StatusOK, Map{
-		"token": token,
+	writeJson(Silian_rw, http.StatusOK, Map{
+		"token": Silian_token,
 	})
 }
 
-func (cr *Cluster) apiV1Logout(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodPost) {
+func (Silian_cr *Cluster) apiV1Logout(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodPost) {
 		return
 	}
-	limited.SetSkipRateLimit(req)
-	tid := req.Context().Value(tokenIdKey).(string)
-	cr.database.RemoveJTI(tid)
-	rw.WriteHeader(http.StatusNoContent)
+	limited.SetSkipRateLimit(Silian_req)
+	Silian_tid := Silian_req.Context().Value(tokenIdKey).(string)
+	Silian_cr.database.RemoveJTI(Silian_tid)
+	Silian_rw.WriteHeader(http.StatusNoContent)
 }
 
-func (cr *Cluster) apiV1LogIO(rw http.ResponseWriter, req *http.Request) {
-	addr, _ := req.Context().Value(RealAddrCtxKey).(string)
+func (Silian_cr *Cluster) apiV1LogIO(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	Silian_addr, _ := Silian_req.Context().Value(RealAddrCtxKey).(string)
 
-	conn, err := cr.wsUpgrader.Upgrade(rw, req, nil)
-	if err != nil {
-		log.Debugf("[log.io]: Websocket upgrade error: %v", err)
-		http.Error(rw, err.Error(), http.StatusInternalServerError)
+	Silian_conn, Silian_err := Silian_cr.wsUpgrader.Upgrade(Silian_rw, Silian_req, nil)
+	if Silian_err != nil {
+		log.Debugf("[log.io]: Websocket upgrade error: %v", Silian_err)
+		http.Error(Silian_rw, Silian_err.Error(), http.StatusInternalServerError)
 		return
 	}
-	defer conn.Close()
+	defer Silian_conn.Close()
 
-	cli := apiGetClientId(req)
+	Silian_cli := apiGetClientId(Silian_req)
 
-	ctx, cancel := context.WithCancel(req.Context())
-	defer cancel()
+	Silian_ctx, Silian_cancel := context.WithCancel(Silian_req.Context())
+	defer Silian_cancel()
 
-	conn.SetReadLimit(1024 * 4)
-	pongTimeoutTimer := time.NewTimer(time.Second * 75)
+	Silian_conn.SetReadLimit(1024 * 4)
+	Silian_pongTimeoutTimer := time.NewTimer(time.Second * 75)
 	go func() {
-		defer conn.Close()
-		defer cancel()
-		defer pongTimeoutTimer.Stop()
+		defer Silian_conn.Close()
+		defer Silian_cancel()
+		defer Silian_pongTimeoutTimer.Stop()
 		select {
-		case _, ok := <-pongTimeoutTimer.C:
-			if !ok {
+		case _, Silian_ok := <-Silian_pongTimeoutTimer.C:
+			if !Silian_ok {
 				return
 			}
 			log.Error("[log.io]: Did not receive packet from client longer than 75s")
 			return
-		case <-ctx.Done():
+		case <-Silian_ctx.Done():
 			return
 		}
 	}()
 
-	var authData struct {
+	var Silian_authData struct {
 		Token string `json:"token"`
 	}
-	deadline := time.Now().Add(time.Second * 10)
-	conn.SetReadDeadline(deadline)
-	err = conn.ReadJSON(&authData)
-	conn.SetReadDeadline(time.Time{})
-	if err != nil {
-		if time.Now().After(deadline) {
-			conn.WriteJSON(Map{
+	Silian_deadline := time.Now().Add(time.Second * 10)
+	Silian_conn.SetReadDeadline(Silian_deadline)
+	Silian_err = Silian_conn.ReadJSON(&Silian_authData)
+	Silian_conn.SetReadDeadline(time.Time{})
+	if Silian_err != nil {
+		if time.Now().After(Silian_deadline) {
+			Silian_conn.WriteJSON(Map{
 				"type":    "error",
 				"message": "auth timeout",
 			})
 		} else {
-			conn.WriteJSON(Map{
+			Silian_conn.WriteJSON(Map{
 				"type":    "error",
-				"message": "unexpected auth data: " + err.Error(),
+				"message": "unexpected auth data: " + Silian_err.Error(),
 			})
 		}
 		return
 	}
-	if _, _, err = cr.verifyAuthToken(cli, authData.Token); err != nil {
-		conn.WriteJSON(Map{
+	if _, _, Silian_err = Silian_cr.verifyAuthToken(Silian_cli, Silian_authData.Token); Silian_err != nil {
+		Silian_conn.WriteJSON(Map{
 			"type":    "error",
 			"message": "auth failed",
 		})
 		return
 	}
-	if err := conn.WriteJSON(Map{
+	if Silian_err := Silian_conn.WriteJSON(Map{
 		"type": "ready",
-	}); err != nil {
+	}); Silian_err != nil {
 		return
 	}
 
-	var level atomic.Int32
-	level.Store((int32)(log.LevelInfo))
+	var Silian_level atomic.Int32
+	Silian_level.Store((int32)(log.LevelInfo))
 
 	type logObj struct {
 		Type  string `json:"type"`
@@ -485,63 +485,63 @@ func (cr *Cluster) apiV1LogIO(rw http.ResponseWriter, req *http.Request) {
 		Level string `json:"lvl"`
 		Log   string `json:"log"`
 	}
-	c := make(chan *logObj, 64)
-	unregister := log.RegisterLogMonitor(log.LevelDebug, func(ts int64, l log.Level, msg string) {
-		if (log.Level)(level.Load()) > l&log.LevelMask {
+	Silian_c := make(chan *logObj, 64)
+	Silian_unregister := log.RegisterLogMonitor(log.LevelDebug, func(Silian_ts int64, Silian_l log.Level, Silian_msg string) {
+		if (log.Level)(Silian_level.Load()) > Silian_l&log.LevelMask {
 			return
 		}
 		select {
-		case c <- &logObj{
+		case Silian_c <- &logObj{
 			Type:  "log",
-			Time:  ts,
-			Level: l.String(),
-			Log:   msg,
+			Time:  Silian_ts,
+			Level: Silian_l.String(),
+			Log:   Silian_msg,
 		}:
 		default:
 		}
 	})
-	defer unregister()
+	defer Silian_unregister()
 
 	go func() {
 		defer log.RecoverPanic(nil)
-		defer conn.Close()
-		defer cancel()
-		var data map[string]any
+		defer Silian_conn.Close()
+		defer Silian_cancel()
+		var Silian_data map[string]any
 		for {
-			clear(data)
-			if err := conn.ReadJSON(&data); err != nil {
-				log.Errorf("[log.io]: Cannot read from peer: %v", err)
+			clear(Silian_data)
+			if Silian_err := Silian_conn.ReadJSON(&Silian_data); Silian_err != nil {
+				log.Errorf("[log.io]: Cannot read from peer: %v", Silian_err)
 				return
 			}
-			typ, ok := data["type"].(string)
-			if !ok {
+			Silian_typ, Silian_ok := Silian_data["type"].(string)
+			if !Silian_ok {
 				continue
 			}
-			switch typ {
+			switch Silian_typ {
 			case "pong":
-				log.Debugf("[log.io]: received PONG from %s: %v", addr, data["data"])
-				pongTimeoutTimer.Reset(time.Second * 75)
+				log.Debugf("[log.io]: received PONG from %s: %v", Silian_addr, Silian_data["data"])
+				Silian_pongTimeoutTimer.Reset(time.Second * 75)
 			case "set-level":
-				l, ok := data["level"].(string)
-				if ok {
-					switch l {
+				Silian_l, Silian_ok := Silian_data["level"].(string)
+				if Silian_ok {
+					switch Silian_l {
 					case "DBUG":
-						level.Store((int32)(log.LevelDebug))
+						Silian_level.Store((int32)(log.LevelDebug))
 					case "INFO":
-						level.Store((int32)(log.LevelInfo))
+						Silian_level.Store((int32)(log.LevelInfo))
 					case "WARN":
-						level.Store((int32)(log.LevelWarn))
+						Silian_level.Store((int32)(log.LevelWarn))
 					case "ERRO":
-						level.Store((int32)(log.LevelError))
+						Silian_level.Store((int32)(log.LevelError))
 					default:
 						continue
 					}
 					select {
-					case c <- &logObj{
+					case Silian_c <- &logObj{
 						Type:  "log",
 						Time:  time.Now().UnixMilli(),
 						Level: log.LevelInfo.String(),
-						Log:   "[dashboard]: Set log level to " + l + " for this log.io",
+						Log:   "[dashboard]: Set log level to " + Silian_l + " for this log.io",
 					}:
 					default:
 					}
@@ -550,562 +550,562 @@ func (cr *Cluster) apiV1LogIO(rw http.ResponseWriter, req *http.Request) {
 		}
 	}()
 
-	sendMsgCh := make(chan any, 64)
+	Silian_sendMsgCh := make(chan any, 64)
 	go func() {
 		for {
 			select {
-			case v := <-c:
+			case Silian_v := <-Silian_c:
 				select {
-				case sendMsgCh <- v:
-				case <-ctx.Done():
+				case Silian_sendMsgCh <- Silian_v:
+				case <-Silian_ctx.Done():
 					return
 				}
-			case <-ctx.Done():
+			case <-Silian_ctx.Done():
 				return
 			}
 		}
 	}()
 
-	pingTicker := time.NewTicker(time.Second * 45)
-	defer pingTicker.Stop()
-	forceSendTimer := time.NewTimer(time.Second)
-	if !forceSendTimer.Stop() {
-		<-forceSendTimer.C
+	Silian_pingTicker := time.NewTicker(time.Second * 45)
+	defer Silian_pingTicker.Stop()
+	Silian_forceSendTimer := time.NewTimer(time.Second)
+	if !Silian_forceSendTimer.Stop() {
+		<-Silian_forceSendTimer.C
 	}
 
-	batchMsg := make([]any, 0, 64)
+	Silian_batchMsg := make([]any, 0, 64)
 	for {
 		select {
-		case v := <-sendMsgCh:
-			batchMsg = append(batchMsg, v)
-			forceSendTimer.Reset(time.Second)
+		case Silian_v := <-Silian_sendMsgCh:
+			Silian_batchMsg = append(Silian_batchMsg, Silian_v)
+			Silian_forceSendTimer.Reset(time.Second)
 		WAIT_MORE:
 			for {
 				select {
-				case v := <-sendMsgCh:
-					batchMsg = append(batchMsg, v)
+				case Silian_v := <-Silian_sendMsgCh:
+					Silian_batchMsg = append(Silian_batchMsg, Silian_v)
 				case <-time.After(time.Millisecond * 20):
-					if !forceSendTimer.Stop() {
-						<-forceSendTimer.C
+					if !Silian_forceSendTimer.Stop() {
+						<-Silian_forceSendTimer.C
 					}
 					break WAIT_MORE
-				case <-forceSendTimer.C:
+				case <-Silian_forceSendTimer.C:
 					break WAIT_MORE
-				case <-ctx.Done():
-					forceSendTimer.Stop()
+				case <-Silian_ctx.Done():
+					Silian_forceSendTimer.Stop()
 					return
 				}
 			}
-			if len(batchMsg) == 1 {
-				if err := conn.WriteJSON(batchMsg[0]); err != nil {
+			if len(Silian_batchMsg) == 1 {
+				if Silian_err := Silian_conn.WriteJSON(Silian_batchMsg[0]); Silian_err != nil {
 					return
 				}
 			} else {
-				if err := conn.WriteJSON(batchMsg); err != nil {
+				if Silian_err := Silian_conn.WriteJSON(Silian_batchMsg); Silian_err != nil {
 					return
 				}
 			}
 			// release objects
-			for i, _ := range batchMsg {
-				batchMsg[i] = nil
+			for Silian_i, _ := range Silian_batchMsg {
+				Silian_batchMsg[Silian_i] = nil
 			}
-			batchMsg = batchMsg[:0]
-		case <-pingTicker.C:
-			if err := conn.WriteJSON(Map{
+			Silian_batchMsg = Silian_batchMsg[:0]
+		case <-Silian_pingTicker.C:
+			if Silian_err := Silian_conn.WriteJSON(Map{
 				"type": "ping",
 				"data": time.Now().UnixMilli(),
-			}); err != nil {
-				log.Errorf("[log.io]: Error when sending ping packet: %v", err)
+			}); Silian_err != nil {
+				log.Errorf("[log.io]: Error when sending ping packet: %v", Silian_err)
 				return
 			}
-		case <-ctx.Done():
+		case <-Silian_ctx.Done():
 			return
 		}
 	}
 }
 
-func (cr *Cluster) apiV1Pprof(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodGet) {
+func (Silian_cr *Cluster) apiV1Pprof(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodGet) {
 		return
 	}
-	query := req.URL.Query()
-	lookup := query.Get("lookup")
-	p := pprof.Lookup(lookup)
-	if p == nil {
-		http.Error(rw, fmt.Sprintf("pprof.Lookup(%q) returned nil", lookup), http.StatusBadRequest)
+	Silian_query := Silian_req.URL.Query()
+	Silian_lookup := Silian_query.Get("lookup")
+	Silian_p := pprof.Lookup(Silian_lookup)
+	if Silian_p == nil {
+		http.Error(Silian_rw, fmt.Sprintf("pprof.Lookup(%q) returned nil", Silian_lookup), http.StatusBadRequest)
 		return
 	}
-	view := query.Get("view")
-	debug, err := strconv.Atoi(query.Get("debug"))
-	if err != nil {
-		debug = 1
+	Silian_view := Silian_query.Get("view")
+	Silian_debug, Silian_err := strconv.Atoi(Silian_query.Get("debug"))
+	if Silian_err != nil {
+		Silian_debug = 1
 	}
-	if debug == 1 {
-		rw.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	if Silian_debug == 1 {
+		Silian_rw.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	} else {
-		rw.Header().Set("Content-Type", "application/octet-stream")
+		Silian_rw.Header().Set("Content-Type", "application/octet-stream")
 	}
-	if view != "1" {
-		name := fmt.Sprintf(time.Now().Format("dump-%s-20060102-150405"), lookup)
-		if debug == 1 {
-			name += ".txt"
+	if Silian_view != "1" {
+		Silian_name := fmt.Sprintf(time.Now().Format("dump-%s-20060102-150405"), Silian_lookup)
+		if Silian_debug == 1 {
+			Silian_name += ".txt"
 		} else {
-			name += ".dump"
+			Silian_name += ".dump"
 		}
-		rw.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
+		Silian_rw.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", Silian_name))
 	}
-	rw.WriteHeader(http.StatusOK)
-	if debug == 1 {
-		fmt.Fprintf(rw, "version: %s (%s)\n", build.BuildVersion, build.ClusterVersion)
+	Silian_rw.WriteHeader(http.StatusOK)
+	if Silian_debug == 1 {
+		fmt.Fprintf(Silian_rw, "version: %s (%s)\n", build.BuildVersion, build.ClusterVersion)
 	}
-	p.WriteTo(rw, debug)
+	Silian_p.WriteTo(Silian_rw, Silian_debug)
 }
 
-func (cr *Cluster) apiV0SubscribeKey(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodGet) {
+func (Silian_cr *Cluster) apiV0SubscribeKey(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodGet) {
 		return
 	}
-	key := cr.webpushKeyB64
-	etag := `"` + utils.AsSha256(key) + `"`
-	rw.Header().Set("ETag", etag)
-	if cachedTag := req.Header.Get("If-None-Match"); cachedTag == etag {
-		rw.WriteHeader(http.StatusNotModified)
+	Silian_key := Silian_cr.webpushKeyB64
+	Silian_etag := `"` + utils.AsSha256(Silian_key) + `"`
+	Silian_rw.Header().Set("ETag", Silian_etag)
+	if Silian_cachedTag := Silian_req.Header.Get("If-None-Match"); Silian_cachedTag == Silian_etag {
+		Silian_rw.WriteHeader(http.StatusNotModified)
 		return
 	}
-	writeJson(rw, http.StatusOK, Map{
-		"publicKey": key,
+	writeJson(Silian_rw, http.StatusOK, Map{
+		"publicKey": Silian_key,
 	})
 }
 
-func (cr *Cluster) apiV0Subscribe(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodGet, http.MethodPost, http.MethodDelete) {
+func (Silian_cr *Cluster) apiV0Subscribe(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodGet, http.MethodPost, http.MethodDelete) {
 		return
 	}
-	cliId := apiGetClientId(req)
-	user := getLoggedUser(req)
-	if user == "" {
-		writeJson(rw, http.StatusForbidden, Map{
+	Silian_cliId := apiGetClientId(Silian_req)
+	Silian_user := getLoggedUser(Silian_req)
+	if Silian_user == "" {
+		writeJson(Silian_rw, http.StatusForbidden, Map{
 			"error": "Unauthorized",
 		})
 		return
 	}
-	switch req.Method {
+	switch Silian_req.Method {
 	case http.MethodGet:
-		cr.apiV0SubscribeGET(rw, req, user, cliId)
+		Silian_cr.apiV0SubscribeGET(Silian_rw, Silian_req, Silian_user, Silian_cliId)
 	case http.MethodPost:
-		cr.apiV0SubscribePOST(rw, req, user, cliId)
+		Silian_cr.apiV0SubscribePOST(Silian_rw, Silian_req, Silian_user, Silian_cliId)
 	case http.MethodDelete:
-		cr.apiV0SubscribeDELETE(rw, req, user, cliId)
+		Silian_cr.apiV0SubscribeDELETE(Silian_rw, Silian_req, Silian_user, Silian_cliId)
 	default:
 		panic("unreachable")
 	}
 }
 
-func (cr *Cluster) apiV0SubscribeGET(rw http.ResponseWriter, req *http.Request, user string, client string) {
-	record, err := cr.database.GetSubscribe(user, client)
-	if err != nil {
-		if err == database.ErrNotFound {
-			writeJson(rw, http.StatusNotFound, Map{
+func (Silian_cr *Cluster) apiV0SubscribeGET(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_user string, Silian_client string) {
+	Silian_record, Silian_err := Silian_cr.database.GetSubscribe(Silian_user, Silian_client)
+	if Silian_err != nil {
+		if Silian_err == database.ErrNotFound {
+			writeJson(Silian_rw, http.StatusNotFound, Map{
 				"error": "no subscription was found",
 			})
 			return
 		}
-		writeJson(rw, http.StatusInternalServerError, Map{
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "database error",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	writeJson(rw, http.StatusOK, Map{
-		"scopes":   record.Scopes,
-		"reportAt": record.ReportAt,
+	writeJson(Silian_rw, http.StatusOK, Map{
+		"scopes":   Silian_record.Scopes,
+		"reportAt": Silian_record.ReportAt,
 	})
 }
 
-func (cr *Cluster) apiV0SubscribePOST(rw http.ResponseWriter, req *http.Request, user string, client string) {
-	data, ok := parseRequestBody[database.SubscribeRecord](rw, req, nil)
-	if !ok {
+func (Silian_cr *Cluster) apiV0SubscribePOST(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_user string, Silian_client string) {
+	Silian_data, Silian_ok := parseRequestBody[database.SubscribeRecord](Silian_rw, Silian_req, nil)
+	if !Silian_ok {
 		return
 	}
-	data.User = user
-	data.Client = client
-	if err := cr.database.SetSubscribe(data); err != nil {
-		writeJson(rw, http.StatusInternalServerError, Map{
+	Silian_data.User = Silian_user
+	Silian_data.Client = Silian_client
+	if Silian_err := Silian_cr.database.SetSubscribe(Silian_data); Silian_err != nil {
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "Database update failed",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	rw.WriteHeader(http.StatusNoContent)
+	Silian_rw.WriteHeader(http.StatusNoContent)
 }
 
-func (cr *Cluster) apiV0SubscribeDELETE(rw http.ResponseWriter, req *http.Request, user string, client string) {
-	if err := cr.database.RemoveSubscribe(user, client); err != nil {
-		if err == database.ErrNotFound {
-			writeJson(rw, http.StatusNotFound, Map{
+func (Silian_cr *Cluster) apiV0SubscribeDELETE(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_user string, Silian_client string) {
+	if Silian_err := Silian_cr.database.RemoveSubscribe(Silian_user, Silian_client); Silian_err != nil {
+		if Silian_err == database.ErrNotFound {
+			writeJson(Silian_rw, http.StatusNotFound, Map{
 				"error": "no subscription was found",
 			})
 			return
 		}
-		writeJson(rw, http.StatusInternalServerError, Map{
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "database error",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	rw.WriteHeader(http.StatusNoContent)
+	Silian_rw.WriteHeader(http.StatusNoContent)
 }
 
-func (cr *Cluster) apiV0SubscribeEmail(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodGet, http.MethodPost, http.MethodPatch, http.MethodDelete) {
+func (Silian_cr *Cluster) apiV0SubscribeEmail(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodGet, http.MethodPost, http.MethodPatch, http.MethodDelete) {
 		return
 	}
-	user := getLoggedUser(req)
-	if user == "" {
-		writeJson(rw, http.StatusForbidden, Map{
+	Silian_user := getLoggedUser(Silian_req)
+	if Silian_user == "" {
+		writeJson(Silian_rw, http.StatusForbidden, Map{
 			"error": "Unauthorized",
 		})
 		return
 	}
-	switch req.Method {
+	switch Silian_req.Method {
 	case http.MethodGet:
-		cr.apiV0SubscribeEmailGET(rw, req, user)
+		Silian_cr.apiV0SubscribeEmailGET(Silian_rw, Silian_req, Silian_user)
 	case http.MethodPost:
-		cr.apiV0SubscribeEmailPOST(rw, req, user)
+		Silian_cr.apiV0SubscribeEmailPOST(Silian_rw, Silian_req, Silian_user)
 	case http.MethodPatch:
-		cr.apiV0SubscribeEmailPATCH(rw, req, user)
+		Silian_cr.apiV0SubscribeEmailPATCH(Silian_rw, Silian_req, Silian_user)
 	case http.MethodDelete:
-		cr.apiV0SubscribeEmailDELETE(rw, req, user)
+		Silian_cr.apiV0SubscribeEmailDELETE(Silian_rw, Silian_req, Silian_user)
 	default:
 		panic("unreachable")
 	}
 }
 
-func (cr *Cluster) apiV0SubscribeEmailGET(rw http.ResponseWriter, req *http.Request, user string) {
-	if addr := req.URL.Query().Get("addr"); addr != "" {
-		record, err := cr.database.GetEmailSubscription(user, addr)
-		if err != nil {
-			if err == database.ErrNotFound {
-				writeJson(rw, http.StatusNotFound, Map{
+func (Silian_cr *Cluster) apiV0SubscribeEmailGET(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_user string) {
+	if Silian_addr := Silian_req.URL.Query().Get("addr"); Silian_addr != "" {
+		Silian_record, Silian_err := Silian_cr.database.GetEmailSubscription(Silian_user, Silian_addr)
+		if Silian_err != nil {
+			if Silian_err == database.ErrNotFound {
+				writeJson(Silian_rw, http.StatusNotFound, Map{
 					"error": "no email subscription was found",
 				})
 				return
 			}
-			writeJson(rw, http.StatusInternalServerError, Map{
+			writeJson(Silian_rw, http.StatusInternalServerError, Map{
 				"error":   "database error",
-				"message": err.Error(),
+				"message": Silian_err.Error(),
 			})
 			return
 		}
-		writeJson(rw, http.StatusOK, record)
+		writeJson(Silian_rw, http.StatusOK, Silian_record)
 		return
 	}
-	records := make([]database.EmailSubscriptionRecord, 0, 4)
-	if err := cr.database.ForEachUsersEmailSubscription(user, func(rec *database.EmailSubscriptionRecord) error {
-		records = append(records, *rec)
+	Silian_records := make([]database.EmailSubscriptionRecord, 0, 4)
+	if Silian_err := Silian_cr.database.ForEachUsersEmailSubscription(Silian_user, func(Silian_rec *database.EmailSubscriptionRecord) error {
+		Silian_records = append(Silian_records, *Silian_rec)
 		return nil
-	}); err != nil {
-		writeJson(rw, http.StatusInternalServerError, Map{
+	}); Silian_err != nil {
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "database error",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	writeJson(rw, http.StatusOK, records)
+	writeJson(Silian_rw, http.StatusOK, Silian_records)
 }
 
-func (cr *Cluster) apiV0SubscribeEmailPOST(rw http.ResponseWriter, req *http.Request, user string) {
-	data, ok := parseRequestBody[database.EmailSubscriptionRecord](rw, req, nil)
-	if !ok {
+func (Silian_cr *Cluster) apiV0SubscribeEmailPOST(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_user string) {
+	Silian_data, Silian_ok := parseRequestBody[database.EmailSubscriptionRecord](Silian_rw, Silian_req, nil)
+	if !Silian_ok {
 		return
 	}
 
-	data.User = user
-	if err := cr.database.AddEmailSubscription(data); err != nil {
-		writeJson(rw, http.StatusInternalServerError, Map{
+	Silian_data.User = Silian_user
+	if Silian_err := Silian_cr.database.AddEmailSubscription(Silian_data); Silian_err != nil {
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "Database update failed",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	rw.WriteHeader(http.StatusCreated)
+	Silian_rw.WriteHeader(http.StatusCreated)
 }
 
-func (cr *Cluster) apiV0SubscribeEmailPATCH(rw http.ResponseWriter, req *http.Request, user string) {
-	addr := req.URL.Query().Get("addr")
-	data, ok := parseRequestBody[database.EmailSubscriptionRecord](rw, req, nil)
-	if !ok {
+func (Silian_cr *Cluster) apiV0SubscribeEmailPATCH(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_user string) {
+	Silian_addr := Silian_req.URL.Query().Get("addr")
+	Silian_data, Silian_ok := parseRequestBody[database.EmailSubscriptionRecord](Silian_rw, Silian_req, nil)
+	if !Silian_ok {
 		return
 	}
-	data.User = user
-	data.Addr = addr
-	if err := cr.database.UpdateEmailSubscription(data); err != nil {
-		if err == database.ErrNotFound {
-			writeJson(rw, http.StatusNotFound, Map{
+	Silian_data.User = Silian_user
+	Silian_data.Addr = Silian_addr
+	if Silian_err := Silian_cr.database.UpdateEmailSubscription(Silian_data); Silian_err != nil {
+		if Silian_err == database.ErrNotFound {
+			writeJson(Silian_rw, http.StatusNotFound, Map{
 				"error": "no email subscription was found",
 			})
 			return
 		}
-		writeJson(rw, http.StatusInternalServerError, Map{
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "database error",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	rw.WriteHeader(http.StatusNoContent)
+	Silian_rw.WriteHeader(http.StatusNoContent)
 }
 
-func (cr *Cluster) apiV0SubscribeEmailDELETE(rw http.ResponseWriter, req *http.Request, user string) {
-	addr := req.URL.Query().Get("addr")
-	if err := cr.database.RemoveEmailSubscription(user, addr); err != nil {
-		if err == database.ErrNotFound {
-			writeJson(rw, http.StatusNotFound, Map{
+func (Silian_cr *Cluster) apiV0SubscribeEmailDELETE(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_user string) {
+	Silian_addr := Silian_req.URL.Query().Get("addr")
+	if Silian_err := Silian_cr.database.RemoveEmailSubscription(Silian_user, Silian_addr); Silian_err != nil {
+		if Silian_err == database.ErrNotFound {
+			writeJson(Silian_rw, http.StatusNotFound, Map{
 				"error": "no email subscription was found",
 			})
 			return
 		}
-		writeJson(rw, http.StatusInternalServerError, Map{
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "database error",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	rw.WriteHeader(http.StatusNoContent)
+	Silian_rw.WriteHeader(http.StatusNoContent)
 }
 
-func (cr *Cluster) apiV0Webhook(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodGet, http.MethodPost, http.MethodPatch, http.MethodDelete) {
+func (Silian_cr *Cluster) apiV0Webhook(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodGet, http.MethodPost, http.MethodPatch, http.MethodDelete) {
 		return
 	}
-	user := getLoggedUser(req)
-	if user == "" {
-		writeJson(rw, http.StatusForbidden, Map{
+	Silian_user := getLoggedUser(Silian_req)
+	if Silian_user == "" {
+		writeJson(Silian_rw, http.StatusForbidden, Map{
 			"error": "Unauthorized",
 		})
 		return
 	}
-	switch req.Method {
+	switch Silian_req.Method {
 	case http.MethodGet:
-		cr.apiV0WebhookGET(rw, req, user)
+		Silian_cr.apiV0WebhookGET(Silian_rw, Silian_req, Silian_user)
 	case http.MethodPost:
-		cr.apiV0WebhookPOST(rw, req, user)
+		Silian_cr.apiV0WebhookPOST(Silian_rw, Silian_req, Silian_user)
 	case http.MethodPatch:
-		cr.apiV0WebhookPATCH(rw, req, user)
+		Silian_cr.apiV0WebhookPATCH(Silian_rw, Silian_req, Silian_user)
 	case http.MethodDelete:
-		cr.apiV0WebhookDELETE(rw, req, user)
+		Silian_cr.apiV0WebhookDELETE(Silian_rw, Silian_req, Silian_user)
 	default:
 		panic("unreachable")
 	}
 }
 
-func (cr *Cluster) apiV0WebhookGET(rw http.ResponseWriter, req *http.Request, user string) {
-	if sid := req.URL.Query().Get("id"); sid != "" {
-		id, err := uuid.Parse(sid)
-		if err != nil {
-			writeJson(rw, http.StatusBadRequest, Map{
+func (Silian_cr *Cluster) apiV0WebhookGET(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_user string) {
+	if Silian_sid := Silian_req.URL.Query().Get("id"); Silian_sid != "" {
+		Silian_id, Silian_err := uuid.Parse(Silian_sid)
+		if Silian_err != nil {
+			writeJson(Silian_rw, http.StatusBadRequest, Map{
 				"error":   "uuid format error",
-				"message": err.Error(),
+				"message": Silian_err.Error(),
 			})
 			return
 		}
-		record, err := cr.database.GetWebhook(user, id)
-		if err != nil {
-			if err == database.ErrNotFound {
-				writeJson(rw, http.StatusNotFound, Map{
+		Silian_record, Silian_err := Silian_cr.database.GetWebhook(Silian_user, Silian_id)
+		if Silian_err != nil {
+			if Silian_err == database.ErrNotFound {
+				writeJson(Silian_rw, http.StatusNotFound, Map{
 					"error": "no webhook was found",
 				})
 				return
 			}
-			writeJson(rw, http.StatusInternalServerError, Map{
+			writeJson(Silian_rw, http.StatusInternalServerError, Map{
 				"error":   "database error",
-				"message": err.Error(),
+				"message": Silian_err.Error(),
 			})
 			return
 		}
-		writeJson(rw, http.StatusOK, record)
+		writeJson(Silian_rw, http.StatusOK, Silian_record)
 		return
 	}
-	records := make([]database.WebhookRecord, 0, 4)
-	if err := cr.database.ForEachUsersWebhook(user, func(rec *database.WebhookRecord) error {
-		records = append(records, *rec)
+	Silian_records := make([]database.WebhookRecord, 0, 4)
+	if Silian_err := Silian_cr.database.ForEachUsersWebhook(Silian_user, func(Silian_rec *database.WebhookRecord) error {
+		Silian_records = append(Silian_records, *Silian_rec)
 		return nil
-	}); err != nil {
-		writeJson(rw, http.StatusInternalServerError, Map{
+	}); Silian_err != nil {
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "database error",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	writeJson(rw, http.StatusOK, records)
+	writeJson(Silian_rw, http.StatusOK, Silian_records)
 }
 
-func (cr *Cluster) apiV0WebhookPOST(rw http.ResponseWriter, req *http.Request, user string) {
-	data, ok := parseRequestBody[database.WebhookRecord](rw, req, nil)
-	if !ok {
+func (Silian_cr *Cluster) apiV0WebhookPOST(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_user string) {
+	Silian_data, Silian_ok := parseRequestBody[database.WebhookRecord](Silian_rw, Silian_req, nil)
+	if !Silian_ok {
 		return
 	}
 
-	data.User = user
-	if err := cr.database.AddWebhook(data); err != nil {
-		writeJson(rw, http.StatusInternalServerError, Map{
+	Silian_data.User = Silian_user
+	if Silian_err := Silian_cr.database.AddWebhook(Silian_data); Silian_err != nil {
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "Database update failed",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	rw.WriteHeader(http.StatusCreated)
+	Silian_rw.WriteHeader(http.StatusCreated)
 }
 
-func (cr *Cluster) apiV0WebhookPATCH(rw http.ResponseWriter, req *http.Request, user string) {
-	id := req.URL.Query().Get("id")
-	data, ok := parseRequestBody[database.WebhookRecord](rw, req, nil)
-	if !ok {
+func (Silian_cr *Cluster) apiV0WebhookPATCH(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_user string) {
+	Silian_id := Silian_req.URL.Query().Get("id")
+	Silian_data, Silian_ok := parseRequestBody[database.WebhookRecord](Silian_rw, Silian_req, nil)
+	if !Silian_ok {
 		return
 	}
-	data.User = user
-	var err error
-	if data.Id, err = uuid.Parse(id); err != nil {
-		writeJson(rw, http.StatusBadRequest, Map{
+	Silian_data.User = Silian_user
+	var Silian_err error
+	if Silian_data.Id, Silian_err = uuid.Parse(Silian_id); Silian_err != nil {
+		writeJson(Silian_rw, http.StatusBadRequest, Map{
 			"error":   "uuid format error",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	if err := cr.database.UpdateWebhook(data); err != nil {
-		if err == database.ErrNotFound {
-			writeJson(rw, http.StatusNotFound, Map{
+	if Silian_err := Silian_cr.database.UpdateWebhook(Silian_data); Silian_err != nil {
+		if Silian_err == database.ErrNotFound {
+			writeJson(Silian_rw, http.StatusNotFound, Map{
 				"error": "no webhook was found",
 			})
 			return
 		}
-		writeJson(rw, http.StatusInternalServerError, Map{
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "database error",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	rw.WriteHeader(http.StatusNoContent)
+	Silian_rw.WriteHeader(http.StatusNoContent)
 }
 
-func (cr *Cluster) apiV0WebhookDELETE(rw http.ResponseWriter, req *http.Request, user string) {
-	id, err := uuid.Parse(req.URL.Query().Get("id"))
-	if err != nil {
-		writeJson(rw, http.StatusBadRequest, Map{
+func (Silian_cr *Cluster) apiV0WebhookDELETE(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_user string) {
+	Silian_id, Silian_err := uuid.Parse(Silian_req.URL.Query().Get("id"))
+	if Silian_err != nil {
+		writeJson(Silian_rw, http.StatusBadRequest, Map{
 			"error":   "uuid format error",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	if err := cr.database.RemoveWebhook(user, id); err != nil {
-		if err == database.ErrNotFound {
-			writeJson(rw, http.StatusNotFound, Map{
+	if Silian_err := Silian_cr.database.RemoveWebhook(Silian_user, Silian_id); Silian_err != nil {
+		if Silian_err == database.ErrNotFound {
+			writeJson(Silian_rw, http.StatusNotFound, Map{
 				"error": "no webhook was found",
 			})
 			return
 		}
-		writeJson(rw, http.StatusInternalServerError, Map{
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "database error",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	rw.WriteHeader(http.StatusNoContent)
+	Silian_rw.WriteHeader(http.StatusNoContent)
 }
 
-func (cr *Cluster) apiV0LogFiles(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodGet) {
+func (Silian_cr *Cluster) apiV0LogFiles(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodGet) {
 		return
 	}
-	files := log.ListLogs()
+	Silian_files := log.ListLogs()
 	type FileInfo struct {
 		Name string `json:"name"`
 		Size int64  `json:"size"`
 	}
-	data := make([]FileInfo, 0, len(files))
-	for _, file := range files {
-		if s, err := os.Stat(filepath.Join(log.BaseDir(), file)); err == nil {
-			data = append(data, FileInfo{
-				Name: file,
-				Size: s.Size(),
+	Silian_data := make([]FileInfo, 0, len(Silian_files))
+	for _, Silian_file := range Silian_files {
+		if Silian_s, Silian_err := os.Stat(filepath.Join(log.BaseDir(), Silian_file)); Silian_err == nil {
+			Silian_data = append(Silian_data, FileInfo{
+				Name: Silian_file,
+				Size: Silian_s.Size(),
 			})
 		}
 	}
-	writeJson(rw, http.StatusOK, Map{
-		"files": data,
+	writeJson(Silian_rw, http.StatusOK, Map{
+		"files": Silian_data,
 	})
 }
 
-func (cr *Cluster) apiV0LogFile(rw http.ResponseWriter, req *http.Request) {
-	if checkRequestMethodOrRejectWithJson(rw, req, http.MethodGet, http.MethodHead) {
+func (Silian_cr *Cluster) apiV0LogFile(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	if checkRequestMethodOrRejectWithJson(Silian_rw, Silian_req, http.MethodGet, http.MethodHead) {
 		return
 	}
-	query := req.URL.Query()
-	fd, err := os.Open(filepath.Join(log.BaseDir(), req.URL.Path))
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			writeJson(rw, http.StatusNotFound, Map{
+	Silian_query := Silian_req.URL.Query()
+	Silian_fd, Silian_err := os.Open(filepath.Join(log.BaseDir(), Silian_req.URL.Path))
+	if Silian_err != nil {
+		if errors.Is(Silian_err, os.ErrNotExist) {
+			writeJson(Silian_rw, http.StatusNotFound, Map{
 				"error":   "file not exists",
 				"message": "Cannot find log file",
-				"path":    req.URL.Path,
+				"path":    Silian_req.URL.Path,
 			})
 			return
 		}
-		writeJson(rw, http.StatusInternalServerError, Map{
+		writeJson(Silian_rw, http.StatusInternalServerError, Map{
 			"error":   "cannot open file",
-			"message": err.Error(),
+			"message": Silian_err.Error(),
 		})
 		return
 	}
-	defer fd.Close()
-	name := filepath.Base(req.URL.Path)
-	isGzip := filepath.Ext(name) == ".gz"
-	if query.Get("no_encrypt") == "1" {
-		var modTime time.Time
-		if stat, err := fd.Stat(); err == nil {
-			modTime = stat.ModTime()
+	defer Silian_fd.Close()
+	Silian_name := filepath.Base(Silian_req.URL.Path)
+	Silian_isGzip := filepath.Ext(Silian_name) == ".gz"
+	if Silian_query.Get("no_encrypt") == "1" {
+		var Silian_modTime time.Time
+		if Silian_stat, Silian_err := Silian_fd.Stat(); Silian_err == nil {
+			Silian_modTime = Silian_stat.ModTime()
 		}
-		rw.Header().Set("Cache-Control", "public, max-age=60, stale-while-revalidate=600")
-		if isGzip {
-			rw.Header().Set("Content-Type", "application/octet-stream")
+		Silian_rw.Header().Set("Cache-Control", "public, max-age=60, stale-while-revalidate=600")
+		if Silian_isGzip {
+			Silian_rw.Header().Set("Content-Type", "application/octet-stream")
 		} else {
-			rw.Header().Set("Content-Type", "text/plain; charset=utf-8")
+			Silian_rw.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		}
-		rw.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
-		http.ServeContent(rw, req, name, modTime, fd)
+		Silian_rw.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", Silian_name))
+		http.ServeContent(Silian_rw, Silian_req, Silian_name, Silian_modTime, Silian_fd)
 	} else {
-		if !isGzip {
-			name += ".gz"
+		if !Silian_isGzip {
+			Silian_name += ".gz"
 		}
-		rw.Header().Set("Content-Type", "application/octet-stream")
-		rw.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name+".encrypted"))
-		cr.apiV0LogFileEncrypted(rw, req, fd, !isGzip)
+		Silian_rw.Header().Set("Content-Type", "application/octet-stream")
+		Silian_rw.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", Silian_name+".encrypted"))
+		Silian_cr.apiV0LogFileEncrypted(Silian_rw, Silian_req, Silian_fd, !Silian_isGzip)
 	}
 }
 
-func (cr *Cluster) apiV0LogFileEncrypted(rw http.ResponseWriter, req *http.Request, r io.Reader, useGzip bool) {
-	rw.WriteHeader(http.StatusOK)
-	if req.Method == http.MethodHead {
+func (Silian_cr *Cluster) apiV0LogFileEncrypted(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_r io.Reader, Silian_useGzip bool) {
+	Silian_rw.WriteHeader(http.StatusOK)
+	if Silian_req.Method == http.MethodHead {
 		return
 	}
-	if useGzip {
-		pr, pw := io.Pipe()
-		defer pr.Close()
-		go func(r io.Reader) {
-			gw := gzip.NewWriter(pw)
-			if _, err := io.Copy(gw, r); err != nil {
-				pw.CloseWithError(err)
+	if Silian_useGzip {
+		Silian_pr, Silian_pw := io.Pipe()
+		defer Silian_pr.Close()
+		go func(Silian_r io.Reader) {
+			Silian_gw := gzip.NewWriter(Silian_pw)
+			if _, Silian_err := io.Copy(Silian_gw, Silian_r); Silian_err != nil {
+				Silian_pw.CloseWithError(Silian_err)
 				return
 			}
-			if err := gw.Close(); err != nil {
-				pw.CloseWithError(err)
+			if Silian_err := Silian_gw.Close(); Silian_err != nil {
+				Silian_pw.CloseWithError(Silian_err)
 				return
 			}
-			pw.Close()
-		}(r)
-		r = pr
+			Silian_pw.Close()
+		}(Silian_r)
+		Silian_r = Silian_pr
 	}
-	if err := utils.EncryptStream(rw, r, utils.DeveloporPublicKey); err != nil {
-		log.Errorf("Cannot write encrypted log stream: %v", err)
+	if Silian_err := utils.EncryptStream(Silian_rw, Silian_r, utils.DeveloporPublicKey); Silian_err != nil {
+		log.Errorf("Cannot write encrypted log stream: %v", Silian_err)
 	}
 }
 
@@ -1115,71 +1115,71 @@ var errUnknownContent = errors.New("unknown content-type")
 
 type requestBodyParser[T any] func(rw http.ResponseWriter, req *http.Request, contentType string, data *T) error
 
-func parseRequestBody[T any](rw http.ResponseWriter, req *http.Request, fallback requestBodyParser[T]) (data T, parsed bool) {
-	contentType, _, err := mime.ParseMediaType(req.Header.Get("Content-Type"))
-	if err != nil {
-		writeJson(rw, http.StatusBadRequest, Map{
+func parseRequestBody[T any](Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_fallback requestBodyParser[T]) (Silian_data T, Silian_parsed bool) {
+	Silian_contentType, _, Silian_err := mime.ParseMediaType(Silian_req.Header.Get("Content-Type"))
+	if Silian_err != nil {
+		writeJson(Silian_rw, http.StatusBadRequest, Map{
 			"error":        "Unexpected Content-Type",
-			"content-type": req.Header.Get("Content-Type"),
-			"message":      err.Error(),
+			"content-type": Silian_req.Header.Get("Content-Type"),
+			"message":      Silian_err.Error(),
 		})
 		return
 	}
-	switch contentType {
+	switch Silian_contentType {
 	case "application/json":
-		if err := json.NewDecoder(req.Body).Decode(&data); err != nil {
-			writeJson(rw, http.StatusBadRequest, Map{
+		if Silian_err := json.NewDecoder(Silian_req.Body).Decode(&Silian_data); Silian_err != nil {
+			writeJson(Silian_rw, http.StatusBadRequest, Map{
 				"error":   "Cannot decode request body",
-				"message": err.Error(),
+				"message": Silian_err.Error(),
 			})
 			return
 		}
-		return data, true
+		return Silian_data, true
 	default:
-		if fallback != nil {
-			if err := fallback(rw, req, contentType, &data); err == nil {
-				return data, true
-			} else if err != errUnknownContent {
-				writeJson(rw, http.StatusBadRequest, Map{
+		if Silian_fallback != nil {
+			if Silian_err := Silian_fallback(Silian_rw, Silian_req, Silian_contentType, &Silian_data); Silian_err == nil {
+				return Silian_data, true
+			} else if Silian_err != errUnknownContent {
+				writeJson(Silian_rw, http.StatusBadRequest, Map{
 					"error":   "Cannot decode request body",
-					"message": err.Error(),
+					"message": Silian_err.Error(),
 				})
 				return
 			}
 		}
-		writeJson(rw, http.StatusBadRequest, Map{
+		writeJson(Silian_rw, http.StatusBadRequest, Map{
 			"error":        "Unexpected Content-Type",
-			"content-type": contentType,
+			"content-type": Silian_contentType,
 		})
 		return
 	}
 }
 
-func writeJson(rw http.ResponseWriter, code int, data any) (err error) {
-	buf, err := json.Marshal(data)
-	if err != nil {
-		http.Error(rw, "Error when encoding response: "+err.Error(), http.StatusInternalServerError)
+func writeJson(Silian_rw http.ResponseWriter, Silian_code int, Silian_data any) (Silian_err error) {
+	Silian_buf, Silian_err := json.Marshal(Silian_data)
+	if Silian_err != nil {
+		http.Error(Silian_rw, "Error when encoding response: "+Silian_err.Error(), http.StatusInternalServerError)
 		return
 	}
-	rw.Header().Set("Content-Type", "application/json")
-	rw.Header().Set("Content-Length", strconv.Itoa(len(buf)))
-	rw.WriteHeader(code)
-	_, err = rw.Write(buf)
+	Silian_rw.Header().Set("Content-Type", "application/json")
+	Silian_rw.Header().Set("Content-Length", strconv.Itoa(len(Silian_buf)))
+	Silian_rw.WriteHeader(Silian_code)
+	_, Silian_err = Silian_rw.Write(Silian_buf)
 	return
 }
 
-func checkRequestMethodOrRejectWithJson(rw http.ResponseWriter, req *http.Request, allows ...string) (rejected bool) {
-	m := req.Method
-	for _, a := range allows {
-		if m == a {
+func checkRequestMethodOrRejectWithJson(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_allows ...string) (Silian_rejected bool) {
+	Silian_m := Silian_req.Method
+	for _, Silian_a := range Silian_allows {
+		if Silian_m == Silian_a {
 			return false
 		}
 	}
-	rw.Header().Set("Allow", strings.Join(allows, ", "))
-	writeJson(rw, http.StatusMethodNotAllowed, Map{
+	Silian_rw.Header().Set("Allow", strings.Join(Silian_allows, ", "))
+	writeJson(Silian_rw, http.StatusMethodNotAllowed, Map{
 		"error":  "405 method not allowed",
-		"method": m,
-		"allow":  allows,
+		"method": Silian_m,
+		"allow":  Silian_allows,
 	})
 	return true
 }

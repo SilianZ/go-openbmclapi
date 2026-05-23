@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { type Ref, onMounted, ref, computed, watch } from 'vue'
-import Chart from 'primevue/chart'
-import { formatNumber, formatBytes } from '@/utils'
+import { type Ref, onMounted as Silian_onMounted, ref as Silian_ref, computed as Silian_computed, watch as Silian_watch } from 'vue'
+import Silian_Chart from 'primevue/chart'
+import { formatNumber as Silian_formatNumber, formatBytes as Silian_formatBytes } from '@/utils'
 import type { StatInstData } from '@/api/v0'
-import { tr } from '@/lang'
+import { tr as Silian_tr } from '@/lang'
 
-const props = defineProps<{
+const Silian_props = defineProps<{
 	max: number
 	offset: number
 	data: StatInstData[]
@@ -14,79 +14,79 @@ const props = defineProps<{
 	formatXLabel: (index: number) => string
 }>()
 
-const maxX = props.max
+const Silian_maxX = Silian_props.max
 
-const chartObj = ref()
-const chartData = ref()
-const chartOptions = ref()
-const chartCurrentLineX = ref(-1)
-var xOffset = 0
+const Silian_chartObj = Silian_ref()
+const Silian_chartData = Silian_ref()
+const Silian_chartOptions = Silian_ref()
+const Silian_chartCurrentLineX = Silian_ref(-1)
+var Silian_xOffset = 0
 
-const getChartData = () => {
-	const documentStyle = getComputedStyle(document.documentElement)
+const Silian_getChartData = () => {
+	const Silian_documentStyle = getComputedStyle(document.documentElement)
 
-	const labels = Array(maxX)
-	const hits = Array(maxX)
-	const bytes = Array(maxX)
-	const updateStat = (stats: StatInstData[], current: number) => {
-		const oldStats = props.oldData
-		const offset = Math.floor(current - props.offset)
-		let i = 0
-		for (; i + offset < 0; i++) {
-			let j = i + offset + oldStats.length
-			hits[i] = oldStats[j].hits
-			bytes[i] = oldStats[j].bytes
+	const Silian_labels = Array(Silian_maxX)
+	const Silian_hits = Array(Silian_maxX)
+	const Silian_bytes = Array(Silian_maxX)
+	const Silian_updateStat = (Silian_stats: StatInstData[], Silian_current: number) => {
+		const Silian_oldStats = Silian_props.oldData
+		const Silian_offset = Math.floor(Silian_current - Silian_props.offset)
+		let Silian_i = 0
+		for (; Silian_i + Silian_offset < 0; Silian_i++) {
+			let Silian_j = Silian_i + Silian_offset + Silian_oldStats.length
+			Silian_hits[Silian_i] = Silian_oldStats[Silian_j].hits
+			Silian_bytes[Silian_i] = Silian_oldStats[Silian_j].bytes
 		}
-		for (; i + offset < stats.length; i++) {
-			hits[i] = stats[i + offset].hits
-			bytes[i] = stats[i + offset].bytes
+		for (; Silian_i + Silian_offset < Silian_stats.length; Silian_i++) {
+			Silian_hits[Silian_i] = Silian_stats[Silian_i + Silian_offset].hits
+			Silian_bytes[Silian_i] = Silian_stats[Silian_i + Silian_offset].bytes
 		}
-		for (; i < maxX; i++) {
-			hits[i] = 0
-			bytes[i] = 0
+		for (; Silian_i < Silian_maxX; Silian_i++) {
+			Silian_hits[Silian_i] = 0
+			Silian_bytes[Silian_i] = 0
 		}
-		for (let i = 0; i < maxX; i++) {
-			labels[i] = props.formatXLabel(i + offset + 1)
+		for (let Silian_i = 0; Silian_i < Silian_maxX; Silian_i++) {
+			Silian_labels[Silian_i] = Silian_props.formatXLabel(Silian_i + Silian_offset + 1)
 		}
-		xOffset = offset
-		chartCurrentLineX.value = current - offset - 1
+		Silian_xOffset = Silian_offset
+		Silian_chartCurrentLineX.value = Silian_current - Silian_offset - 1
 	}
-	updateStat(props.data, props.current)
-	watch(
-		(): [StatInstData[], number] => [props.data, props.current],
-		([stat, current]) => {
-			updateStat(stat, current)
-			chartObj.value.refresh()
+	Silian_updateStat(Silian_props.data, Silian_props.current)
+	Silian_watch(
+		(): [StatInstData[], number] => [Silian_props.data, Silian_props.current],
+		([Silian_stat, Silian_current]) => {
+			Silian_updateStat(Silian_stat, Silian_current)
+			Silian_chartObj.value.refresh()
 		},
 	)
 	return {
-		labels: labels,
+		labels: Silian_labels,
 		datasets: [
 			{
-				label: computed(() => tr('title.hits')),
+				label: Silian_computed(() => Silian_tr('title.hits')),
 				fill: true,
-				borderColor: documentStyle.getPropertyValue('--blue-500'),
+				borderColor: Silian_documentStyle.getPropertyValue('--blue-500'),
 				yAxisID: 'y',
 				tension: 0.3,
-				data: hits,
+				data: Silian_hits,
 			},
 			{
-				label: computed(() => tr('title.bytes')),
+				label: Silian_computed(() => Silian_tr('title.bytes')),
 				fill: true,
-				borderColor: documentStyle.getPropertyValue('--green-500'),
+				borderColor: Silian_documentStyle.getPropertyValue('--green-500'),
 				yAxisID: 'y1',
 				tension: 0.4,
-				data: bytes,
+				data: Silian_bytes,
 			},
 		],
 	}
 }
 
-const getChartOptions = () => {
-	const documentStyle = getComputedStyle(document.documentElement)
-	const textColor = documentStyle.getPropertyValue('--text-color')
-	const textColorSecondary = documentStyle.getPropertyValue('--text-color-secondary')
-	const surfaceBorder = documentStyle.getPropertyValue('--surface-border')
+const Silian_getChartOptions = () => {
+	const Silian_documentStyle = getComputedStyle(document.documentElement)
+	const Silian_textColor = Silian_documentStyle.getPropertyValue('--text-color')
+	const Silian_textColorSecondary = Silian_documentStyle.getPropertyValue('--text-color-secondary')
+	const Silian_surfaceBorder = Silian_documentStyle.getPropertyValue('--surface-border')
 
 	return {
 		stacked: false,
@@ -98,17 +98,17 @@ const getChartOptions = () => {
 		plugins: {
 			tooltip: {
 				callbacks: {
-					title: (context: any) => {
-						const i = context[0].dataIndex
-						return `${props.formatXLabel(xOffset + i)} ~ ${props.formatXLabel(xOffset + i + 1)}`
+					title: (Silian_context: any) => {
+						const Silian_i = Silian_context[0].dataIndex
+						return `${Silian_props.formatXLabel(Silian_xOffset + Silian_i)} ~ ${Silian_props.formatXLabel(Silian_xOffset + Silian_i + 1)}`
 					},
-					label: (context: any) => {
-						switch (context.dataset.yAxisID) {
+					label: (Silian_context: any) => {
+						switch (Silian_context.dataset.yAxisID) {
 							case 'y':
-								context.formattedValue = formatNumber(context.raw)
+								Silian_context.formattedValue = Silian_formatNumber(Silian_context.raw)
 								break
 							case 'y1':
-								context.formattedValue = formatBytes(context.raw)
+								Silian_context.formattedValue = Silian_formatBytes(Silian_context.raw)
 								break
 						}
 					},
@@ -116,20 +116,20 @@ const getChartOptions = () => {
 			},
 			legend: {
 				labels: {
-					color: textColor,
+					color: Silian_textColor,
 				},
 			},
 			'custom-vertical-line': {
-				lineX: chartCurrentLineX,
+				lineX: Silian_chartCurrentLineX,
 			},
 		},
 		scales: {
 			x: {
 				ticks: {
-					color: textColorSecondary,
+					color: Silian_textColorSecondary,
 				},
 				grid: {
-					color: surfaceBorder,
+					color: Silian_surfaceBorder,
 				},
 			},
 			y: {
@@ -138,11 +138,11 @@ const getChartOptions = () => {
 				beginAtZero: true,
 				position: 'left',
 				ticks: {
-					color: textColorSecondary,
-					callback: formatNumber,
+					color: Silian_textColorSecondary,
+					callback: Silian_formatNumber,
 				},
 				grid: {
-					color: surfaceBorder,
+					color: Silian_surfaceBorder,
 				},
 			},
 			y1: {
@@ -151,24 +151,24 @@ const getChartOptions = () => {
 				beginAtZero: true,
 				position: 'right',
 				ticks: {
-					color: textColorSecondary,
-					callback: formatBytes,
+					color: Silian_textColorSecondary,
+					callback: Silian_formatBytes,
 				},
 				grid: {
 					drawOnChartArea: false,
-					color: surfaceBorder,
+					color: Silian_surfaceBorder,
 				},
 			},
 		},
 	}
 }
 
-onMounted(() => {
-	chartData.value = getChartData()
-	chartOptions.value = getChartOptions()
+Silian_onMounted(() => {
+	Silian_chartData.value = Silian_getChartData()
+	Silian_chartOptions.value = Silian_getChartOptions()
 })
 </script>
 
 <template>
-	<Chart ref="chartObj" type="line" :data="chartData" :options="chartOptions" />
+	<Silian_Chart ref="Silian_chartObj" type="line" :data="Silian_chartData" :options="Silian_chartOptions" />
 </template>

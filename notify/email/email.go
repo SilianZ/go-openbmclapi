@@ -71,147 +71,147 @@ type Plugin struct {
 
 var _ notify.Plugin = (*Plugin)(nil)
 
-func NewSMTP(smtpAddr string, smtpType string, username string, password string) (*Plugin, error) {
-	smtp := &mail.SMTPServer{
+func NewSMTP(Silian_smtpAddr string, Silian_smtpType string, Silian_username string, Silian_password string) (*Plugin, error) {
+	Silian_smtp := &mail.SMTPServer{
 		Authentication: mail.AuthAuto,
 		Helo:           "localhost",
 		ConnectTimeout: 15 * time.Second,
 		SendTimeout:    time.Minute,
-		Username:       username,
-		Password:       password,
+		Username:       Silian_username,
+		Password:       Silian_password,
 	}
-	switch strings.ToLower(smtpType) {
+	switch strings.ToLower(Silian_smtpType) {
 	case "tls", "starttls":
-		smtp.Encryption = mail.EncryptionSTARTTLS
+		Silian_smtp.Encryption = mail.EncryptionSTARTTLS
 	case "ssl", "ssltls":
-		smtp.Encryption = mail.EncryptionSSLTLS
+		Silian_smtp.Encryption = mail.EncryptionSSLTLS
 	case "none":
-		smtp.Encryption = mail.EncryptionNone
+		Silian_smtp.Encryption = mail.EncryptionNone
 	default:
-		return nil, fmt.Errorf("Unknown smtp encryption type %q", smtpType)
+		return nil, fmt.Errorf("Unknown smtp encryption type %q", Silian_smtpType)
 	}
 	var (
-		port string
-		err  error
+		Silian_port string
+		Silian_err  error
 	)
-	smtp.Host, port, err = net.SplitHostPort(smtpAddr)
-	if err != nil {
-		return nil, fmt.Errorf("Cannot parse smtp server address: %w", err)
+	Silian_smtp.Host, Silian_port, Silian_err = net.SplitHostPort(Silian_smtpAddr)
+	if Silian_err != nil {
+		return nil, fmt.Errorf("Cannot parse smtp server address: %w", Silian_err)
 	}
-	if smtp.Port, err = strconv.Atoi(port); err != nil {
-		return nil, fmt.Errorf("Cannot parse smtp server address: %w", err)
+	if Silian_smtp.Port, Silian_err = strconv.Atoi(Silian_port); Silian_err != nil {
+		return nil, fmt.Errorf("Cannot parse smtp server address: %w", Silian_err)
 	}
 	return &Plugin{
-		smtp: smtp,
+		smtp: Silian_smtp,
 	}, nil
 }
 
-func (p *Plugin) ID() string {
+func (Silian_p *Plugin) ID() string {
 	return "email"
 }
 
-func (p *Plugin) Init(ctx context.Context, m *notify.Manager) (err error) {
-	p.db = m.DB()
+func (Silian_p *Plugin) Init(Silian_ctx context.Context, Silian_m *notify.Manager) (Silian_err error) {
+	Silian_p.db = Silian_m.DB()
 	return
 }
 
-func (p *Plugin) sendEmail(ctx context.Context, subject string, body []byte, to []string) (err error) {
-	cli, err := p.smtp.Connect()
-	if err != nil {
+func (Silian_p *Plugin) sendEmail(Silian_ctx context.Context, Silian_subject string, Silian_body []byte, Silian_to []string) (Silian_err error) {
+	Silian_cli, Silian_err := Silian_p.smtp.Connect()
+	if Silian_err != nil {
 		return
 	}
-	if err = ctx.Err(); err != nil {
+	if Silian_err = Silian_ctx.Err(); Silian_err != nil {
 		return
 	}
-	m := mail.NewMSG().
-		SetFrom(fmt.Sprintf("Go-OpenBMCLAPI Event Dispatcher <%s>", p.smtp.Username)).
-		AddBcc(to...).
-		SetSubject(subject).
-		SetBodyData(mail.TextHTML, body)
-	return m.Send(cli)
+	Silian_m := mail.NewMSG().
+		SetFrom(fmt.Sprintf("Go-OpenBMCLAPI Event Dispatcher <%s>", Silian_p.smtp.Username)).
+		AddBcc(Silian_to...).
+		SetSubject(Silian_subject).
+		SetBodyData(mail.TextHTML, Silian_body)
+	return Silian_m.Send(Silian_cli)
 }
 
-func (p *Plugin) sendEmailIf(ctx context.Context, subject string, body []byte, filter func(*database.EmailSubscriptionRecord) bool) (err error) {
-	var recipients []string
-	p.db.ForEachEnabledEmailSubscription(func(record *database.EmailSubscriptionRecord) error {
-		if filter(record) {
-			recipients = append(recipients, record.Addr)
+func (Silian_p *Plugin) sendEmailIf(Silian_ctx context.Context, Silian_subject string, Silian_body []byte, Silian_filter func(*database.EmailSubscriptionRecord) bool) (Silian_err error) {
+	var Silian_recipients []string
+	Silian_p.db.ForEachEnabledEmailSubscription(func(Silian_record *database.EmailSubscriptionRecord) error {
+		if Silian_filter(Silian_record) {
+			Silian_recipients = append(Silian_recipients, Silian_record.Addr)
 		}
 		return nil
 	})
-	if err = ctx.Err(); err != nil {
+	if Silian_err = Silian_ctx.Err(); Silian_err != nil {
 		return
 	}
-	return p.sendEmail(ctx, subject, body, recipients)
+	return Silian_p.sendEmail(Silian_ctx, Silian_subject, Silian_body, Silian_recipients)
 }
 
-func (p *Plugin) OnEnabled(e *notify.EnabledEvent) error {
-	var buf bytes.Buffer
-	if err := tmpl.ExecuteTemplate(&buf, "enabled", e); err != nil {
-		return err
+func (Silian_p *Plugin) OnEnabled(Silian_e *notify.EnabledEvent) error {
+	var Silian_buf bytes.Buffer
+	if Silian_err := tmpl.ExecuteTemplate(&Silian_buf, "enabled", Silian_e); Silian_err != nil {
+		return Silian_err
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-	return p.sendEmailIf(tctx, "Go-OpenBMCLAPI Enabled", buf.Bytes(), func(record *database.EmailSubscriptionRecord) bool { return record.Scopes.Enabled })
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer Silian_cancel()
+	return Silian_p.sendEmailIf(Silian_tctx, "Go-OpenBMCLAPI Enabled", Silian_buf.Bytes(), func(Silian_record *database.EmailSubscriptionRecord) bool { return Silian_record.Scopes.Enabled })
 }
 
-func (p *Plugin) OnDisabled(e *notify.DisabledEvent) error {
-	var buf bytes.Buffer
-	if err := tmpl.ExecuteTemplate(&buf, "disabled", e); err != nil {
-		return err
+func (Silian_p *Plugin) OnDisabled(Silian_e *notify.DisabledEvent) error {
+	var Silian_buf bytes.Buffer
+	if Silian_err := tmpl.ExecuteTemplate(&Silian_buf, "disabled", Silian_e); Silian_err != nil {
+		return Silian_err
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-	return p.sendEmailIf(tctx, "Go-OpenBMCLAPI Disabled", buf.Bytes(), func(record *database.EmailSubscriptionRecord) bool { return record.Scopes.Disabled })
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer Silian_cancel()
+	return Silian_p.sendEmailIf(Silian_tctx, "Go-OpenBMCLAPI Disabled", Silian_buf.Bytes(), func(Silian_record *database.EmailSubscriptionRecord) bool { return Silian_record.Scopes.Disabled })
 }
 
-func (p *Plugin) OnSyncBegin(e *notify.SyncBeginEvent) error {
-	var buf bytes.Buffer
-	if err := tmpl.ExecuteTemplate(&buf, "syncbegin", e); err != nil {
-		return err
+func (Silian_p *Plugin) OnSyncBegin(Silian_e *notify.SyncBeginEvent) error {
+	var Silian_buf bytes.Buffer
+	if Silian_err := tmpl.ExecuteTemplate(&Silian_buf, "syncbegin", Silian_e); Silian_err != nil {
+		return Silian_err
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-	return p.sendEmailIf(tctx, "Go-OpenBMCLAPI Sync Begin", buf.Bytes(), func(record *database.EmailSubscriptionRecord) bool { return record.Scopes.SyncBegin })
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer Silian_cancel()
+	return Silian_p.sendEmailIf(Silian_tctx, "Go-OpenBMCLAPI Sync Begin", Silian_buf.Bytes(), func(Silian_record *database.EmailSubscriptionRecord) bool { return Silian_record.Scopes.SyncBegin })
 }
 
-func (p *Plugin) OnSyncDone(e *notify.SyncDoneEvent) error {
-	var buf bytes.Buffer
-	if err := tmpl.ExecuteTemplate(&buf, "syncdone", e); err != nil {
-		return err
+func (Silian_p *Plugin) OnSyncDone(Silian_e *notify.SyncDoneEvent) error {
+	var Silian_buf bytes.Buffer
+	if Silian_err := tmpl.ExecuteTemplate(&Silian_buf, "syncdone", Silian_e); Silian_err != nil {
+		return Silian_err
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-	return p.sendEmailIf(tctx, "Go-OpenBMCLAPI Sync Done", buf.Bytes(), func(record *database.EmailSubscriptionRecord) bool { return record.Scopes.SyncDone })
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer Silian_cancel()
+	return Silian_p.sendEmailIf(Silian_tctx, "Go-OpenBMCLAPI Sync Done", Silian_buf.Bytes(), func(Silian_record *database.EmailSubscriptionRecord) bool { return Silian_record.Scopes.SyncDone })
 }
 
-func (p *Plugin) OnUpdateAvaliable(e *notify.UpdateAvaliableEvent) error {
-	var buf bytes.Buffer
-	if err := tmpl.ExecuteTemplate(&buf, "updates", e); err != nil {
-		return err
+func (Silian_p *Plugin) OnUpdateAvaliable(Silian_e *notify.UpdateAvaliableEvent) error {
+	var Silian_buf bytes.Buffer
+	if Silian_err := tmpl.ExecuteTemplate(&Silian_buf, "updates", Silian_e); Silian_err != nil {
+		return Silian_err
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-	return p.sendEmailIf(tctx, "Go-OpenBMCLAPI Update Avaliable", buf.Bytes(), func(record *database.EmailSubscriptionRecord) bool { return record.Scopes.Updates })
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer Silian_cancel()
+	return Silian_p.sendEmailIf(Silian_tctx, "Go-OpenBMCLAPI Update Avaliable", Silian_buf.Bytes(), func(Silian_record *database.EmailSubscriptionRecord) bool { return Silian_record.Scopes.Updates })
 }
 
-func (p *Plugin) OnReportStatus(e *notify.ReportStatusEvent) error {
-	var buf bytes.Buffer
-	if err := tmpl.ExecuteTemplate(&buf, "daily-report", e); err != nil {
-		return err
+func (Silian_p *Plugin) OnReportStatus(Silian_e *notify.ReportStatusEvent) error {
+	var Silian_buf bytes.Buffer
+	if Silian_err := tmpl.ExecuteTemplate(&Silian_buf, "daily-report", Silian_e); Silian_err != nil {
+		return Silian_err
 	}
 
-	if e.At.Hour() != 22 || e.At.Minute() >= 30 {
+	if Silian_e.At.Hour() != 22 || Silian_e.At.Minute() >= 30 {
 		// todo: save report time
 		return nil
 	}
 
-	tctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-	return p.sendEmailIf(tctx, "Go-OpenBMCLAPI Daily Report", buf.Bytes(), func(record *database.EmailSubscriptionRecord) bool { return record.Scopes.DailyReport })
+	Silian_tctx, Silian_cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer Silian_cancel()
+	return Silian_p.sendEmailIf(Silian_tctx, "Go-OpenBMCLAPI Daily Report", Silian_buf.Bytes(), func(Silian_record *database.EmailSubscriptionRecord) bool { return Silian_record.Scopes.DailyReport })
 }

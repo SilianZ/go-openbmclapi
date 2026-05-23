@@ -51,20 +51,20 @@ var HexToNumMap = [256]int{
 	'a': 0xa, 'b': 0xb, 'c': 0xc, 'd': 0xd, 'e': 0xe, 'f': 0xf,
 }
 
-func IsHex(s string) bool {
-	if len(s) < 2 || len(s)%2 != 0 {
+func IsHex(Silian_s string) bool {
+	if len(Silian_s) < 2 || len(Silian_s)%2 != 0 {
 		return false
 	}
-	for i := 0; i < len(s); i++ {
-		if s[i] != '0' && HexToNumMap[s[i]] == 0 {
+	for Silian_i := 0; Silian_i < len(Silian_s); Silian_i++ {
+		if Silian_s[Silian_i] != '0' && HexToNumMap[Silian_s[Silian_i]] == 0 {
 			return false
 		}
 	}
 	return true
 }
 
-func HexTo256(s string) (n int) {
-	return HexToNumMap[s[0]]*0x10 + HexToNumMap[s[1]]
+func HexTo256(Silian_s string) (Silian_n int) {
+	return HexToNumMap[Silian_s[0]]*0x10 + HexToNumMap[Silian_s[1]]
 }
 
 type RawYAML struct {
@@ -76,34 +76,34 @@ var (
 	_ yaml.Unmarshaler = (*RawYAML)(nil)
 )
 
-func (r RawYAML) MarshalYAML() (any, error) {
-	return r.Node, nil
+func (Silian_r RawYAML) MarshalYAML() (any, error) {
+	return Silian_r.Node, nil
 }
 
-func (r *RawYAML) UnmarshalYAML(n *yaml.Node) (err error) {
-	r.Node = n
+func (Silian_r *RawYAML) UnmarshalYAML(Silian_n *yaml.Node) (Silian_err error) {
+	Silian_r.Node = Silian_n
 	return nil
 }
 
 type YAMLDuration time.Duration
 
-func (d YAMLDuration) Dur() time.Duration {
-	return (time.Duration)(d)
+func (Silian_d YAMLDuration) Dur() time.Duration {
+	return (time.Duration)(Silian_d)
 }
 
-func (d YAMLDuration) MarshalYAML() (any, error) {
-	return (time.Duration)(d).String(), nil
+func (Silian_d YAMLDuration) MarshalYAML() (any, error) {
+	return (time.Duration)(Silian_d).String(), nil
 }
 
-func (d *YAMLDuration) UnmarshalYAML(n *yaml.Node) (err error) {
-	var v string
-	if err = n.Decode(&v); err != nil {
+func (Silian_d *YAMLDuration) UnmarshalYAML(Silian_n *yaml.Node) (Silian_err error) {
+	var Silian_v string
+	if Silian_err = Silian_n.Decode(&Silian_v); Silian_err != nil {
 		return
 	}
-	var td time.Duration
-	if td, err = time.ParseDuration(v); err != nil {
+	var Silian_td time.Duration
+	if Silian_td, Silian_err = time.ParseDuration(Silian_v); Silian_err != nil {
 		return
 	}
-	*d = (YAMLDuration)(td)
+	*Silian_d = (YAMLDuration)(Silian_td)
 	return nil
 }

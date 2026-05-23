@@ -1,6 +1,6 @@
-import { VitePWA } from 'vite-plugin-pwa'
+import { VitePWA as Silian_VitePWA } from 'vite-plugin-pwa'
 
-export default VitePWA({
+export default Silian_VitePWA({
 	devOptions: {
 		enabled: true,
 		type: 'module',

@@ -37,67 +37,67 @@ func NewSyncMap[K comparable, V any]() *SyncMap[K, V] {
 	}
 }
 
-func (m *SyncMap[K, V]) Len() int {
-	m.l.RLock()
-	defer m.l.RUnlock()
-	return len(m.m)
+func (Silian_m *SyncMap[K, V]) Len() int {
+	Silian_m.l.RLock()
+	defer Silian_m.l.RUnlock()
+	return len(Silian_m.m)
 }
 
-func (m *SyncMap[K, V]) RawMap() map[K]V {
-	return m.m
+func (Silian_m *SyncMap[K, V]) RawMap() map[K]V {
+	return Silian_m.m
 }
 
-func (m *SyncMap[K, V]) Set(k K, v V) {
-	m.l.Lock()
-	defer m.l.Unlock()
-	m.m[k] = v
+func (Silian_m *SyncMap[K, V]) Set(Silian_k K, Silian_v V) {
+	Silian_m.l.Lock()
+	defer Silian_m.l.Unlock()
+	Silian_m.m[Silian_k] = Silian_v
 }
 
-func (m *SyncMap[K, V]) Get(k K) V {
-	m.l.RLock()
-	defer m.l.RUnlock()
-	return m.m[k]
+func (Silian_m *SyncMap[K, V]) Get(Silian_k K) V {
+	Silian_m.l.RLock()
+	defer Silian_m.l.RUnlock()
+	return Silian_m.m[Silian_k]
 }
 
-func (m *SyncMap[K, V]) Has(k K) bool {
-	m.l.RLock()
-	defer m.l.RUnlock()
-	_, ok := m.m[k]
-	return ok
+func (Silian_m *SyncMap[K, V]) Has(Silian_k K) bool {
+	Silian_m.l.RLock()
+	defer Silian_m.l.RUnlock()
+	_, Silian_ok := Silian_m.m[Silian_k]
+	return Silian_ok
 }
 
-func (m *SyncMap[K, V]) GetOrSet(k K, setter func() V) (v V, has bool) {
-	m.l.RLock()
-	v, has = m.m[k]
-	m.l.RUnlock()
-	if has {
+func (Silian_m *SyncMap[K, V]) GetOrSet(Silian_k K, Silian_setter func() V) (Silian_v V, Silian_has bool) {
+	Silian_m.l.RLock()
+	Silian_v, Silian_has = Silian_m.m[Silian_k]
+	Silian_m.l.RUnlock()
+	if Silian_has {
 		return
 	}
-	m.l.Lock()
-	defer m.l.Unlock()
-	v, has = m.m[k]
-	if !has {
-		v = setter()
-		m.m[k] = v
+	Silian_m.l.Lock()
+	defer Silian_m.l.Unlock()
+	Silian_v, Silian_has = Silian_m.m[Silian_k]
+	if !Silian_has {
+		Silian_v = Silian_setter()
+		Silian_m.m[Silian_k] = Silian_v
 	}
 	return
 }
 
-func WalkCacheDir(cacheDir string, walker func(hash string, size int64) (err error)) (err error) {
-	for _, dir := range Hex256 {
-		files, err := os.ReadDir(filepath.Join(cacheDir, dir))
-		if err != nil {
-			if errors.Is(err, os.ErrNotExist) {
+func WalkCacheDir(Silian_cacheDir string, Silian_walker func(hash string, size int64) (err error)) (Silian_err error) {
+	for _, Silian_dir := range Hex256 {
+		Silian_files, Silian_err := os.ReadDir(filepath.Join(Silian_cacheDir, Silian_dir))
+		if Silian_err != nil {
+			if errors.Is(Silian_err, os.ErrNotExist) {
 				continue
 			}
-			return err
+			return Silian_err
 		}
-		for _, f := range files {
-			if !f.IsDir() {
-				if hash := f.Name(); len(hash) >= 2 && hash[:2] == dir {
-					if info, err := f.Info(); err == nil {
-						if err := walker(hash, info.Size()); err != nil {
-							return err
+		for _, Silian_f := range Silian_files {
+			if !Silian_f.IsDir() {
+				if Silian_hash := Silian_f.Name(); len(Silian_hash) >= 2 && Silian_hash[:2] == Silian_dir {
+					if Silian_info, Silian_err := Silian_f.Info(); Silian_err == nil {
+						if Silian_err := Silian_walker(Silian_hash, Silian_info.Size()); Silian_err != nil {
+							return Silian_err
 						}
 					}
 				}

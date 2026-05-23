@@ -114,43 +114,43 @@ type Cluster struct {
 }
 
 func NewCluster(
-	ctx context.Context,
-	prefix string,
-	baseDir string,
-	host string, publicPort uint16,
-	clusterId string, clusterSecret string,
-	byoc bool, dialer *net.Dialer,
-	storageOpts []storage.StorageOption,
-	cache gocache.Cache,
-) (cr *Cluster) {
-	transport := http.DefaultTransport
-	if dialer != nil {
-		transport = &http.Transport{
-			DialContext: dialer.DialContext,
+	Silian_ctx context.Context,
+	Silian_prefix string,
+	Silian_baseDir string,
+	Silian_host string, Silian_publicPort uint16,
+	Silian_clusterId string, Silian_clusterSecret string,
+	Silian_byoc bool, Silian_dialer *net.Dialer,
+	Silian_storageOpts []storage.StorageOption,
+	Silian_cache gocache.Cache,
+) (Silian_cr *Cluster) {
+	Silian_transport := http.DefaultTransport
+	if Silian_dialer != nil {
+		Silian_transport = &http.Transport{
+			DialContext: Silian_dialer.DialContext,
 		}
 	}
 
-	cachedTransport := transport
-	if cache != gocache.NoCache {
-		cachedTransport = &httpcache.Transport{
-			Transport: transport,
-			Cache:     gocache.WrapToHTTPCache(gocache.NewCacheWithNamespace(cache, "http@")),
+	Silian_cachedTransport := Silian_transport
+	if Silian_cache != gocache.NoCache {
+		Silian_cachedTransport = &httpcache.Transport{
+			Transport: Silian_transport,
+			Cache:     gocache.WrapToHTTPCache(gocache.NewCacheWithNamespace(Silian_cache, "http@")),
 		}
 	}
 
-	cr = &Cluster{
-		host:          host,
-		publicPort:    publicPort,
-		clusterId:     clusterId,
-		clusterSecret: clusterSecret,
-		prefix:        prefix,
-		byoc:          byoc,
-		jwtIssuer:     jwtIssuerPrefix + "#" + clusterId,
+	Silian_cr = &Cluster{
+		host:          Silian_host,
+		publicPort:    Silian_publicPort,
+		clusterId:     Silian_clusterId,
+		clusterSecret: Silian_clusterSecret,
+		prefix:        Silian_prefix,
+		byoc:          Silian_byoc,
+		jwtIssuer:     jwtIssuerPrefix + "#" + Silian_clusterId,
 
-		dataDir:     filepath.Join(baseDir, "data"),
+		dataDir:     filepath.Join(Silian_baseDir, "data"),
 		maxConn:     config.DownloadMaxConn,
-		storageOpts: storageOpts,
-		cache:       cache,
+		storageOpts: Silian_storageOpts,
+		cache:       Silian_cache,
 
 		disabled: make(chan struct{}, 0),
 		fileset:  make(map[string]int64, 0),
@@ -158,11 +158,11 @@ func NewCluster(
 		downloading: make(map[string]*downloadingItem),
 
 		client: &http.Client{
-			Transport: transport,
+			Transport:     Silian_transport,
 			CheckRedirect: redirectChecker,
 		},
 		cachedCli: &http.Client{
-			Transport: cachedTransport,
+			Transport:     Silian_cachedTransport,
 			CheckRedirect: redirectChecker,
 		},
 
@@ -170,266 +170,266 @@ func NewCluster(
 			HandshakeTimeout: time.Minute,
 		},
 	}
-	close(cr.disabled)
+	close(Silian_cr.disabled)
 
-	if cr.maxConn <= 0 {
+	if Silian_cr.maxConn <= 0 {
 		panic("download-max-conn must be a positive integer")
 	}
-	cr.bufSlots = limited.NewBufSlots(cr.maxConn)
+	Silian_cr.bufSlots = limited.NewBufSlots(Silian_cr.maxConn)
 
 	{
 		var (
-			n   uint = 0
-			wgs      = make([]uint, len(storageOpts))
-			sts      = make([]storage.Storage, len(storageOpts))
+			Silian_n   uint = 0
+			Silian_wgs      = make([]uint, len(Silian_storageOpts))
+			Silian_sts      = make([]storage.Storage, len(Silian_storageOpts))
 		)
-		for i, s := range storageOpts {
-			sts[i] = storage.NewStorage(s)
-			wgs[i] = s.Weight
-			n += s.Weight
+		for Silian_i, Silian_s := range Silian_storageOpts {
+			Silian_sts[Silian_i] = storage.NewStorage(Silian_s)
+			Silian_wgs[Silian_i] = Silian_s.Weight
+			Silian_n += Silian_s.Weight
 		}
-		cr.storages = sts
-		cr.storageWeights = wgs
-		cr.storageTotalWeight = n
+		Silian_cr.storages = Silian_sts
+		Silian_cr.storageWeights = Silian_wgs
+		Silian_cr.storageTotalWeight = Silian_n
 	}
 	return
 }
 
-func redirectChecker(req *http.Request, via []*http.Request) error {
-	req.Header.Del("Referer")
-	if len(via) > 10 {
+func redirectChecker(Silian_req *http.Request, Silian_via []*http.Request) error {
+	Silian_req.Header.Del("Referer")
+	if len(Silian_via) > 10 {
 		return errors.New("More than 10 redirects detected")
 	}
 	return nil
 }
 
-func (cr *Cluster) Init(ctx context.Context) (err error) {
+func (Silian_cr *Cluster) Init(Silian_ctx context.Context) (Silian_err error) {
 	// create data folder
-	os.MkdirAll(cr.dataDir, 0755)
+	os.MkdirAll(Silian_cr.dataDir, 0755)
 
 	if config.Database.Driver == "memory" {
-		cr.database = database.NewMemoryDB()
-	} else if cr.database, err = database.NewSqlDB(config.Database.Driver, config.Database.DSN); err != nil {
+		Silian_cr.database = database.NewMemoryDB()
+	} else if Silian_cr.database, Silian_err = database.NewSqlDB(config.Database.Driver, config.Database.DSN); Silian_err != nil {
 		return
 	}
 
 	if config.Hijack.Enable {
-		cr.hijackProxy = NewHjProxy(cr.client, cr.database, cr.handleDownload)
+		Silian_cr.hijackProxy = NewHjProxy(Silian_cr.client, Silian_cr.database, Silian_cr.handleDownload)
 		if config.Hijack.EnableLocalCache {
 			os.MkdirAll(config.Hijack.LocalCachePath, 0755)
 		}
 	}
 
 	// Init notification manager
-	cr.notifyManager = notify.NewManager(cr.dataDir, cr.database, cr.client, config.Dashboard.NotifySubject)
+	Silian_cr.notifyManager = notify.NewManager(Silian_cr.dataDir, Silian_cr.database, Silian_cr.client, config.Dashboard.NotifySubject)
 	// Add notification plugins
-	webpushPlg := new(webpush.Plugin)
-	cr.notifyManager.AddPlugin(webpushPlg)
+	Silian_webpushPlg := new(webpush.Plugin)
+	Silian_cr.notifyManager.AddPlugin(Silian_webpushPlg)
 	if config.Notification.EnableEmail {
-		emailPlg, err := email.NewSMTP(
+		Silian_emailPlg, Silian_err := email.NewSMTP(
 			config.Notification.EmailSMTP, config.Notification.EmailSMTPEncryption,
 			config.Notification.EmailSender, config.Notification.EmailSenderPassword,
 		)
-		if err != nil {
-			return err
+		if Silian_err != nil {
+			return Silian_err
 		}
-		cr.notifyManager.AddPlugin(emailPlg)
+		Silian_cr.notifyManager.AddPlugin(Silian_emailPlg)
 	}
 
-	if err = cr.notifyManager.Init(ctx); err != nil {
+	if Silian_err = Silian_cr.notifyManager.Init(Silian_ctx); Silian_err != nil {
 		return
 	}
-	cr.webpushKeyB64 = base64.RawURLEncoding.EncodeToString(webpushPlg.GetPublicKey())
+	Silian_cr.webpushKeyB64 = base64.RawURLEncoding.EncodeToString(Silian_webpushPlg.GetPublicKey())
 
 	// Init storages
-	vctx := context.WithValue(ctx, storage.ClusterCacheCtxKey, cr.cache)
-	for _, s := range cr.storages {
-		s.Init(vctx)
+	Silian_vctx := context.WithValue(Silian_ctx, storage.ClusterCacheCtxKey, Silian_cr.cache)
+	for _, Silian_s := range Silian_cr.storages {
+		Silian_s.Init(Silian_vctx)
 	}
 
 	// read old stats
-	if err := cr.stats.Load(cr.dataDir); err != nil {
-		log.Errorf("Could not load stats: %v", err)
+	if Silian_err := Silian_cr.stats.Load(Silian_cr.dataDir); Silian_err != nil {
+		log.Errorf("Could not load stats: %v", Silian_err)
 	}
-	if cr.apiHmacKey, err = utils.LoadOrCreateHmacKey(cr.dataDir); err != nil {
-		return fmt.Errorf("Cannot load hmac key: %w", err)
+	if Silian_cr.apiHmacKey, Silian_err = utils.LoadOrCreateHmacKey(Silian_cr.dataDir); Silian_err != nil {
+		return fmt.Errorf("Cannot load hmac key: %w", Silian_err)
 	}
 
-	cr.updateChecker = time.NewTicker(time.Hour)
+	Silian_cr.updateChecker = time.NewTicker(time.Hour)
 
-	go func(ticker *time.Ticker) {
+	go func(Silian_ticker *time.Ticker) {
 		defer log.RecoverPanic(nil)
-		defer ticker.Stop()
+		defer Silian_ticker.Stop()
 
-		if err := cr.checkUpdate(); err != nil {
-			log.Errorf(Tr("error.update.check.failed"), err)
+		if Silian_err := Silian_cr.checkUpdate(); Silian_err != nil {
+			log.Errorf(Tr("error.update.check.failed"), Silian_err)
 		}
-		for range ticker.C {
-			if err := cr.checkUpdate(); err != nil {
-				log.Errorf(Tr("error.update.check.failed"), err)
+		for range Silian_ticker.C {
+			if Silian_err := Silian_cr.checkUpdate(); Silian_err != nil {
+				log.Errorf(Tr("error.update.check.failed"), Silian_err)
 			}
 		}
-	}(cr.updateChecker)
+	}(Silian_cr.updateChecker)
 	return
 }
 
-func (cr *Cluster) Destroy(ctx context.Context) {
-	if cr.database != nil {
-		cr.database.Cleanup()
+func (Silian_cr *Cluster) Destroy(Silian_ctx context.Context) {
+	if Silian_cr.database != nil {
+		Silian_cr.database.Cleanup()
 	}
-	cr.updateChecker.Stop()
-	if cr.apiRateLimiter != nil {
-		cr.apiRateLimiter.Destroy()
+	Silian_cr.updateChecker.Stop()
+	if Silian_cr.apiRateLimiter != nil {
+		Silian_cr.apiRateLimiter.Destroy()
 	}
 }
 
-func (cr *Cluster) allocBuf(ctx context.Context) (slotId int, buf []byte, free func()) {
-	return cr.bufSlots.Alloc(ctx)
+func (Silian_cr *Cluster) allocBuf(Silian_ctx context.Context) (Silian_slotId int, Silian_buf []byte, Silian_free func()) {
+	return Silian_cr.bufSlots.Alloc(Silian_ctx)
 }
 
-func (cr *Cluster) Connect(ctx context.Context) bool {
-	cr.mux.Lock()
-	defer cr.mux.Unlock()
+func (Silian_cr *Cluster) Connect(Silian_ctx context.Context) bool {
+	Silian_cr.mux.Lock()
+	defer Silian_cr.mux.Unlock()
 
-	if cr.socket != nil {
+	if Silian_cr.socket != nil {
 		log.Debug("Extra connect")
 		return true
 	}
 
-	_, err := cr.GetAuthToken(ctx)
-	if err != nil {
-		log.Errorf(Tr("error.cluster.auth.failed"), err)
+	_, Silian_err := Silian_cr.GetAuthToken(Silian_ctx)
+	if Silian_err != nil {
+		log.Errorf(Tr("error.cluster.auth.failed"), Silian_err)
 		osExit(CodeClientOrServerError)
 	}
 
-	engio, err := engine.NewSocket(engine.Options{
-		Host: cr.prefix,
+	Silian_engio, Silian_err := engine.NewSocket(engine.Options{
+		Host: Silian_cr.prefix,
 		Path: "/socket.io/",
 		ExtraHeaders: http.Header{
-			"Origin":     {cr.prefix},
+			"Origin":     {Silian_cr.prefix},
 			"User-Agent": {build.ClusterUserAgent},
 		},
 		DialTimeout: time.Minute * 6,
 	})
-	if err != nil {
-		log.Errorf("Could not parse Engine.IO options: %v; exit.", err)
+	if Silian_err != nil {
+		log.Errorf("Could not parse Engine.IO options: %v; exit.", Silian_err)
 		osExit(CodeClientUnexpectedError)
 	}
 
-	cr.reconnectCount = 0
-	connected := false
+	Silian_cr.reconnectCount = 0
+	Silian_connected := false
 
 	if config.Advanced.SocketIOLog {
-		engio.OnRecv(func(_ *engine.Socket, data []byte) {
-			log.Debugf("Engine.IO recv: %q", (string)(data))
+		Silian_engio.OnRecv(func(_ *engine.Socket, Silian_data []byte) {
+			log.Debugf("Engine.IO recv: %q", (string)(Silian_data))
 		})
-		engio.OnSend(func(_ *engine.Socket, data []byte) {
-			log.Debugf("Engine.IO sending: %q", (string)(data))
+		Silian_engio.OnSend(func(_ *engine.Socket, Silian_data []byte) {
+			log.Debugf("Engine.IO sending: %q", (string)(Silian_data))
 		})
 	}
-	engio.OnConnect(func(*engine.Socket) {
+	Silian_engio.OnConnect(func(*engine.Socket) {
 		log.Info("Engine.IO connected")
 	})
-	engio.OnDisconnect(func(_ *engine.Socket, err error) {
-		if ctx.Err() != nil {
+	Silian_engio.OnDisconnect(func(_ *engine.Socket, Silian_err error) {
+		if Silian_ctx.Err() != nil {
 			// Ignore if the error is because context cancelled
 			return
 		}
-		if err != nil {
-			log.Warnf("Engine.IO disconnected: %v", err)
+		if Silian_err != nil {
+			log.Warnf("Engine.IO disconnected: %v", Silian_err)
 		}
 		if config.MaxReconnectCount == 0 {
-			if cr.shouldEnable.Load() {
+			if Silian_cr.shouldEnable.Load() {
 				log.Errorf("Cluster disconnected from remote; exit.")
 				osExit(CodeServerOrEnvionmentError)
 			}
 		}
-		if !connected {
-			cr.reconnectCount++
-			if config.MaxReconnectCount > 0 && cr.reconnectCount >= config.MaxReconnectCount {
-				if cr.shouldEnable.Load() {
+		if !Silian_connected {
+			Silian_cr.reconnectCount++
+			if config.MaxReconnectCount > 0 && Silian_cr.reconnectCount >= config.MaxReconnectCount {
+				if Silian_cr.shouldEnable.Load() {
 					log.Error(Tr("error.cluster.connect.failed.toomuch"))
 					osExit(CodeServerOrEnvionmentError)
 				}
 			}
 		}
-		connected = false
-		go cr.disconnected()
+		Silian_connected = false
+		go Silian_cr.disconnected()
 	})
-	engio.OnDialError(func(_ *engine.Socket, err error) {
-		cr.reconnectCount++
-		log.Errorf(Tr("error.cluster.connect.failed"), cr.reconnectCount, config.MaxReconnectCount, err)
-		if config.MaxReconnectCount >= 0 && cr.reconnectCount >= config.MaxReconnectCount {
-			if cr.shouldEnable.Load() {
+	Silian_engio.OnDialError(func(_ *engine.Socket, Silian_err error) {
+		Silian_cr.reconnectCount++
+		log.Errorf(Tr("error.cluster.connect.failed"), Silian_cr.reconnectCount, config.MaxReconnectCount, Silian_err)
+		if config.MaxReconnectCount >= 0 && Silian_cr.reconnectCount >= config.MaxReconnectCount {
+			if Silian_cr.shouldEnable.Load() {
 				log.Error(Tr("error.cluster.connect.failed.toomuch"))
 				osExit(CodeServerOrEnvionmentError)
 			}
 		}
 	})
 
-	cr.socket = socket.NewSocket(engio, socket.WithAuthTokenFn(func() string {
-		token, err := cr.GetAuthToken(ctx)
-		if err != nil {
-			log.Errorf(Tr("error.cluster.auth.failed"), err)
+	Silian_cr.socket = socket.NewSocket(Silian_engio, socket.WithAuthTokenFn(func() string {
+		Silian_token, Silian_err := Silian_cr.GetAuthToken(Silian_ctx)
+		if Silian_err != nil {
+			log.Errorf(Tr("error.cluster.auth.failed"), Silian_err)
 			osExit(CodeServerOrEnvionmentError)
 		}
-		return token
+		return Silian_token
 	}))
-	cr.socket.OnBeforeConnect(func(*socket.Socket) {
-		log.Infof(Tr("info.cluster.connect.prepare"), cr.reconnectCount, config.MaxReconnectCount)
+	Silian_cr.socket.OnBeforeConnect(func(*socket.Socket) {
+		log.Infof(Tr("info.cluster.connect.prepare"), Silian_cr.reconnectCount, config.MaxReconnectCount)
 	})
-	cr.socket.OnConnect(func(*socket.Socket, string) {
-		connected = true
-		log.Debugf("shouldEnable is %v", cr.shouldEnable.Load())
-		if cr.shouldEnable.Load() {
-			if err := cr.Enable(ctx); err != nil {
-				log.Errorf(Tr("error.cluster.enable.failed"), err)
+	Silian_cr.socket.OnConnect(func(*socket.Socket, string) {
+		Silian_connected = true
+		log.Debugf("shouldEnable is %v", Silian_cr.shouldEnable.Load())
+		if Silian_cr.shouldEnable.Load() {
+			if Silian_err := Silian_cr.Enable(Silian_ctx); Silian_err != nil {
+				log.Errorf(Tr("error.cluster.enable.failed"), Silian_err)
 				osExit(CodeClientOrEnvionmentError)
 			}
 		}
 	})
-	cr.socket.OnDisconnect(func(*socket.Socket, string) {
-		go cr.disconnected()
+	Silian_cr.socket.OnDisconnect(func(*socket.Socket, string) {
+		go Silian_cr.disconnected()
 	})
-	cr.socket.OnError(func(_ *socket.Socket, err error) {
-		if ctx.Err() != nil {
+	Silian_cr.socket.OnError(func(_ *socket.Socket, Silian_err error) {
+		if Silian_ctx.Err() != nil {
 			// Ignore if the error is because context cancelled
 			return
 		}
-		log.Errorf("Socket.IO error: %v", err)
+		log.Errorf("Socket.IO error: %v", Silian_err)
 	})
-	cr.socket.OnMessage(func(event string, data []any) {
-		if event == "message" {
-			log.Infof("[remote]: %v", data[0])
+	Silian_cr.socket.OnMessage(func(Silian_event string, Silian_data []any) {
+		if Silian_event == "message" {
+			log.Infof("[remote]: %v", Silian_data[0])
 		}
 	})
-	log.Infof("Dialing %s", engio.URL().String())
-	if err := engio.Dial(ctx); err != nil {
-		log.Errorf("Dial error: %v", err)
+	log.Infof("Dialing %s", Silian_engio.URL().String())
+	if Silian_err := Silian_engio.Dial(Silian_ctx); Silian_err != nil {
+		log.Errorf("Dial error: %v", Silian_err)
 		return false
 	}
 	log.Info("Connecting to socket.io namespace")
-	if err := cr.socket.Connect(""); err != nil {
-		log.Errorf("Open namespace error: %v", err)
+	if Silian_err := Silian_cr.socket.Connect(""); Silian_err != nil {
+		log.Errorf("Open namespace error: %v", Silian_err)
 		return false
 	}
 	return true
 }
 
-func (cr *Cluster) WaitForEnable() <-chan struct{} {
-	if cr.enabled.Load() {
+func (Silian_cr *Cluster) WaitForEnable() <-chan struct{} {
+	if Silian_cr.enabled.Load() {
 		return closedCh
 	}
 
-	cr.mux.Lock()
-	defer cr.mux.Unlock()
+	Silian_cr.mux.Lock()
+	defer Silian_cr.mux.Unlock()
 
-	if cr.enabled.Load() {
+	if Silian_cr.enabled.Load() {
 		return closedCh
 	}
-	ch := make(chan struct{}, 0)
-	cr.waitEnable = append(cr.waitEnable, ch)
-	return ch
+	Silian_ch := make(chan struct{}, 0)
+	Silian_cr.waitEnable = append(Silian_cr.waitEnable, Silian_ch)
+	return Silian_ch
 }
 
 type EnableData struct {
@@ -446,135 +446,135 @@ type ConfigFlavor struct {
 	Storage string `json:"storage"`
 }
 
-func (cr *Cluster) Enable(ctx context.Context) (err error) {
-	cr.mux.Lock()
-	defer cr.mux.Unlock()
+func (Silian_cr *Cluster) Enable(Silian_ctx context.Context) (Silian_err error) {
+	Silian_cr.mux.Lock()
+	defer Silian_cr.mux.Unlock()
 
-	if cr.enabled.Load() {
+	if Silian_cr.enabled.Load() {
 		log.Debug("Extra enable")
 		return
 	}
 
-	if cr.socket != nil && !cr.socket.IO().Connected() && config.MaxReconnectCount == 0 {
+	if Silian_cr.socket != nil && !Silian_cr.socket.IO().Connected() && config.MaxReconnectCount == 0 {
 		log.Error(Tr("error.cluster.disconnected"))
 		osExit(CodeServerOrEnvionmentError)
 		return
 	}
 
-	cr.shouldEnable.Store(true)
+	Silian_cr.shouldEnable.Store(true)
 
-	storagesCount := make(map[string]int, 2)
-	for _, s := range cr.storageOpts {
-		switch s.Type {
+	Silian_storagesCount := make(map[string]int, 2)
+	for _, Silian_s := range Silian_cr.storageOpts {
+		switch Silian_s.Type {
 		case storage.StorageLocal:
-			storagesCount["file"]++
+			Silian_storagesCount["file"]++
 		case storage.StorageMount, storage.StorageWebdav:
-			storagesCount["alist"]++
+			Silian_storagesCount["alist"]++
 		default:
-			log.Errorf("Unknown storage type %q", s.Type)
+			log.Errorf("Unknown storage type %q", Silian_s.Type)
 		}
 	}
-	storageStr := ""
-	for s, _ := range storagesCount {
-		if len(storageStr) > 0 {
-			storageStr += "+"
+	Silian_storageStr := ""
+	for Silian_s, _ := range Silian_storagesCount {
+		if len(Silian_storageStr) > 0 {
+			Silian_storageStr += "+"
 		}
-		storageStr += s
+		Silian_storageStr += Silian_s
 	}
 
 	log.Info(Tr("info.cluster.enable.sending"))
-	resCh, err := cr.socket.EmitWithAck("enable", EnableData{
-		Host:         cr.host,
-		Port:         cr.publicPort,
+	Silian_resCh, Silian_err := Silian_cr.socket.EmitWithAck("enable", EnableData{
+		Host:         Silian_cr.host,
+		Port:         Silian_cr.publicPort,
 		Version:      build.ClusterVersion,
-		Byoc:         cr.byoc,
+		Byoc:         Silian_cr.byoc,
 		NoFastEnable: config.Advanced.NoFastEnable,
 		Flavor: ConfigFlavor{
 			Runtime: "golang/" + runtime.GOOS + "-" + runtime.GOARCH,
-			Storage: storageStr,
+			Storage: Silian_storageStr,
 		},
 	})
-	if err != nil {
+	if Silian_err != nil {
 		return
 	}
-	var data []any
-	tctx, cancel := context.WithTimeout(ctx, time.Minute*6)
+	var Silian_data []any
+	Silian_tctx, Silian_cancel := context.WithTimeout(Silian_ctx, time.Minute*6)
 	select {
-	case <-tctx.Done():
-		cancel()
-		return tctx.Err()
-	case data = <-resCh:
-		cancel()
+	case <-Silian_tctx.Done():
+		Silian_cancel()
+		return Silian_tctx.Err()
+	case Silian_data = <-Silian_resCh:
+		Silian_cancel()
 	}
-	log.Debug("got enable ack:", data)
-	if ero := data[0]; ero != nil {
-		if ero, ok := ero.(map[string]any); ok {
-			if msg, ok := ero["message"].(string); ok {
-				if hashMismatch := reFileHashMismatchError.FindStringSubmatch(msg); hashMismatch != nil {
-					hash := hashMismatch[1]
-					log.Warnf("Detected hash mismatch error, removing bad file %s", hash)
-					for _, s := range cr.storages {
-						s.Remove(hash)
+	log.Debug("got enable ack:", Silian_data)
+	if Silian_ero := Silian_data[0]; Silian_ero != nil {
+		if Silian_ero, Silian_ok := Silian_ero.(map[string]any); Silian_ok {
+			if Silian_msg, Silian_ok := Silian_ero["message"].(string); Silian_ok {
+				if Silian_hashMismatch := reFileHashMismatchError.FindStringSubmatch(Silian_msg); Silian_hashMismatch != nil {
+					Silian_hash := Silian_hashMismatch[1]
+					log.Warnf("Detected hash mismatch error, removing bad file %s", Silian_hash)
+					for _, Silian_s := range Silian_cr.storages {
+						Silian_s.Remove(Silian_hash)
 					}
 				}
-				return fmt.Errorf("Enable failed: %v", msg)
+				return fmt.Errorf("Enable failed: %v", Silian_msg)
 			}
 		}
-		return fmt.Errorf("Enable failed: %v", ero)
+		return fmt.Errorf("Enable failed: %v", Silian_ero)
 	}
-	if !data[1].(bool) {
+	if !Silian_data[1].(bool) {
 		return errors.New("Enable ack non true value")
 	}
 	log.Info(Tr("info.cluster.enabled"))
-	cr.reconnectCount = 0
-	cr.disabled = make(chan struct{}, 0)
-	cr.enabled.Store(true)
-	for _, ch := range cr.waitEnable {
-		close(ch)
+	Silian_cr.reconnectCount = 0
+	Silian_cr.disabled = make(chan struct{}, 0)
+	Silian_cr.enabled.Store(true)
+	for _, Silian_ch := range Silian_cr.waitEnable {
+		close(Silian_ch)
 	}
-	cr.waitEnable = cr.waitEnable[:0]
-	go cr.notifyManager.OnEnabled()
+	Silian_cr.waitEnable = Silian_cr.waitEnable[:0]
+	go Silian_cr.notifyManager.OnEnabled()
 
-	const maxFailCount = 3
+	const Silian_maxFailCount = 3
 	var (
-		keepaliveCtx context.Context
-		failedCount  = 0
+		Silian_keepaliveCtx context.Context
+		Silian_failedCount  = 0
 	)
-	keepaliveCtx, cr.cancelKeepalive = context.WithCancel(ctx)
-	createInterval(keepaliveCtx, func() {
-		tctx, cancel := context.WithTimeout(keepaliveCtx, KeepAliveInterval/2)
-		status := cr.KeepAlive(tctx)
-		cancel()
-		if status == 0 {
-			failedCount = 0
+	Silian_keepaliveCtx, Silian_cr.cancelKeepalive = context.WithCancel(Silian_ctx)
+	createInterval(Silian_keepaliveCtx, func() {
+		Silian_tctx, Silian_cancel := context.WithTimeout(Silian_keepaliveCtx, KeepAliveInterval/2)
+		Silian_status := Silian_cr.KeepAlive(Silian_tctx)
+		Silian_cancel()
+		if Silian_status == 0 {
+			Silian_failedCount = 0
 			return
 		}
-		if status == -1 {
+		if Silian_status == -1 {
 			log.Errorf("Kicked by remote server!!!")
 			osExit(CodeEnvironmentError)
 			return
 		}
-		if keepaliveCtx.Err() == nil {
-			if tctx.Err() != nil {
-				failedCount++
-				log.Warnf("keep-alive failed (%d/%d)", failedCount, maxFailCount)
-				if failedCount < maxFailCount {
+		if Silian_keepaliveCtx.Err() == nil {
+			if Silian_tctx.Err() != nil {
+				Silian_failedCount++
+				log.Warnf("keep-alive failed (%d/%d)", Silian_failedCount, Silian_maxFailCount)
+				if Silian_failedCount < Silian_maxFailCount {
 					return
 				}
 			}
 			log.Info(Tr("info.cluster.reconnect.keepalive"))
-			cr.disable(ctx)
+			Silian_cr.disable(Silian_ctx)
 			log.Info(Tr("info.cluster.reconnecting"))
-			if !cr.Connect(ctx) {
+			if !Silian_cr.Connect(Silian_ctx) {
 				log.Error(Tr("error.cluster.reconnect.failed"))
-				if ctx.Err() != nil {
+				if Silian_ctx.Err() != nil {
 					return
 				}
 				osExit(CodeServerOrEnvionmentError)
 			}
-			if err := cr.Enable(ctx); err != nil {
-				log.Errorf(Tr("error.cluster.enable.failed"), err)
-				if ctx.Err() != nil {
+			if Silian_err := Silian_cr.Enable(Silian_ctx); Silian_err != nil {
+				log.Errorf(Tr("error.cluster.enable.failed"), Silian_err)
+				if Silian_ctx.Err() != nil {
 					return
 				}
 				osExit(CodeClientOrEnvionmentError)
@@ -585,138 +585,138 @@ func (cr *Cluster) Enable(ctx context.Context) (err error) {
 }
 
 // KeepAlive will fresh hits & hit bytes data and send the keep-alive packet
-func (cr *Cluster) KeepAlive(ctx context.Context) (status int) {
-	hits, hbts := cr.stats.GetTmpHits()
-	lhits, lhbts := cr.lastHits.Load(), cr.lastHbts.Load()
-	hits2, hbts2 := cr.statOnlyHits.Load(), cr.statOnlyHbts.Load()
-	ahits, ahbts := hits-lhits-hits2, hbts-lhbts-hbts2
-	resCh, err := cr.socket.EmitWithAck("keep-alive", Map{
+func (Silian_cr *Cluster) KeepAlive(Silian_ctx context.Context) (Silian_status int) {
+	Silian_hits, Silian_hbts := Silian_cr.stats.GetTmpHits()
+	Silian_lhits, Silian_lhbts := Silian_cr.lastHits.Load(), Silian_cr.lastHbts.Load()
+	Silian_hits2, Silian_hbts2 := Silian_cr.statOnlyHits.Load(), Silian_cr.statOnlyHbts.Load()
+	Silian_ahits, Silian_ahbts := Silian_hits-Silian_lhits-Silian_hits2, Silian_hbts-Silian_lhbts-Silian_hbts2
+	Silian_resCh, Silian_err := Silian_cr.socket.EmitWithAck("keep-alive", Map{
 		"time":  time.Now().UTC().Format("2006-01-02T15:04:05Z"),
-		"hits":  ahits,
-		"bytes": ahbts,
+		"hits":  Silian_ahits,
+		"bytes": Silian_ahbts,
 	})
-	go cr.notifyManager.OnReportStatus(&cr.stats)
+	go Silian_cr.notifyManager.OnReportStatus(&Silian_cr.stats)
 
-	if e := cr.stats.Save(cr.dataDir); e != nil {
-		log.Errorf(Tr("error.cluster.stat.save.failed"), e)
+	if Silian_e := Silian_cr.stats.Save(Silian_cr.dataDir); Silian_e != nil {
+		log.Errorf(Tr("error.cluster.stat.save.failed"), Silian_e)
 	}
-	if err != nil {
-		log.Errorf(Tr("error.cluster.keepalive.send.failed"), err)
+	if Silian_err != nil {
+		log.Errorf(Tr("error.cluster.keepalive.send.failed"), Silian_err)
 		return 1
 	}
-	var data []any
+	var Silian_data []any
 	select {
-	case <-ctx.Done():
+	case <-Silian_ctx.Done():
 		return 1
-	case data = <-resCh:
+	case Silian_data = <-Silian_resCh:
 	}
-	log.Debugf("Keep-alive response: %v", data)
-	if ero := data[0]; len(data) <= 1 || ero != nil {
-		if ero, ok := ero.(map[string]any); ok {
-			if msg, ok := ero["message"].(string); ok {
-				if hashMismatch := reFileHashMismatchError.FindStringSubmatch(msg); hashMismatch != nil {
-					hash := hashMismatch[1]
-					log.Warnf("Detected hash mismatch error, removing bad file %s", hash)
-					for _, s := range cr.storages {
-						s.Remove(hash)
+	log.Debugf("Keep-alive response: %v", Silian_data)
+	if Silian_ero := Silian_data[0]; len(Silian_data) <= 1 || Silian_ero != nil {
+		if Silian_ero, Silian_ok := Silian_ero.(map[string]any); Silian_ok {
+			if Silian_msg, Silian_ok := Silian_ero["message"].(string); Silian_ok {
+				if Silian_hashMismatch := reFileHashMismatchError.FindStringSubmatch(Silian_msg); Silian_hashMismatch != nil {
+					Silian_hash := Silian_hashMismatch[1]
+					log.Warnf("Detected hash mismatch error, removing bad file %s", Silian_hash)
+					for _, Silian_s := range Silian_cr.storages {
+						Silian_s.Remove(Silian_hash)
 					}
 				}
-				log.Errorf(Tr("error.cluster.keepalive.failed"), msg)
+				log.Errorf(Tr("error.cluster.keepalive.failed"), Silian_msg)
 				return 1
 			}
 		}
-		log.Errorf(Tr("error.cluster.keepalive.failed"), ero)
+		log.Errorf(Tr("error.cluster.keepalive.failed"), Silian_ero)
 		return 1
 	}
-	log.Infof(Tr("info.cluster.keepalive.success"), ahits, utils.BytesToUnit((float64)(ahbts)), data[1])
-	cr.lastHits.Store(hits)
-	cr.lastHbts.Store(hbts)
-	cr.statOnlyHits.Add(-hits2)
-	cr.statOnlyHbts.Add(-hbts2)
-	if data[1] == false {
+	log.Infof(Tr("info.cluster.keepalive.success"), Silian_ahits, utils.BytesToUnit((float64)(Silian_ahbts)), Silian_data[1])
+	Silian_cr.lastHits.Store(Silian_hits)
+	Silian_cr.lastHbts.Store(Silian_hbts)
+	Silian_cr.statOnlyHits.Add(-Silian_hits2)
+	Silian_cr.statOnlyHbts.Add(-Silian_hbts2)
+	if Silian_data[1] == false {
 		return -1
 	}
 	return 0
 }
 
-func (cr *Cluster) disconnected() bool {
-	cr.mux.Lock()
-	defer cr.mux.Unlock()
+func (Silian_cr *Cluster) disconnected() bool {
+	Silian_cr.mux.Lock()
+	defer Silian_cr.mux.Unlock()
 
-	if cr.enabled.CompareAndSwap(true, false) {
+	if Silian_cr.enabled.CompareAndSwap(true, false) {
 		return false
 	}
-	if cr.cancelKeepalive != nil {
-		cr.cancelKeepalive()
-		cr.cancelKeepalive = nil
+	if Silian_cr.cancelKeepalive != nil {
+		Silian_cr.cancelKeepalive()
+		Silian_cr.cancelKeepalive = nil
 	}
-	cr.notifyManager.OnDisabled()
+	Silian_cr.notifyManager.OnDisabled()
 	return true
 }
 
-func (cr *Cluster) Disable(ctx context.Context) (ok bool) {
-	cr.shouldEnable.Store(false)
-	return cr.disable(ctx)
+func (Silian_cr *Cluster) Disable(Silian_ctx context.Context) (Silian_ok bool) {
+	Silian_cr.shouldEnable.Store(false)
+	return Silian_cr.disable(Silian_ctx)
 }
 
-func (cr *Cluster) disable(ctx context.Context) (ok bool) {
-	cr.mux.Lock()
-	defer cr.mux.Unlock()
+func (Silian_cr *Cluster) disable(Silian_ctx context.Context) (Silian_ok bool) {
+	Silian_cr.mux.Lock()
+	defer Silian_cr.mux.Unlock()
 
-	if !cr.enabled.Load() {
+	if !Silian_cr.enabled.Load() {
 		log.Debug("Extra disable")
 		return false
 	}
 
-	defer cr.notifyManager.OnDisabled()
+	defer Silian_cr.notifyManager.OnDisabled()
 
-	if cr.cancelKeepalive != nil {
-		cr.cancelKeepalive()
-		cr.cancelKeepalive = nil
+	if Silian_cr.cancelKeepalive != nil {
+		Silian_cr.cancelKeepalive()
+		Silian_cr.cancelKeepalive = nil
 	}
-	if cr.socket == nil {
+	if Silian_cr.socket == nil {
 		return false
 	}
 	log.Info(Tr("info.cluster.disabling"))
-	resCh, err := cr.socket.EmitWithAck("disable", nil)
-	if err == nil {
-		tctx, cancel := context.WithTimeout(ctx, time.Second*(time.Duration)(config.Advanced.KeepaliveTimeout))
+	Silian_resCh, Silian_err := Silian_cr.socket.EmitWithAck("disable", nil)
+	if Silian_err == nil {
+		Silian_tctx, Silian_cancel := context.WithTimeout(Silian_ctx, time.Second*(time.Duration)(config.Advanced.KeepaliveTimeout))
 		select {
-		case <-tctx.Done():
-			cancel()
-			err = tctx.Err()
-		case data := <-resCh:
-			cancel()
-			log.Debug("disable ack:", data)
-			if ero := data[0]; ero != nil {
-				log.Errorf("Disable failed: %v", ero)
-			} else if !data[1].(bool) {
+		case <-Silian_tctx.Done():
+			Silian_cancel()
+			Silian_err = Silian_tctx.Err()
+		case Silian_data := <-Silian_resCh:
+			Silian_cancel()
+			log.Debug("disable ack:", Silian_data)
+			if Silian_ero := Silian_data[0]; Silian_ero != nil {
+				log.Errorf("Disable failed: %v", Silian_ero)
+			} else if !Silian_data[1].(bool) {
 				log.Error("Disable failed: acked non true value")
 			} else {
-				ok = true
+				Silian_ok = true
 			}
 		}
 	}
-	if err != nil {
-		log.Errorf(Tr("error.cluster.disable.failed"), err)
+	if Silian_err != nil {
+		log.Errorf(Tr("error.cluster.disable.failed"), Silian_err)
 	}
 
-	cr.enabled.Store(false)
-	go cr.socket.Close()
-	cr.socket = nil
-	close(cr.disabled)
+	Silian_cr.enabled.Store(false)
+	go Silian_cr.socket.Close()
+	Silian_cr.socket = nil
+	close(Silian_cr.disabled)
 	log.Warn(Tr("warn.cluster.disabled"))
 	return
 }
 
-func (cr *Cluster) Enabled() bool {
-	return cr.enabled.Load()
+func (Silian_cr *Cluster) Enabled() bool {
+	return Silian_cr.enabled.Load()
 }
 
-func (cr *Cluster) Disabled() <-chan struct{} {
-	cr.mux.RLock()
-	defer cr.mux.RUnlock()
-	return cr.disabled
+func (Silian_cr *Cluster) Disabled() <-chan struct{} {
+	Silian_cr.mux.RLock()
+	defer Silian_cr.mux.RUnlock()
+	return Silian_cr.disabled
 }
 
 type CertKeyPair struct {
@@ -724,46 +724,46 @@ type CertKeyPair struct {
 	Key  string `json:"key"`
 }
 
-func (cr *Cluster) RequestCert(ctx context.Context) (ckp *CertKeyPair, err error) {
-	resCh, err := cr.socket.EmitWithAck("request-cert")
-	if err != nil {
+func (Silian_cr *Cluster) RequestCert(Silian_ctx context.Context) (Silian_ckp *CertKeyPair, Silian_err error) {
+	Silian_resCh, Silian_err := Silian_cr.socket.EmitWithAck("request-cert")
+	if Silian_err != nil {
 		return
 	}
-	var data []any
+	var Silian_data []any
 	select {
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	case data = <-resCh:
+	case <-Silian_ctx.Done():
+		return nil, Silian_ctx.Err()
+	case Silian_data = <-Silian_resCh:
 	}
-	if ero := data[0]; ero != nil {
-		err = fmt.Errorf("socket.io remote error: %v", ero)
+	if Silian_ero := Silian_data[0]; Silian_ero != nil {
+		Silian_err = fmt.Errorf("socket.io remote error: %v", Silian_ero)
 		return
 	}
-	pair := data[1].(map[string]any)
-	ckp = &CertKeyPair{
-		Cert: pair["cert"].(string),
-		Key:  pair["key"].(string),
+	Silian_pair := Silian_data[1].(map[string]any)
+	Silian_ckp = &CertKeyPair{
+		Cert: Silian_pair["cert"].(string),
+		Key:  Silian_pair["key"].(string),
 	}
 	return
 }
 
-func (cr *Cluster) GetConfig(ctx context.Context) (cfg *OpenbmclapiAgentConfig, err error) {
-	req, err := cr.makeReqWithAuth(ctx, http.MethodGet, "/openbmclapi/configuration", nil)
-	if err != nil {
+func (Silian_cr *Cluster) GetConfig(Silian_ctx context.Context) (Silian_cfg *OpenbmclapiAgentConfig, Silian_err error) {
+	Silian_req, Silian_err := Silian_cr.makeReqWithAuth(Silian_ctx, http.MethodGet, "/openbmclapi/configuration", nil)
+	if Silian_err != nil {
 		return
 	}
-	res, err := cr.cachedCli.Do(req)
-	if err != nil {
+	Silian_res, Silian_err := Silian_cr.cachedCli.Do(Silian_req)
+	if Silian_err != nil {
 		return
 	}
-	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK {
-		err = utils.NewHTTPStatusErrorFromResponse(res)
+	defer Silian_res.Body.Close()
+	if Silian_res.StatusCode != http.StatusOK {
+		Silian_err = utils.NewHTTPStatusErrorFromResponse(Silian_res)
 		return
 	}
-	cfg = new(OpenbmclapiAgentConfig)
-	if err = json.NewDecoder(res.Body).Decode(cfg); err != nil {
-		cfg = nil
+	Silian_cfg = new(OpenbmclapiAgentConfig)
+	if Silian_err = json.NewDecoder(Silian_res.Body).Decode(Silian_cfg); Silian_err != nil {
+		Silian_cfg = nil
 		return
 	}
 	return

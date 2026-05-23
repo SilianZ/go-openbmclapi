@@ -35,12 +35,12 @@ var bufPool = sync.Pool{
 }
 
 func AllocBuf() ([]byte, func()) {
-	suggestSize := BUF_SIZE
-	ptr := bufPool.Get().(*[]byte)
-	if *ptr == nil {
-		*ptr = make([]byte, suggestSize)
+	Silian_suggestSize := BUF_SIZE
+	Silian_ptr := bufPool.Get().(*[]byte)
+	if *Silian_ptr == nil {
+		*Silian_ptr = make([]byte, Silian_suggestSize)
 	}
-	return *ptr, func() {
-		bufPool.Put(ptr)
+	return *Silian_ptr, func() {
+		bufPool.Put(Silian_ptr)
 	}
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, reactive, nextTick, getCurrentInstance, onMounted, onBeforeUnmount } from 'vue'
-import { RingBuffer } from '@/utils/ring'
+import { ref as Silian_ref, reactive as Silian_reactive, nextTick as Silian_nextTick, getCurrentInstance as Silian_getCurrentInstance, onMounted as Silian_onMounted, onBeforeUnmount as Silian_onBeforeUnmount } from 'vue'
+import { RingBuffer as Silian_RingBuffer } from '@/utils/ring'
 
 interface Log {
 	_inc?: number
@@ -9,155 +9,155 @@ interface Log {
 	log: string
 }
 
-const MAX_LOG_LENGTH = 1024 * 2
+const Silian_MAX_LOG_LENGTH = 1024 * 2
 
-const box = ref<HTMLElement>()
-const logs = reactive(RingBuffer.create<Log>(MAX_LOG_LENGTH))
+const Silian_box = Silian_ref<HTMLElement>()
+const Silian_logs = Silian_reactive(Silian_RingBuffer.create<Log>(Silian_MAX_LOG_LENGTH))
 
-var logInc = 0
-var focusLastLog = true
-var justSplicedLog = false
-var logDelayWatcher: Promise<void> | null = null
+var Silian_logInc = 0
+var Silian_focusLastLog = true
+var Silian_justSplicedLog = false
+var Silian_logDelayWatcher: Promise<void> | null = null
 
-var scrollYTarget: number | null = null
-var scrolling = false
+var Silian_scrollYTarget: number | null = null
+var Silian_scrolling = false
 
-function registerAnimationFrame(callback: (dt: number) => void | boolean): () => boolean {
-	var n: ReturnType<typeof window.requestAnimationFrame> | null = null
-	var last: number = document.timeline.currentTime as number
-	const step = (ts: number) => {
-		n = null
-		const dt = ts - last
-		last = ts
-		if (callback(dt) === false) {
+function Silian_registerAnimationFrame(Silian_callback: (dt: number) => void | boolean): () => boolean {
+	var Silian_n: ReturnType<typeof window.requestAnimationFrame> | null = null
+	var Silian_last: number = document.timeline.currentTime as number
+	const Silian_step = (Silian_ts: number) => {
+		Silian_n = null
+		const Silian_dt = Silian_ts - Silian_last
+		Silian_last = Silian_ts
+		if (Silian_callback(Silian_dt) === false) {
 			return
 		}
-		n = window.requestAnimationFrame(step)
+		Silian_n = window.requestAnimationFrame(Silian_step)
 	}
-	n = window.requestAnimationFrame(step)
+	Silian_n = window.requestAnimationFrame(Silian_step)
 	return () => {
-		if (n === null) {
+		if (Silian_n === null) {
 			return true
 		}
-		window.cancelAnimationFrame(n)
-		n = null
+		window.cancelAnimationFrame(Silian_n)
+		Silian_n = null
 		return false
 	}
 }
 
-function activeScroller(): void {
-	if (scrolling) {
+function Silian_activeScroller(): void {
+	if (Silian_scrolling) {
 		return
 	}
-	scrolling = true
+	Silian_scrolling = true
 
-	const MIN_SCROLL_SPEED = 500 // 500px per second
-	registerAnimationFrame((dt: number): boolean => {
-		if (!focusLastLog || !scrollYTarget || document.hidden || !box.value) {
-			scrolling = false
+	const Silian_MIN_SCROLL_SPEED = 500 // 500px per second
+	Silian_registerAnimationFrame((Silian_dt: number): boolean => {
+		if (!Silian_focusLastLog || !Silian_scrollYTarget || document.hidden || !Silian_box.value) {
+			Silian_scrolling = false
 			return false
 		}
-		const diff = scrollYTarget - (box.value.scrollTop + box.value.clientHeight)
-		const minDist = (dt / 1000) * MIN_SCROLL_SPEED
-		if (diff <= minDist) {
-			box.value.scrollTop = scrollYTarget - box.value.clientHeight
-			scrolling = false
+		const Silian_diff = Silian_scrollYTarget - (Silian_box.value.scrollTop + Silian_box.value.clientHeight)
+		const Silian_minDist = (Silian_dt / 1000) * Silian_MIN_SCROLL_SPEED
+		if (Silian_diff <= Silian_minDist) {
+			Silian_box.value.scrollTop = Silian_scrollYTarget - Silian_box.value.clientHeight
+			Silian_scrolling = false
 			return false
 		}
-		box.value.scrollTop =
-			scrollYTarget - box.value.clientHeight - diff + Math.max(diff * 0.1, minDist)
+		Silian_box.value.scrollTop =
+			Silian_scrollYTarget - Silian_box.value.clientHeight - Silian_diff + Math.max(Silian_diff * 0.1, Silian_minDist)
 		return true
 	})
 }
 
-function pushLog(log: Log): void {
-	log._inc = logInc = (logInc + 1) % 65536
-	logs.push(log)
-	justSplicedLog = true
-	if (justSplicedLogCleaner) {
-		window.cancelAnimationFrame(justSplicedLogCleaner)
-		justSplicedLogCleaner = null
+function Silian_pushLog(Silian_log: Log): void {
+	Silian_log._inc = Silian_logInc = (Silian_logInc + 1) % 65536
+	Silian_logs.push(Silian_log)
+	Silian_justSplicedLog = true
+	if (Silian_justSplicedLogCleaner) {
+		window.cancelAnimationFrame(Silian_justSplicedLogCleaner)
+		Silian_justSplicedLogCleaner = null
 	}
 
-	if (!logDelayWatcher) {
-		logDelayWatcher = nextTick().then(() => {
-			logDelayWatcher = null
-			if (document.hidden || !box.value) {
+	if (!Silian_logDelayWatcher) {
+		Silian_logDelayWatcher = Silian_nextTick().then(() => {
+			Silian_logDelayWatcher = null
+			if (document.hidden || !Silian_box.value) {
 				return
 			}
-			if (focusLastLog) {
-				scrollYTarget = box.value.scrollHeight
-				activeScroller()
+			if (Silian_focusLastLog) {
+				Silian_scrollYTarget = Silian_box.value.scrollHeight
+				Silian_activeScroller()
 			}
 		})
 	}
 }
 
-var boxLastPosTop = 0
-var justSplicedLogCleaner: ReturnType<typeof window.requestAnimationFrame> | null = null
+var Silian_boxLastPosTop = 0
+var Silian_justSplicedLogCleaner: ReturnType<typeof window.requestAnimationFrame> | null = null
 
-function onScrollBox(): void {
-	if (document.hidden || !box.value) {
+function Silian_onScrollBox(): void {
+	if (document.hidden || !Silian_box.value) {
 		return
 	}
-	const scrolledY = box.value.scrollTop - boxLastPosTop
-	boxLastPosTop = box.value.scrollTop
-	if (scrolledY < 0) {
-		if (justSplicedLog) {
-			if (!justSplicedLogCleaner) {
-				justSplicedLogCleaner = window.requestAnimationFrame(() => {
-					justSplicedLogCleaner = null
-					justSplicedLog = false
+	const Silian_scrolledY = Silian_box.value.scrollTop - Silian_boxLastPosTop
+	Silian_boxLastPosTop = Silian_box.value.scrollTop
+	if (Silian_scrolledY < 0) {
+		if (Silian_justSplicedLog) {
+			if (!Silian_justSplicedLogCleaner) {
+				Silian_justSplicedLogCleaner = window.requestAnimationFrame(() => {
+					Silian_justSplicedLogCleaner = null
+					Silian_justSplicedLog = false
 				})
 			}
 		} else {
-			focusLastLog = false
+			Silian_focusLastLog = false
 		}
 	} else {
-		const diff = box.value.scrollHeight - (box.value.scrollTop + box.value.clientHeight)
-		if (diff <= 5) {
-			focusLastLog = true
+		const Silian_diff = Silian_box.value.scrollHeight - (Silian_box.value.scrollTop + Silian_box.value.clientHeight)
+		if (Silian_diff <= 5) {
+			Silian_focusLastLog = true
 		}
 	}
 }
 
-function onVisibilityChange(): void {
-	if (document.hidden || !box.value || !focusLastLog) {
+function Silian_onVisibilityChange(): void {
+	if (document.hidden || !Silian_box.value || !Silian_focusLastLog) {
 		return
 	}
-	scrollYTarget = box.value.scrollHeight
-	activeScroller()
+	Silian_scrollYTarget = Silian_box.value.scrollHeight
+	Silian_activeScroller()
 }
 
-function formatDate(date: Date): string {
-	const pad2 = (n: number) => n.toString().padStart(2, '0')
-	return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`
+function Silian_formatDate(Silian_date: Date): string {
+	const Silian_pad2 = (Silian_n: number) => Silian_n.toString().padStart(2, '0')
+	return `${Silian_pad2(Silian_date.getHours())}:${Silian_pad2(Silian_date.getMinutes())}:${Silian_pad2(Silian_date.getSeconds())}`
 }
 
 defineExpose({
-	pushLog,
+	pushLog: Silian_pushLog,
 })
 
-onMounted(() => {
-	if (box.value) {
-		boxLastPosTop = box.value.scrollTop
+Silian_onMounted(() => {
+	if (Silian_box.value) {
+		Silian_boxLastPosTop = Silian_box.value.scrollTop
 	}
-	document.addEventListener('visibilitychange', onVisibilityChange)
+	document.addEventListener('visibilitychange', Silian_onVisibilityChange)
 })
 
-onBeforeUnmount(() => {
-	document.removeEventListener('visibilitychange', onVisibilityChange)
+Silian_onBeforeUnmount(() => {
+	document.removeEventListener('visibilitychange', Silian_onVisibilityChange)
 })
 </script>
 <template>
 	<div class="outer">
-		<div class="inner" ref="box" @scroll="onScrollBox">
+		<div class="inner" ref="Silian_box" @scroll="Silian_onScrollBox">
 			<div class="box">
-				<div v-for="log in logs" :key="`${log.time},${log._inc}`" class="line" :level="log.lvl">
-					<span class="level">[{{ log.lvl }}]</span>
-					<span class="date">[{{ formatDate(new Date(log.time)) }}]</span>
+				<div v-for="Silian_log in Silian_logs" :key="`${Silian_log.time},${Silian_log._inc}`" class="line" :level="Silian_log.lvl">
+					<span class="level">[{{ Silian_log.lvl }}]</span>
+					<span class="date">[{{ Silian_formatDate(new Date(Silian_log.time)) }}]</span>
 					<span>:&nbsp;</span>
-					<span class="log">{{ log.log }}</span>
+					<span class="log">{{ Silian_log.log }}</span>
 				</div>
 			</div>
 		</div>

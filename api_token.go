@@ -45,16 +45,16 @@ const (
 	tokenTypeAPI  = "api"
 )
 
-func getRequestTokenType(req *http.Request) string {
-	if t, ok := req.Context().Value(tokenTypeKey).(string); ok {
-		return t
+func getRequestTokenType(Silian_req *http.Request) string {
+	if Silian_t, Silian_ok := Silian_req.Context().Value(tokenTypeKey).(string); Silian_ok {
+		return Silian_t
 	}
 	return ""
 }
 
-func getLoggedUser(req *http.Request) string {
-	if user, ok := req.Context().Value(loggedUserKey).(string); ok {
-		return user
+func getLoggedUser(Silian_req *http.Request) string {
+	if Silian_user, Silian_ok := Silian_req.Context().Value(loggedUserKey).(string); Silian_ok {
+		return Silian_user
 	}
 	return ""
 }
@@ -68,11 +68,11 @@ var (
 	ErrStrictQueryNotMatch = errors.New("strict query value not match")
 )
 
-func (cr *Cluster) getJWTKey(t *jwt.Token) (any, error) {
-	if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-		return nil, fmt.Errorf("Unexpected signing method: %v", t.Header["alg"])
+func (Silian_cr *Cluster) getJWTKey(Silian_t *jwt.Token) (any, error) {
+	if _, Silian_ok := Silian_t.Method.(*jwt.SigningMethodHMAC); !Silian_ok {
+		return nil, fmt.Errorf("Unexpected signing method: %v", Silian_t.Header["alg"])
 	}
-	return cr.apiHmacKey, nil
+	return Silian_cr.apiHmacKey, nil
 }
 
 const (
@@ -88,42 +88,42 @@ type challengeTokenClaims struct {
 	Action string `json:"act"`
 }
 
-func (cr *Cluster) generateChallengeToken(cliId string, action string) (string, error) {
-	now := time.Now()
-	exp := now.Add(time.Minute * 1)
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, &challengeTokenClaims{
+func (Silian_cr *Cluster) generateChallengeToken(Silian_cliId string, Silian_action string) (string, error) {
+	Silian_now := time.Now()
+	Silian_exp := Silian_now.Add(time.Minute * 1)
+	Silian_token := jwt.NewWithClaims(jwt.SigningMethodHS256, &challengeTokenClaims{
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   challengeTokenSubject,
-			Issuer:    cr.jwtIssuer,
-			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: jwt.NewNumericDate(exp),
+			Issuer:    Silian_cr.jwtIssuer,
+			IssuedAt:  jwt.NewNumericDate(Silian_now),
+			ExpiresAt: jwt.NewNumericDate(Silian_exp),
 		},
-		Client: cliId,
-		Action: action,
+		Client: Silian_cliId,
+		Action: Silian_action,
 	})
-	tokenStr, err := token.SignedString(cr.apiHmacKey)
-	if err != nil {
-		return "", err
+	Silian_tokenStr, Silian_err := Silian_token.SignedString(Silian_cr.apiHmacKey)
+	if Silian_err != nil {
+		return "", Silian_err
 	}
-	return tokenStr, nil
+	return Silian_tokenStr, nil
 }
 
-func (cr *Cluster) verifyChallengeToken(cliId string, action string, token string) (err error) {
-	var claims challengeTokenClaims
-	if _, err = jwt.ParseWithClaims(
-		token,
-		&claims,
-		cr.getJWTKey,
+func (Silian_cr *Cluster) verifyChallengeToken(Silian_cliId string, Silian_action string, Silian_token string) (Silian_err error) {
+	var Silian_claims challengeTokenClaims
+	if _, Silian_err = jwt.ParseWithClaims(
+		Silian_token,
+		&Silian_claims,
+		Silian_cr.getJWTKey,
 		jwt.WithSubject(challengeTokenSubject),
 		jwt.WithIssuedAt(),
-		jwt.WithIssuer(cr.jwtIssuer),
-	); err != nil {
+		jwt.WithIssuer(Silian_cr.jwtIssuer),
+	); Silian_err != nil {
 		return
 	}
-	if claims.Client != cliId {
+	if Silian_claims.Client != Silian_cliId {
 		return ErrClientIdNotMatch
 	}
-	if claims.Action != action {
+	if Silian_claims.Action != Silian_action {
 		return ErrJTINotExists
 	}
 	return
@@ -136,58 +136,58 @@ type authTokenClaims struct {
 	User   string `json:"usr"`
 }
 
-func (cr *Cluster) generateAuthToken(cliId string, userId string) (string, error) {
-	jti, err := utils.GenRandB64(16)
-	if err != nil {
-		return "", err
+func (Silian_cr *Cluster) generateAuthToken(Silian_cliId string, Silian_userId string) (string, error) {
+	Silian_jti, Silian_err := utils.GenRandB64(16)
+	if Silian_err != nil {
+		return "", Silian_err
 	}
-	now := time.Now()
-	exp := now.Add(time.Hour * 24)
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, &authTokenClaims{
+	Silian_now := time.Now()
+	Silian_exp := Silian_now.Add(time.Hour * 24)
+	Silian_token := jwt.NewWithClaims(jwt.SigningMethodHS256, &authTokenClaims{
 		RegisteredClaims: jwt.RegisteredClaims{
-			ID:        jti,
+			ID:        Silian_jti,
 			Subject:   authTokenSubject,
-			Issuer:    cr.jwtIssuer,
-			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: jwt.NewNumericDate(exp),
+			Issuer:    Silian_cr.jwtIssuer,
+			IssuedAt:  jwt.NewNumericDate(Silian_now),
+			ExpiresAt: jwt.NewNumericDate(Silian_exp),
 		},
-		Client: cliId,
-		User:   userId,
+		Client: Silian_cliId,
+		User:   Silian_userId,
 	})
-	tokenStr, err := token.SignedString(cr.apiHmacKey)
-	if err != nil {
-		return "", err
+	Silian_tokenStr, Silian_err := Silian_token.SignedString(Silian_cr.apiHmacKey)
+	if Silian_err != nil {
+		return "", Silian_err
 	}
-	if err = cr.database.AddJTI(jti, exp); err != nil {
-		return "", err
+	if Silian_err = Silian_cr.database.AddJTI(Silian_jti, Silian_exp); Silian_err != nil {
+		return "", Silian_err
 	}
-	return tokenStr, nil
+	return Silian_tokenStr, nil
 }
 
-func (cr *Cluster) verifyAuthToken(cliId string, token string) (id string, user string, err error) {
-	var claims authTokenClaims
-	if _, err = jwt.ParseWithClaims(
-		token,
-		&claims,
-		cr.getJWTKey,
+func (Silian_cr *Cluster) verifyAuthToken(Silian_cliId string, Silian_token string) (Silian_id string, Silian_user string, Silian_err error) {
+	var Silian_claims authTokenClaims
+	if _, Silian_err = jwt.ParseWithClaims(
+		Silian_token,
+		&Silian_claims,
+		Silian_cr.getJWTKey,
 		jwt.WithSubject(authTokenSubject),
 		jwt.WithIssuedAt(),
-		jwt.WithIssuer(cr.jwtIssuer),
-	); err != nil {
+		jwt.WithIssuer(Silian_cr.jwtIssuer),
+	); Silian_err != nil {
 		return
 	}
-	if claims.Client != cliId {
-		err = ErrClientIdNotMatch
+	if Silian_claims.Client != Silian_cliId {
+		Silian_err = ErrClientIdNotMatch
 		return
 	}
-	if user = claims.User; user == "" {
+	if Silian_user = Silian_claims.User; Silian_user == "" {
 		// reject old token
-		err = ErrJTINotExists
+		Silian_err = ErrJTINotExists
 		return
 	}
-	id = claims.ID
-	if ok, _ := cr.database.ValidJTI(id); !ok {
-		err = ErrJTINotExists
+	Silian_id = Silian_claims.ID
+	if Silian_ok, _ := Silian_cr.database.ValidJTI(Silian_id); !Silian_ok {
+		Silian_err = ErrJTINotExists
 		return
 	}
 	return
@@ -202,69 +202,69 @@ type apiTokenClaims struct {
 	StrictQuery map[string]string `json:"str-q,omitempty"`
 }
 
-func (cr *Cluster) generateAPIToken(cliId string, userId string, path string, query map[string]string) (string, error) {
-	jti, err := utils.GenRandB64(8)
-	if err != nil {
-		return "", err
+func (Silian_cr *Cluster) generateAPIToken(Silian_cliId string, Silian_userId string, Silian_path string, Silian_query map[string]string) (string, error) {
+	Silian_jti, Silian_err := utils.GenRandB64(8)
+	if Silian_err != nil {
+		return "", Silian_err
 	}
-	now := time.Now()
-	exp := now.Add(time.Minute * 10)
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, &apiTokenClaims{
+	Silian_now := time.Now()
+	Silian_exp := Silian_now.Add(time.Minute * 10)
+	Silian_token := jwt.NewWithClaims(jwt.SigningMethodHS256, &apiTokenClaims{
 		RegisteredClaims: jwt.RegisteredClaims{
-			ID:        jti,
+			ID:        Silian_jti,
 			Subject:   apiTokenSubject,
-			Issuer:    cr.jwtIssuer,
-			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: jwt.NewNumericDate(exp),
+			Issuer:    Silian_cr.jwtIssuer,
+			IssuedAt:  jwt.NewNumericDate(Silian_now),
+			ExpiresAt: jwt.NewNumericDate(Silian_exp),
 		},
-		Client:      cliId,
-		User:        userId,
-		StrictPath:  path,
-		StrictQuery: query,
+		Client:      Silian_cliId,
+		User:        Silian_userId,
+		StrictPath:  Silian_path,
+		StrictQuery: Silian_query,
 	})
-	tokenStr, err := token.SignedString(cr.apiHmacKey)
-	if err != nil {
-		return "", err
+	Silian_tokenStr, Silian_err := Silian_token.SignedString(Silian_cr.apiHmacKey)
+	if Silian_err != nil {
+		return "", Silian_err
 	}
-	if err = cr.database.AddJTI(jti, exp); err != nil {
-		return "", err
+	if Silian_err = Silian_cr.database.AddJTI(Silian_jti, Silian_exp); Silian_err != nil {
+		return "", Silian_err
 	}
-	return tokenStr, nil
+	return Silian_tokenStr, nil
 }
 
-func (cr *Cluster) verifyAPIToken(cliId string, token string, path string, query url.Values) (id string, user string, err error) {
-	var claims apiTokenClaims
-	_, err = jwt.ParseWithClaims(
-		token,
-		&claims,
-		cr.getJWTKey,
+func (Silian_cr *Cluster) verifyAPIToken(Silian_cliId string, Silian_token string, Silian_path string, Silian_query url.Values) (Silian_id string, Silian_user string, Silian_err error) {
+	var Silian_claims apiTokenClaims
+	_, Silian_err = jwt.ParseWithClaims(
+		Silian_token,
+		&Silian_claims,
+		Silian_cr.getJWTKey,
 		jwt.WithSubject(apiTokenSubject),
 		jwt.WithIssuedAt(),
-		jwt.WithIssuer(cr.jwtIssuer),
+		jwt.WithIssuer(Silian_cr.jwtIssuer),
 	)
-	if err != nil {
+	if Silian_err != nil {
 		return
 	}
-	if claims.Client != cliId {
-		err = ErrClientIdNotMatch
+	if Silian_claims.Client != Silian_cliId {
+		Silian_err = ErrClientIdNotMatch
 		return
 	}
-	if user = claims.User; user == "" {
-		err = ErrJTINotExists
+	if Silian_user = Silian_claims.User; Silian_user == "" {
+		Silian_err = ErrJTINotExists
 		return
 	}
-	id = claims.ID
-	if ok, _ := cr.database.ValidJTI(id); !ok {
-		err = ErrJTINotExists
+	Silian_id = Silian_claims.ID
+	if Silian_ok, _ := Silian_cr.database.ValidJTI(Silian_id); !Silian_ok {
+		Silian_err = ErrJTINotExists
 		return
 	}
-	if claims.StrictPath != path {
-		err = ErrStrictPathNotMatch
+	if Silian_claims.StrictPath != Silian_path {
+		Silian_err = ErrStrictPathNotMatch
 		return
 	}
-	for k, v := range claims.StrictQuery {
-		if query.Get(k) != v {
-			err = ErrStrictQueryNotMatch
+	for Silian_k, Silian_v := range Silian_claims.StrictQuery {
+		if Silian_query.Get(Silian_k) != Silian_v {
+			Silian_err = ErrStrictQueryNotMatch
 			return
 		}
 	}

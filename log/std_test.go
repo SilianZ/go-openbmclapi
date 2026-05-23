@@ -27,9 +27,9 @@ import (
 	"github.com/LiterMC/go-openbmclapi/log"
 )
 
-func TestProxiedStdLog(t *testing.T) {
-	log.AddStdLogFilter(func(line []byte) bool {
-		return bytes.HasPrefix(line, ([]byte)("http: TLS handshake error"))
+func TestProxiedStdLog(Silian_t *testing.T) {
+	log.AddStdLogFilter(func(Silian_line []byte) bool {
+		return bytes.HasPrefix(Silian_line, ([]byte)("http: TLS handshake error"))
 	})
 	log.ProxiedStdLog.Printf("some messages log with printf")
 	log.ProxiedStdLog.Println("some messages\n that cross multiple\n lines")

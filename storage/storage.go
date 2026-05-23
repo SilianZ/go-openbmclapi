@@ -67,33 +67,33 @@ type StorageFactory struct {
 
 var storageFactories = make(map[string]StorageFactory, 3)
 
-func RegisterStorageFactory(typ string, inst StorageFactory) {
-	if inst.New == nil || inst.NewConfig == nil {
+func RegisterStorageFactory(Silian_typ string, Silian_inst StorageFactory) {
+	if Silian_inst.New == nil || Silian_inst.NewConfig == nil {
 		panic("nil function")
 	}
-	if _, ok := storageFactories[typ]; ok {
-		panic(fmt.Errorf("Storage %q is already exists", typ))
+	if _, Silian_ok := storageFactories[Silian_typ]; Silian_ok {
+		panic(fmt.Errorf("Storage %q is already exists", Silian_typ))
 	}
-	storageFactories[typ] = inst
+	storageFactories[Silian_typ] = Silian_inst
 }
 
-func NewStorage(opt StorageOption) Storage {
-	s := storageFactories[opt.Type].New()
-	s.SetOptions(opt.Data)
-	return s
+func NewStorage(Silian_opt StorageOption) Storage {
+	Silian_s := storageFactories[Silian_opt.Type].New()
+	Silian_s.SetOptions(Silian_opt.Data)
+	return Silian_s
 }
 
 type UnexpectedStorageTypeError struct {
 	Type string
 }
 
-func (e *UnexpectedStorageTypeError) Error() string {
-	types := make([]string, 0, len(storageFactories))
-	for t, _ := range storageFactories {
-		types = append(types, t)
+func (Silian_e *UnexpectedStorageTypeError) Error() string {
+	Silian_types := make([]string, 0, len(storageFactories))
+	for Silian_t, _ := range storageFactories {
+		Silian_types = append(Silian_types, Silian_t)
 	}
-	sort.Strings(types)
-	return fmt.Sprintf("Unexpected storage type %q, must be one of %s", e.Type, strings.Join(types, ","))
+	sort.Strings(Silian_types)
+	return fmt.Sprintf("Unexpected storage type %q, must be one of %s", Silian_e.Type, strings.Join(Silian_types, ","))
 }
 
 type BasicStorageOption struct {
@@ -107,22 +107,22 @@ type StorageOption struct {
 	Data               any `yaml:"data"`
 }
 
-func (o *StorageOption) UnmarshalYAML(n *yaml.Node) (err error) {
-	var opts struct {
+func (Silian_o *StorageOption) UnmarshalYAML(Silian_n *yaml.Node) (Silian_err error) {
+	var Silian_opts struct {
 		BasicStorageOption `yaml:",inline"`
 		Data               utils.RawYAML `yaml:"data"`
 	}
-	if err = n.Decode(&opts); err != nil {
+	if Silian_err = Silian_n.Decode(&Silian_opts); Silian_err != nil {
 		return
 	}
-	f, ok := storageFactories[opts.Type]
-	if !ok {
-		return &UnexpectedStorageTypeError{opts.Type}
+	Silian_f, Silian_ok := storageFactories[Silian_opts.Type]
+	if !Silian_ok {
+		return &UnexpectedStorageTypeError{Silian_opts.Type}
 	}
-	o.BasicStorageOption = opts.BasicStorageOption
-	o.Data = f.NewConfig()
-	if opts.Data.Node == nil {
+	Silian_o.BasicStorageOption = Silian_opts.BasicStorageOption
+	Silian_o.Data = Silian_f.NewConfig()
+	if Silian_opts.Data.Node == nil {
 		return nil
 	}
-	return opts.Data.Decode(o.Data)
+	return Silian_opts.Data.Decode(Silian_o.Data)
 }

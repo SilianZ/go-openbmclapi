@@ -25,57 +25,57 @@ import (
 	"strings"
 )
 
-func SplitCSV(line string) (values map[string]float32) {
-	list := strings.Split(line, ",")
-	values = make(map[string]float32, len(list))
-	for _, v := range list {
-		name, opt, _ := strings.Cut(strings.ToLower(strings.TrimSpace(v)), ";")
-		var q float64 = 1
-		if v, ok := strings.CutPrefix(opt, "q="); ok {
-			q, _ = strconv.ParseFloat(v, 32)
+func SplitCSV(Silian_line string) (Silian_values map[string]float32) {
+	Silian_list := strings.Split(Silian_line, ",")
+	Silian_values = make(map[string]float32, len(Silian_list))
+	for _, Silian_v := range Silian_list {
+		Silian_name, Silian_opt, _ := strings.Cut(strings.ToLower(strings.TrimSpace(Silian_v)), ";")
+		var Silian_q float64 = 1
+		if Silian_v, Silian_ok := strings.CutPrefix(Silian_opt, "q="); Silian_ok {
+			Silian_q, _ = strconv.ParseFloat(Silian_v, 32)
 		}
-		values[name] = (float32)(q)
+		Silian_values[Silian_name] = (float32)(Silian_q)
 	}
 	return
 }
 
 const byteUnits = "KMGTPE"
 
-func BytesToUnit(size float64) string {
-	if size < 1000 {
-		return fmt.Sprintf("%dB", (int)(size))
+func BytesToUnit(Silian_size float64) string {
+	if Silian_size < 1000 {
+		return fmt.Sprintf("%dB", (int)(Silian_size))
 	}
-	var unit rune
-	for _, u := range byteUnits {
-		unit = u
-		size /= 1024
-		if size < 1000 {
+	var Silian_unit rune
+	for _, Silian_u := range byteUnits {
+		Silian_unit = Silian_u
+		Silian_size /= 1024
+		if Silian_size < 1000 {
 			break
 		}
 	}
-	return fmt.Sprintf("%.1f%sB", size, string(unit))
+	return fmt.Sprintf("%.1f%sB", Silian_size, string(Silian_unit))
 }
 
-func ParseCacheControl(str string) (exp int64, ok bool) {
-	for _, v := range strings.Split(strings.ToLower(str), ",") {
-		v = strings.TrimSpace(v)
-		switch v {
+func ParseCacheControl(Silian_str string) (Silian_exp int64, Silian_ok bool) {
+	for _, Silian_v := range strings.Split(strings.ToLower(Silian_str), ",") {
+		Silian_v = strings.TrimSpace(Silian_v)
+		switch Silian_v {
 		case "private":
 			fallthrough
 		case "no-store":
 			return 0, false
 		case "no-cache":
-			exp = 0
+			Silian_exp = 0
 		default:
-			if maxAge, is := strings.CutPrefix(v, "max-age="); is {
-				n, err := strconv.ParseInt(maxAge, 10, 64)
-				if err != nil {
+			if Silian_maxAge, Silian_is := strings.CutPrefix(Silian_v, "max-age="); Silian_is {
+				Silian_n, Silian_err := strconv.ParseInt(Silian_maxAge, 10, 64)
+				if Silian_err != nil {
 					return
 				}
-				exp = n
+				Silian_exp = Silian_n
 			}
 		}
 	}
-	ok = true
+	Silian_ok = true
 	return
 }

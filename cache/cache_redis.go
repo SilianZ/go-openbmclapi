@@ -42,62 +42,62 @@ type RedisOptions struct {
 	Password   string `yaml:"password"`
 }
 
-func (o RedisOptions) ToRedis() *redis.Options {
+func (Silian_o RedisOptions) ToRedis() *redis.Options {
 	return &redis.Options{
-		Network:    o.Network,
-		Addr:       o.Addr,
-		ClientName: o.ClientName,
-		Username:   o.Username,
-		Password:   o.Password,
+		Network:    Silian_o.Network,
+		Addr:       Silian_o.Addr,
+		ClientName: Silian_o.ClientName,
+		Username:   Silian_o.Username,
+		Password:   Silian_o.Password,
 	}
 }
 
-func NewRedisCache(opt *redis.Options) *RedisCache {
-	return NewRedisCacheByClient(redis.NewClient(opt))
+func NewRedisCache(Silian_opt *redis.Options) *RedisCache {
+	return NewRedisCacheByClient(redis.NewClient(Silian_opt))
 }
 
-func NewRedisCacheByClient(cli *redis.Client) *RedisCache {
+func NewRedisCacheByClient(Silian_cli *redis.Client) *RedisCache {
 	return &RedisCache{
-		Client:  cli,
+		Client:  Silian_cli,
 		Context: context.Background(),
 	}
 }
 
-func (c *RedisCache) Set(key string, value string, opt CacheOpt) {
-	ctx, cancel := context.WithTimeout(c.Context, time.Second*3)
-	defer cancel()
-	c.Client.Set(ctx, key, value, opt.Expiration)
+func (Silian_c *RedisCache) Set(Silian_key string, Silian_value string, Silian_opt CacheOpt) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(Silian_c.Context, time.Second*3)
+	defer Silian_cancel()
+	Silian_c.Client.Set(Silian_ctx, Silian_key, Silian_value, Silian_opt.Expiration)
 }
 
-func (c *RedisCache) Get(key string) (value string, ok bool) {
-	ctx, cancel := context.WithTimeout(c.Context, time.Second)
-	defer cancel()
-	cmd := c.Client.Get(ctx, key)
-	if cmd.Err() != nil {
+func (Silian_c *RedisCache) Get(Silian_key string) (Silian_value string, Silian_ok bool) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(Silian_c.Context, time.Second)
+	defer Silian_cancel()
+	Silian_cmd := Silian_c.Client.Get(Silian_ctx, Silian_key)
+	if Silian_cmd.Err() != nil {
 		return "", false
 	}
-	return cmd.Val(), true
+	return Silian_cmd.Val(), true
 }
 
-func (c *RedisCache) SetBytes(key string, value []byte, opt CacheOpt) {
-	v := base64.RawStdEncoding.EncodeToString(value)
-	c.Set(key, v, opt)
+func (Silian_c *RedisCache) SetBytes(Silian_key string, Silian_value []byte, Silian_opt CacheOpt) {
+	Silian_v := base64.RawStdEncoding.EncodeToString(Silian_value)
+	Silian_c.Set(Silian_key, Silian_v, Silian_opt)
 }
 
-func (c *RedisCache) GetBytes(key string) (value []byte, ok bool) {
-	v, ok := c.Get(key)
-	if !ok {
+func (Silian_c *RedisCache) GetBytes(Silian_key string) (Silian_value []byte, Silian_ok bool) {
+	Silian_v, Silian_ok := Silian_c.Get(Silian_key)
+	if !Silian_ok {
 		return nil, false
 	}
-	value, err := base64.RawStdEncoding.DecodeString(v)
-	if err != nil {
+	Silian_value, Silian_err := base64.RawStdEncoding.DecodeString(Silian_v)
+	if Silian_err != nil {
 		return nil, false
 	}
-	return value, true
+	return Silian_value, true
 }
 
-func (c *RedisCache) Delete(key string) {
-	ctx, cancel := context.WithTimeout(c.Context, time.Second)
-	defer cancel()
-	c.Client.Del(ctx)
+func (Silian_c *RedisCache) Delete(Silian_key string) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(Silian_c.Context, time.Second)
+	defer Silian_cancel()
+	Silian_c.Client.Del(Silian_ctx)
 }

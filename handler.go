@@ -47,8 +47,8 @@ import (
 
 func init() {
 	// ignore TLS handshake error
-	log.AddStdLogFilter(func(line []byte) bool {
-		return bytes.HasPrefix(line, ([]byte)("http: TLS handshake error"))
+	log.AddStdLogFilter(func(Silian_line []byte) bool {
+		return bytes.HasPrefix(Silian_line, ([]byte)("http: TLS handshake error"))
 	})
 }
 
@@ -58,13 +58,13 @@ const (
 	AccessLogExtraCtxKey = "handle.access.extra"
 )
 
-func GetRequestRealPath(req *http.Request) string {
-	return req.Context().Value(RealPathCtxKey).(string)
+func GetRequestRealPath(Silian_req *http.Request) string {
+	return Silian_req.Context().Value(RealPathCtxKey).(string)
 }
 
-func SetAccessInfo(req *http.Request, key string, value any) {
-	if info, ok := req.Context().Value(AccessLogExtraCtxKey).(map[string]any); ok {
-		info[key] = value
+func SetAccessInfo(Silian_req *http.Request, Silian_key string, Silian_value any) {
+	if Silian_info, Silian_ok := Silian_req.Context().Value(AccessLogExtraCtxKey).(map[string]any); Silian_ok {
+		Silian_info[Silian_key] = Silian_value
 	}
 }
 
@@ -77,8 +77,8 @@ type preAccessRecord struct {
 	UA     string    `json:"ua"`
 }
 
-func (r *preAccessRecord) String() string {
-	return fmt.Sprintf("Serving %-15s | %-4s %s | %q", r.Addr, r.Method, r.URI, r.UA)
+func (Silian_r *preAccessRecord) String() string {
+	return fmt.Sprintf("Serving %-15s | %-4s %s | %q", Silian_r.Addr, Silian_r.Method, Silian_r.URI, Silian_r.UA)
 }
 
 type accessRecord struct {
@@ -94,155 +94,155 @@ type accessRecord struct {
 	Extra   map[string]any `json:"extra,omitempty"`
 }
 
-func (r *accessRecord) String() string {
-	used := r.Used
-	if used > time.Minute {
-		used = used.Truncate(time.Second)
-	} else if used > time.Second {
-		used = used.Truncate(time.Microsecond)
+func (Silian_r *accessRecord) String() string {
+	Silian_used := Silian_r.Used
+	if Silian_used > time.Minute {
+		Silian_used = Silian_used.Truncate(time.Second)
+	} else if Silian_used > time.Second {
+		Silian_used = Silian_used.Truncate(time.Microsecond)
 	}
-	var buf strings.Builder
-	fmt.Fprintf(&buf, "Serve %3d | %12v | %7s | %-15s | %-4s %s | %q",
-		r.Status, used, utils.BytesToUnit((float64)(r.Content)),
-		r.Addr,
-		r.Method, r.URI, r.UA)
-	if len(r.Extra) > 0 {
-		buf.WriteString(" | ")
-		e := json.NewEncoder(&utils.NoLastNewLineWriter{Writer: &buf})
-		e.SetEscapeHTML(false)
-		e.Encode(r.Extra)
+	var Silian_buf strings.Builder
+	fmt.Fprintf(&Silian_buf, "Serve %3d | %12v | %7s | %-15s | %-4s %s | %q",
+		Silian_r.Status, Silian_used, utils.BytesToUnit((float64)(Silian_r.Content)),
+		Silian_r.Addr,
+		Silian_r.Method, Silian_r.URI, Silian_r.UA)
+	if len(Silian_r.Extra) > 0 {
+		Silian_buf.WriteString(" | ")
+		Silian_e := json.NewEncoder(&utils.NoLastNewLineWriter{Writer: &Silian_buf})
+		Silian_e.SetEscapeHTML(false)
+		Silian_e.Encode(Silian_r.Extra)
 	}
-	return buf.String()
+	return Silian_buf.String()
 }
 
-func (cr *Cluster) GetHandler() http.Handler {
-	cr.apiRateLimiter = limited.NewAPIRateMiddleWare(RealAddrCtxKey, loggedUserKey)
-	cr.apiRateLimiter.SetAnonymousRateLimit(config.RateLimit.Anonymous)
-	cr.apiRateLimiter.SetLoggedRateLimit(config.RateLimit.Logged)
-	cr.handlerAPIv0 = http.StripPrefix("/api/v0", cr.cliIdHandle(cr.initAPIv0()))
-	cr.handlerAPIv1 = http.StripPrefix("/api/v1", cr.cliIdHandle(cr.initAPIv1()))
-	cr.hijackHandler = http.StripPrefix("/bmclapi", cr.hijackProxy)
+func (Silian_cr *Cluster) GetHandler() http.Handler {
+	Silian_cr.apiRateLimiter = limited.NewAPIRateMiddleWare(RealAddrCtxKey, loggedUserKey)
+	Silian_cr.apiRateLimiter.SetAnonymousRateLimit(config.RateLimit.Anonymous)
+	Silian_cr.apiRateLimiter.SetLoggedRateLimit(config.RateLimit.Logged)
+	Silian_cr.handlerAPIv0 = http.StripPrefix("/api/v0", Silian_cr.cliIdHandle(Silian_cr.initAPIv0()))
+	Silian_cr.handlerAPIv1 = http.StripPrefix("/api/v1", Silian_cr.cliIdHandle(Silian_cr.initAPIv1()))
+	Silian_cr.hijackHandler = http.StripPrefix("/bmclapi", Silian_cr.hijackProxy)
 
-	handler := utils.NewHttpMiddleWareHandler(cr)
+	Silian_handler := utils.NewHttpMiddleWareHandler(Silian_cr)
 	// recover panic and log it
-	handler.UseFunc(func(rw http.ResponseWriter, req *http.Request, next http.Handler) {
+	Silian_handler.UseFunc(func(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_next http.Handler) {
 		defer log.RecoverPanic(func(any) {
-			rw.WriteHeader(http.StatusInternalServerError)
+			Silian_rw.WriteHeader(http.StatusInternalServerError)
 		})
-		next.ServeHTTP(rw, req)
+		Silian_next.ServeHTTP(Silian_rw, Silian_req)
 	})
 
 	if !config.Advanced.DoNotRedirectHTTPSToSecureHostname {
 		// rediect the client to the first public host if it is connecting with a unsecure host
-		handler.UseFunc(func(rw http.ResponseWriter, req *http.Request, next http.Handler) {
-			host, _, err := net.SplitHostPort(req.Host)
-			if err != nil {
-				host = req.Host
+		Silian_handler.UseFunc(func(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_next http.Handler) {
+			Silian_host, _, Silian_err := net.SplitHostPort(Silian_req.Host)
+			if Silian_err != nil {
+				Silian_host = Silian_req.Host
 			}
-			if host != "" && len(cr.publicHosts) > 0 {
-				host = strings.ToLower(host)
-				needRed := true
-				for _, h := range cr.publicHosts { // cr.publicHosts are already lower case
-					if h, ok := strings.CutPrefix(h, "*."); ok {
-						if strings.HasSuffix(host, h) {
-							needRed = false
+			if Silian_host != "" && len(Silian_cr.publicHosts) > 0 {
+				Silian_host = strings.ToLower(Silian_host)
+				Silian_needRed := true
+				for _, Silian_h := range Silian_cr.publicHosts { // cr.publicHosts are already lower case
+					if Silian_h, Silian_ok := strings.CutPrefix(Silian_h, "*."); Silian_ok {
+						if strings.HasSuffix(Silian_host, Silian_h) {
+							Silian_needRed = false
 							break
 						}
-					} else if host == h {
-						needRed = false
+					} else if Silian_host == Silian_h {
+						Silian_needRed = false
 						break
 					}
 				}
-				if needRed {
-					host := ""
-					for _, h := range cr.publicHosts {
-						if !strings.HasSuffix(h, "*.") {
-							host = h
+				if Silian_needRed {
+					Silian_host := ""
+					for _, Silian_h := range Silian_cr.publicHosts {
+						if !strings.HasSuffix(Silian_h, "*.") {
+							Silian_host = Silian_h
 							break
 						}
 					}
-					if host != "" {
-						u := *req.URL
-						u.Scheme = "https"
-						u.Host = net.JoinHostPort(host, strconv.Itoa((int)(cr.publicPort)))
+					if Silian_host != "" {
+						Silian_u := *Silian_req.URL
+						Silian_u.Scheme = "https"
+						Silian_u.Host = net.JoinHostPort(Silian_host, strconv.Itoa((int)(Silian_cr.publicPort)))
 
-						log.Debugf("Redirecting from %s to %s", req.Host, u.String())
+						log.Debugf("Redirecting from %s to %s", Silian_req.Host, Silian_u.String())
 
-						rw.Header().Set("Location", u.String())
-						rw.Header().Set("Content-Length", "0")
-						rw.WriteHeader(http.StatusFound)
+						Silian_rw.Header().Set("Location", Silian_u.String())
+						Silian_rw.Header().Set("Content-Length", "0")
+						Silian_rw.WriteHeader(http.StatusFound)
 						return
 					}
 				}
 			}
-			next.ServeHTTP(rw, req)
+			Silian_next.ServeHTTP(Silian_rw, Silian_req)
 		})
 	}
 
-	handler.Use(cr.getRecordMiddleWare())
-	return handler
+	Silian_handler.Use(Silian_cr.getRecordMiddleWare())
+	return Silian_handler
 }
 
-func (cr *Cluster) getRecordMiddleWare() utils.MiddleWareFunc {
+func (Silian_cr *Cluster) getRecordMiddleWare() utils.MiddleWareFunc {
 	type record struct {
 		used   float64
 		bytes  float64
 		ua     string
 		skipUA bool
 	}
-	recordCh := make(chan record, 1024)
+	Silian_recordCh := make(chan record, 1024)
 
 	go func() {
 		defer log.RecoverPanic(nil)
 
-		<-cr.WaitForEnable()
-		disabled := cr.Disabled()
+		<-Silian_cr.WaitForEnable()
+		Silian_disabled := Silian_cr.Disabled()
 
-		updateTicker := time.NewTicker(time.Minute)
-		defer updateTicker.Stop()
+		Silian_updateTicker := time.NewTicker(time.Minute)
+		defer Silian_updateTicker.Stop()
 
 		var (
-			total      int
-			totalUsed  float64
-			totalBytes float64
-			uas        = make(map[string]int, 10)
+			Silian_total      int
+			Silian_totalUsed  float64
+			Silian_totalBytes float64
+			Silian_uas        = make(map[string]int, 10)
 		)
 		for {
 			select {
-			case <-updateTicker.C:
-				cr.stats.Lock()
+			case <-Silian_updateTicker.C:
+				Silian_cr.stats.Lock()
 
 				log.Infof("Served %d requests, total responsed body = %s, total IO waiting time = %.2fs",
-					total, utils.BytesToUnit(totalBytes), totalUsed)
-				for ua, v := range uas {
-					if ua == "" {
-						ua = "[Unknown]"
+					Silian_total, utils.BytesToUnit(Silian_totalBytes), Silian_totalUsed)
+				for Silian_ua, Silian_v := range Silian_uas {
+					if Silian_ua == "" {
+						Silian_ua = "[Unknown]"
 					}
-					cr.stats.Accesses[ua] += v
+					Silian_cr.stats.Accesses[Silian_ua] += Silian_v
 				}
 
-				total = 0
-				totalUsed = 0
-				totalBytes = 0
-				clear(uas)
+				Silian_total = 0
+				Silian_totalUsed = 0
+				Silian_totalBytes = 0
+				clear(Silian_uas)
 
-				cr.stats.Unlock()
-			case rec := <-recordCh:
-				total++
-				totalUsed += rec.used
-				totalBytes += rec.bytes
-				if !rec.skipUA {
-					uas[rec.ua]++
+				Silian_cr.stats.Unlock()
+			case Silian_rec := <-Silian_recordCh:
+				Silian_total++
+				Silian_totalUsed += Silian_rec.used
+				Silian_totalBytes += Silian_rec.bytes
+				if !Silian_rec.skipUA {
+					Silian_uas[Silian_rec.ua]++
 				}
-			case <-disabled:
-				total = 0
-				totalUsed = 0
-				totalBytes = 0
-				clear(uas)
+			case <-Silian_disabled:
+				Silian_total = 0
+				Silian_totalUsed = 0
+				Silian_totalBytes = 0
+				clear(Silian_uas)
 
 				select {
-				case <-cr.WaitForEnable():
-					disabled = cr.Disabled()
+				case <-Silian_cr.WaitForEnable():
+					Silian_disabled = Silian_cr.Disabled()
 				case <-time.After(time.Hour):
 					return
 				}
@@ -250,99 +250,99 @@ func (cr *Cluster) getRecordMiddleWare() utils.MiddleWareFunc {
 		}
 	}()
 
-	return func(rw http.ResponseWriter, req *http.Request, next http.Handler) {
-		ua := req.UserAgent()
-		var addr string
+	return func(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_next http.Handler) {
+		Silian_ua := Silian_req.UserAgent()
+		var Silian_addr string
 		if config.TrustedXForwardedFor {
 			// X-Forwarded-For: <client>, <proxy1>, <proxy2>
-			adr, _, _ := strings.Cut(req.Header.Get("X-Forwarded-For"), ",")
-			addr = strings.TrimSpace(adr)
+			Silian_adr, _, _ := strings.Cut(Silian_req.Header.Get("X-Forwarded-For"), ",")
+			Silian_addr = strings.TrimSpace(Silian_adr)
 		}
-		if addr == "" {
-			addr, _, _ = net.SplitHostPort(req.RemoteAddr)
+		if Silian_addr == "" {
+			Silian_addr, _, _ = net.SplitHostPort(Silian_req.RemoteAddr)
 		}
-		srw := utils.WrapAsStatusResponseWriter(rw)
-		start := time.Now()
+		Silian_srw := utils.WrapAsStatusResponseWriter(Silian_rw)
+		Silian_start := time.Now()
 
 		log.LogAccess(log.LevelDebug, &preAccessRecord{
 			Type:   "pre-access",
-			Time:   start,
-			Addr:   addr,
-			Method: req.Method,
-			URI:    req.RequestURI,
-			UA:     ua,
+			Time:   Silian_start,
+			Addr:   Silian_addr,
+			Method: Silian_req.Method,
+			URI:    Silian_req.RequestURI,
+			UA:     Silian_ua,
 		})
 
-		extraInfoMap := make(map[string]any)
-		ctx := req.Context()
-		ctx = context.WithValue(ctx, RealAddrCtxKey, addr)
-		ctx = context.WithValue(ctx, RealPathCtxKey, req.URL.Path)
-		ctx = context.WithValue(ctx, AccessLogExtraCtxKey, extraInfoMap)
-		req = req.WithContext(ctx)
-		next.ServeHTTP(srw, req)
+		Silian_extraInfoMap := make(map[string]any)
+		Silian_ctx := Silian_req.Context()
+		Silian_ctx = context.WithValue(Silian_ctx, RealAddrCtxKey, Silian_addr)
+		Silian_ctx = context.WithValue(Silian_ctx, RealPathCtxKey, Silian_req.URL.Path)
+		Silian_ctx = context.WithValue(Silian_ctx, AccessLogExtraCtxKey, Silian_extraInfoMap)
+		Silian_req = Silian_req.WithContext(Silian_ctx)
+		Silian_next.ServeHTTP(Silian_srw, Silian_req)
 
-		used := time.Since(start)
-		accRec := &accessRecord{
+		Silian_used := time.Since(Silian_start)
+		Silian_accRec := &accessRecord{
 			Type:    "access",
-			Status:  srw.Status,
-			Used:    used,
-			Content: srw.Wrote,
-			Addr:    addr,
-			Proto:   req.Proto,
-			Method:  req.Method,
-			URI:     req.RequestURI,
-			UA:      ua,
+			Status:  Silian_srw.Status,
+			Used:    Silian_used,
+			Content: Silian_srw.Wrote,
+			Addr:    Silian_addr,
+			Proto:   Silian_req.Proto,
+			Method:  Silian_req.Method,
+			URI:     Silian_req.RequestURI,
+			UA:      Silian_ua,
 		}
-		if len(extraInfoMap) > 0 {
-			accRec.Extra = extraInfoMap
+		if len(Silian_extraInfoMap) > 0 {
+			Silian_accRec.Extra = Silian_extraInfoMap
 		}
-		log.LogAccess(log.LevelInfo, accRec)
+		log.LogAccess(log.LevelInfo, Silian_accRec)
 
-		if srw.Status < 200 || 400 <= srw.Status {
+		if Silian_srw.Status < 200 || 400 <= Silian_srw.Status {
 			return
 		}
-		if !strings.HasPrefix(req.URL.Path, "/download/") {
+		if !strings.HasPrefix(Silian_req.URL.Path, "/download/") {
 			return
 		}
-		var rec record
-		rec.used = used.Seconds()
-		rec.bytes = (float64)(srw.Wrote)
-		ua, _, _ = strings.Cut(ua, " ")
-		rec.ua, _, _ = strings.Cut(ua, "/")
-		rec.skipUA = extraInfoMap["skip-ua-count"] != nil
+		var Silian_rec record
+		Silian_rec.used = Silian_used.Seconds()
+		Silian_rec.bytes = (float64)(Silian_srw.Wrote)
+		Silian_ua, _, _ = strings.Cut(Silian_ua, " ")
+		Silian_rec.ua, _, _ = strings.Cut(Silian_ua, "/")
+		Silian_rec.skipUA = Silian_extraInfoMap["skip-ua-count"] != nil
 		select {
-		case recordCh <- rec:
+		case Silian_recordCh <- Silian_rec:
 		default:
 		}
 	}
 }
 
-func (cr *Cluster) checkQuerySign(req *http.Request, hash string, secret string) bool {
+func (Silian_cr *Cluster) checkQuerySign(Silian_req *http.Request, Silian_hash string, Silian_secret string) bool {
 	if config.Advanced.SkipSignatureCheck {
 		return true
 	}
-	query := req.URL.Query()
-	sign, e := query.Get("s"), query.Get("e")
-	if len(sign) == 0 || len(e) == 0 {
+	Silian_query := Silian_req.URL.Query()
+	Silian_sign, Silian_e := Silian_query.Get("s"), Silian_query.Get("e")
+	if len(Silian_sign) == 0 || len(Silian_e) == 0 {
 		return false
 	}
-	before, err := strconv.ParseInt(e, 36, 64)
-	if err != nil {
+	Silian_before, Silian_err := strconv.ParseInt(Silian_e, 36, 64)
+	if Silian_err != nil {
 		return false
 	}
-	if time.Now().UnixMilli() > before {
+	if time.Now().UnixMilli() > Silian_before {
 		return false
 	}
-	hs := crypto.SHA1.New()
-	io.WriteString(hs, secret)
-	io.WriteString(hs, hash)
-	io.WriteString(hs, e)
+	Silian_hs := crypto.SHA1.New()
+	io.WriteString(Silian_hs, Silian_secret)
+	io.WriteString(Silian_hs, Silian_hash)
+	io.WriteString(Silian_hs, Silian_e)
 	var (
-		buf  [20]byte
-		sbuf [27]byte
+		Silian_buf  [20]byte
+		Silian_sbuf [27]byte
 	)
-	base64.RawURLEncoding.Encode(sbuf[:], hs.Sum(buf[:0]))
-	if (string)(sbuf[:]) != sign {
+	base64.RawURLEncoding.Encode(Silian_sbuf[:], Silian_hs.Sum(Silian_buf[:0]))
+	if (string)(Silian_sbuf[:]) != Silian_sign {
 		return false
 	}
 	return true
@@ -365,177 +365,177 @@ var HeaderXPoweredBy = fmt.Sprintf("go-openbmclapi/%s; url=https://github.com/Li
 //go:embed robots.txt
 var robotTxtContent string
 
-func (cr *Cluster) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
-	method := req.Method
-	u := req.URL
+func (Silian_cr *Cluster) ServeHTTP(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+	Silian_method := Silian_req.Method
+	Silian_u := Silian_req.URL
 
-	rw.Header().Set("X-Powered-By", HeaderXPoweredBy)
+	Silian_rw.Header().Set("X-Powered-By", HeaderXPoweredBy)
 
-	rawpath := u.EscapedPath()
+	Silian_rawpath := Silian_u.EscapedPath()
 	switch {
-	case strings.HasPrefix(rawpath, "/download/"):
-		if method != http.MethodGet && method != http.MethodHead {
-			rw.Header().Set("Allow", http.MethodGet+", "+http.MethodHead)
-			http.Error(rw, "405 Method Not Allowed", http.StatusMethodNotAllowed)
+	case strings.HasPrefix(Silian_rawpath, "/download/"):
+		if Silian_method != http.MethodGet && Silian_method != http.MethodHead {
+			Silian_rw.Header().Set("Allow", http.MethodGet+", "+http.MethodHead)
+			http.Error(Silian_rw, "405 Method Not Allowed", http.StatusMethodNotAllowed)
 			return
 		}
 
-		hash := rawpath[len("/download/"):]
-		if !utils.IsHex(hash) {
-			http.Error(rw, hash+" is not a valid hash", http.StatusNotFound)
+		Silian_hash := Silian_rawpath[len("/download/"):]
+		if !utils.IsHex(Silian_hash) {
+			http.Error(Silian_rw, Silian_hash+" is not a valid hash", http.StatusNotFound)
 			return
 		}
 
-		if !cr.checkQuerySign(req, hash, cr.clusterSecret) {
-			http.Error(rw, "Cannot verify signature", http.StatusForbidden)
+		if !Silian_cr.checkQuerySign(Silian_req, Silian_hash, Silian_cr.clusterSecret) {
+			http.Error(Silian_rw, "Cannot verify signature", http.StatusForbidden)
 			return
 		}
 
-		if !cr.shouldEnable.Load() {
+		if !Silian_cr.shouldEnable.Load() {
 			// do not serve file if cluster is not enabled yet
-			http.Error(rw, "Cluster is not enabled yet", http.StatusServiceUnavailable)
+			http.Error(Silian_rw, "Cluster is not enabled yet", http.StatusServiceUnavailable)
 			return
 		}
 
-		log.Debugf("Handling download %s", hash)
-		cr.handleDownload(rw, req, hash)
+		log.Debugf("Handling download %s", Silian_hash)
+		Silian_cr.handleDownload(Silian_rw, Silian_req, Silian_hash)
 		return
-	case strings.HasPrefix(rawpath, "/measure/"):
-		if method != http.MethodGet && method != http.MethodHead {
-			rw.Header().Set("Allow", http.MethodGet+", "+http.MethodHead)
-			http.Error(rw, "405 Method Not Allowed", http.StatusMethodNotAllowed)
+	case strings.HasPrefix(Silian_rawpath, "/measure/"):
+		if Silian_method != http.MethodGet && Silian_method != http.MethodHead {
+			Silian_rw.Header().Set("Allow", http.MethodGet+", "+http.MethodHead)
+			http.Error(Silian_rw, "405 Method Not Allowed", http.StatusMethodNotAllowed)
 			return
 		}
 
-		if !cr.checkQuerySign(req, u.Path, cr.clusterSecret) {
-			http.Error(rw, "Cannot verify signature", http.StatusForbidden)
+		if !Silian_cr.checkQuerySign(Silian_req, Silian_u.Path, Silian_cr.clusterSecret) {
+			http.Error(Silian_rw, "Cannot verify signature", http.StatusForbidden)
 			return
 		}
 
-		size := rawpath[len("/measure/"):]
-		n, e := strconv.Atoi(size)
-		if e != nil {
-			http.Error(rw, e.Error(), http.StatusBadRequest)
+		Silian_size := Silian_rawpath[len("/measure/"):]
+		Silian_n, Silian_e := strconv.Atoi(Silian_size)
+		if Silian_e != nil {
+			http.Error(Silian_rw, Silian_e.Error(), http.StatusBadRequest)
 			return
-		} else if n < 0 || n > 200 {
-			http.Error(rw, fmt.Sprintf("measure size %d out of range (0, 200]", n), http.StatusBadRequest)
+		} else if Silian_n < 0 || Silian_n > 200 {
+			http.Error(Silian_rw, fmt.Sprintf("measure size %d out of range (0, 200]", Silian_n), http.StatusBadRequest)
 			return
 		}
-		if err := cr.storages[0].ServeMeasure(rw, req, n); err != nil {
-			log.Errorf("Could not serve measure %d: %v", n, err)
-			http.Error(rw, err.Error(), http.StatusInternalServerError)
+		if Silian_err := Silian_cr.storages[0].ServeMeasure(Silian_rw, Silian_req, Silian_n); Silian_err != nil {
+			log.Errorf("Could not serve measure %d: %v", Silian_n, Silian_err)
+			http.Error(Silian_rw, Silian_err.Error(), http.StatusInternalServerError)
 		}
 		return
-	case strings.HasPrefix(rawpath, "/api/"):
-		version, _, _ := strings.Cut(rawpath[len("/api/"):], "/")
-		switch version {
+	case strings.HasPrefix(Silian_rawpath, "/api/"):
+		Silian_version, _, _ := strings.Cut(Silian_rawpath[len("/api/"):], "/")
+		switch Silian_version {
 		case "v0":
-			cr.handlerAPIv0.ServeHTTP(rw, req)
+			Silian_cr.handlerAPIv0.ServeHTTP(Silian_rw, Silian_req)
 			return
 		case "v1":
-			cr.handlerAPIv1.ServeHTTP(rw, req)
+			Silian_cr.handlerAPIv1.ServeHTTP(Silian_rw, Silian_req)
 			return
 		}
-	case rawpath == "/robots.txt":
-		http.ServeContent(rw, req, "robots.txt", time.Time{}, strings.NewReader(robotTxtContent))
+	case Silian_rawpath == "/robots.txt":
+		http.ServeContent(Silian_rw, Silian_req, "robots.txt", time.Time{}, strings.NewReader(robotTxtContent))
 		return
-	case strings.HasPrefix(rawpath, "/dashboard/"):
+	case strings.HasPrefix(Silian_rawpath, "/dashboard/"):
 		if !config.Dashboard.Enable {
-			http.NotFound(rw, req)
+			http.NotFound(Silian_rw, Silian_req)
 			return
 		}
-		pth := rawpath[len("/dashboard/"):]
-		cr.serveDashboard(rw, req, pth)
+		Silian_pth := Silian_rawpath[len("/dashboard/"):]
+		Silian_cr.serveDashboard(Silian_rw, Silian_req, Silian_pth)
 		return
-	case rawpath == "/" || rawpath == "/dashboard":
-		http.Redirect(rw, req, "/dashboard/", http.StatusFound)
+	case Silian_rawpath == "/" || Silian_rawpath == "/dashboard":
+		http.Redirect(Silian_rw, Silian_req, "/dashboard/", http.StatusFound)
 		return
-	case strings.HasPrefix(rawpath, "/bmclapi/"):
-		cr.hijackHandler.ServeHTTP(rw, req)
+	case strings.HasPrefix(Silian_rawpath, "/bmclapi/"):
+		Silian_cr.hijackHandler.ServeHTTP(Silian_rw, Silian_req)
 		return
 	}
-	http.NotFound(rw, req)
+	http.NotFound(Silian_rw, Silian_req)
 }
 
-func (cr *Cluster) handleDownload(rw http.ResponseWriter, req *http.Request, hash string) {
-	keepaliveRec := req.Context().Value("go-openbmclapi.handler.no.record.for.keepalive") != true
-	rw.Header().Set("X-Bmclapi-Hash", hash)
+func (Silian_cr *Cluster) handleDownload(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_hash string) {
+	Silian_keepaliveRec := Silian_req.Context().Value("go-openbmclapi.handler.no.record.for.keepalive") != true
+	Silian_rw.Header().Set("X-Bmclapi-Hash", Silian_hash)
 
-	if _, ok := emptyHashes[hash]; ok {
-		name := req.URL.Query().Get("name")
-		rw.Header().Set("ETag", `"`+hash+`"`)
-		rw.Header().Set("Cache-Control", "public, max-age=31536000, immutable") // cache for a year
-		rw.Header().Set("Content-Type", "application/octet-stream")
-		rw.Header().Set("Content-Length", "0")
-		if name != "" {
-			rw.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
+	if _, Silian_ok := emptyHashes[Silian_hash]; Silian_ok {
+		Silian_name := Silian_req.URL.Query().Get("name")
+		Silian_rw.Header().Set("ETag", `"`+Silian_hash+`"`)
+		Silian_rw.Header().Set("Cache-Control", "public, max-age=31536000, immutable") // cache for a year
+		Silian_rw.Header().Set("Content-Type", "application/octet-stream")
+		Silian_rw.Header().Set("Content-Length", "0")
+		if Silian_name != "" {
+			Silian_rw.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", Silian_name))
 		}
-		rw.WriteHeader(http.StatusOK)
-		cr.stats.AddHits(1, 0, "")
-		if !keepaliveRec {
-			cr.statOnlyHits.Add(1)
+		Silian_rw.WriteHeader(http.StatusOK)
+		Silian_cr.stats.AddHits(1, 0, "")
+		if !Silian_keepaliveRec {
+			Silian_cr.statOnlyHits.Add(1)
 		}
 		return
 	}
 
-	if r := req.Header.Get("Range"); r != "" {
-		if start, ok := parseRangeFirstStart(r); ok && start != 0 {
-			SetAccessInfo(req, "skip-ua-count", "range")
+	if Silian_r := Silian_req.Header.Get("Range"); Silian_r != "" {
+		if Silian_start, Silian_ok := parseRangeFirstStart(Silian_r); Silian_ok && Silian_start != 0 {
+			SetAccessInfo(Silian_req, "skip-ua-count", "range")
 		}
 	}
 
-	var err error
+	var Silian_err error
 	// check if file was indexed in the fileset
-	size, ok := cr.CachedFileSize(hash)
-	if !ok {
-		if err := cr.DownloadFile(req.Context(), hash); err != nil {
+	Silian_size, Silian_ok := Silian_cr.CachedFileSize(Silian_hash)
+	if !Silian_ok {
+		if Silian_err := Silian_cr.DownloadFile(Silian_req.Context(), Silian_hash); Silian_err != nil {
 			// TODO: check if the file exists
-			http.Error(rw, "Cannot download file from center server: "+err.Error(), http.StatusInternalServerError)
+			http.Error(Silian_rw, "Cannot download file from center server: "+Silian_err.Error(), http.StatusInternalServerError)
 			return
 		}
 	}
-	var sto storage.Storage
-	if forEachFromRandomIndexWithPossibility(cr.storageWeights, cr.storageTotalWeight, func(i int) bool {
-		sto = cr.storages[i]
-		log.Debugf("[handler]: Checking %s on storage [%d] %s ...", hash, i, sto.String())
+	var Silian_sto storage.Storage
+	if forEachFromRandomIndexWithPossibility(Silian_cr.storageWeights, Silian_cr.storageTotalWeight, func(Silian_i int) bool {
+		Silian_sto = Silian_cr.storages[Silian_i]
+		log.Debugf("[handler]: Checking %s on storage [%d] %s ...", Silian_hash, Silian_i, Silian_sto.String())
 
-		sz, er := sto.ServeDownload(rw, req, hash, size)
-		if er != nil {
-			log.Debugf("[handler]: File %s failed on storage [%d] %s: %v", hash, i, sto.String(), er)
-			err = er
+		Silian_sz, Silian_er := Silian_sto.ServeDownload(Silian_rw, Silian_req, Silian_hash, Silian_size)
+		if Silian_er != nil {
+			log.Debugf("[handler]: File %s failed on storage [%d] %s: %v", Silian_hash, Silian_i, Silian_sto.String(), Silian_er)
+			Silian_err = Silian_er
 			return false
 		}
-		if sz >= 0 {
-			opts := cr.storageOpts[i]
-			cr.stats.AddHits(1, sz, opts.Id)
-			if !keepaliveRec {
-				cr.statOnlyHits.Add(1)
-				cr.statOnlyHbts.Add(sz)
+		if Silian_sz >= 0 {
+			Silian_opts := Silian_cr.storageOpts[Silian_i]
+			Silian_cr.stats.AddHits(1, Silian_sz, Silian_opts.Id)
+			if !Silian_keepaliveRec {
+				Silian_cr.statOnlyHits.Add(1)
+				Silian_cr.statOnlyHbts.Add(Silian_sz)
 			}
 		}
 		return true
 	}) {
-		err = nil
+		Silian_err = nil
 	}
-	if sto != nil {
-		SetAccessInfo(req, "storage", sto.String())
+	if Silian_sto != nil {
+		SetAccessInfo(Silian_req, "storage", Silian_sto.String())
 	}
-	if err != nil {
-		log.Debugf("[handler]: failed to serve download: %v", err)
-		if errors.Is(err, os.ErrNotExist) {
-			http.Error(rw, "404 Status Not Found", http.StatusNotFound)
+	if Silian_err != nil {
+		log.Debugf("[handler]: failed to serve download: %v", Silian_err)
+		if errors.Is(Silian_err, os.ErrNotExist) {
+			http.Error(Silian_rw, "404 Status Not Found", http.StatusNotFound)
 			return
 		}
-		if _, ok := err.(*utils.HTTPStatusError); ok {
-			http.Error(rw, err.Error(), http.StatusBadGateway)
+		if _, Silian_ok := Silian_err.(*utils.HTTPStatusError); Silian_ok {
+			http.Error(Silian_rw, Silian_err.Error(), http.StatusBadGateway)
 		} else {
-			http.Error(rw, err.Error(), http.StatusInternalServerError)
+			http.Error(Silian_rw, Silian_err.Error(), http.StatusInternalServerError)
 		}
-		if err == storage.ErrNotWorking {
+		if Silian_err == storage.ErrNotWorking {
 			log.Errorf("All storages are down, exit.")
-			tctx, cancel := context.WithTimeout(context.TODO(), time.Second*10)
-			cr.Disable(tctx)
-			cancel()
+			Silian_tctx, Silian_cancel := context.WithTimeout(context.TODO(), time.Second*10)
+			Silian_cr.Disable(Silian_tctx)
+			Silian_cancel()
 			osExit(CodeClientOrEnvionmentError)
 		}
 		return
@@ -544,21 +544,21 @@ func (cr *Cluster) handleDownload(rw http.ResponseWriter, req *http.Request, has
 }
 
 // Note: this method is a fast parse, it does not deeply check if the range is valid or not
-func parseRangeFirstStart(rg string) (start int64, ok bool) {
-	const b = "bytes="
-	if rg, ok = strings.CutPrefix(rg, b); !ok {
+func parseRangeFirstStart(Silian_rg string) (Silian_start int64, Silian_ok bool) {
+	const Silian_b = "bytes="
+	if Silian_rg, Silian_ok = strings.CutPrefix(Silian_rg, Silian_b); !Silian_ok {
 		return
 	}
-	rg, _, _ = strings.Cut(rg, ",")
-	if rg, _, ok = strings.Cut(rg, "-"); !ok {
+	Silian_rg, _, _ = strings.Cut(Silian_rg, ",")
+	if Silian_rg, _, Silian_ok = strings.Cut(Silian_rg, "-"); !Silian_ok {
 		return
 	}
-	if rg = textproto.TrimString(rg); rg == "" {
+	if Silian_rg = textproto.TrimString(Silian_rg); Silian_rg == "" {
 		return -1, true
 	}
-	start, err := strconv.ParseInt(rg, 10, 64)
-	if err != nil {
+	Silian_start, Silian_err := strconv.ParseInt(Silian_rg, 10, 64)
+	if Silian_err != nil {
 		return 0, false
 	}
-	return start, true
+	return Silian_start, true
 }

@@ -52,189 +52,189 @@ type httpTLSListener struct {
 
 var _ net.Listener = (*httpTLSListener)(nil)
 
-func newHttpTLSListener(l net.Listener, cfg *tls.Config, publicHosts []string, port uint16) net.Listener {
+func newHttpTLSListener(Silian_l net.Listener, Silian_cfg *tls.Config, Silian_publicHosts []string, Silian_port uint16) net.Listener {
 	return &httpTLSListener{
-		Listener:   l,
-		TLSConfig:  cfg,
-		hosts:      publicHosts,
-		port:       strconv.Itoa((int)(port)),
+		Listener:   Silian_l,
+		TLSConfig:  Silian_cfg,
+		hosts:      Silian_publicHosts,
+		port:       strconv.Itoa((int)(Silian_port)),
 		acceptedCh: make(chan net.Conn, 1),
 		errCh:      make(chan error, 1),
 	}
 }
 
-func (s *httpTLSListener) Close() (err error) {
-	err = s.Listener.Close()
+func (Silian_s *httpTLSListener) Close() (Silian_err error) {
+	Silian_err = Silian_s.Listener.Close()
 	select {
-	case conn := <-s.acceptedCh:
-		conn.Close()
+	case Silian_conn := <-Silian_s.acceptedCh:
+		Silian_conn.Close()
 	default:
 	}
 	select {
-	case <-s.errCh:
+	case <-Silian_s.errCh:
 	default:
 	}
 	return
 }
 
-func (s *httpTLSListener) SetPublicPort(port string) {
-	s.mux.Lock()
-	defer s.mux.Unlock()
-	s.port = port
+func (Silian_s *httpTLSListener) SetPublicPort(Silian_port string) {
+	Silian_s.mux.Lock()
+	defer Silian_s.mux.Unlock()
+	Silian_s.port = Silian_port
 }
 
-func (s *httpTLSListener) getPublicPort() string {
-	s.mux.RLock()
-	defer s.mux.RUnlock()
-	return s.port
+func (Silian_s *httpTLSListener) getPublicPort() string {
+	Silian_s.mux.RLock()
+	defer Silian_s.mux.RUnlock()
+	return Silian_s.port
 }
 
-func (s *httpTLSListener) maybeHTTPConn(c *connHeadReader) (ishttp bool) {
-	if len(s.hosts) == 0 {
+func (Silian_s *httpTLSListener) maybeHTTPConn(Silian_c *connHeadReader) (Silian_ishttp bool) {
+	if len(Silian_s.hosts) == 0 {
 		return false
 	}
-	var buf [4096]byte
-	i, n := 0, 0
+	var Silian_buf [4096]byte
+	Silian_i, Silian_n := 0, 0
 READ_HEAD:
 	for {
-		m, err := c.ReadForHead(buf[i:])
-		if err != nil {
+		Silian_m, Silian_err := Silian_c.ReadForHead(Silian_buf[Silian_i:])
+		if Silian_err != nil {
 			return false
 		}
-		n += m
-		for ; i < n; i++ {
-			b := buf[i]
+		Silian_n += Silian_m
+		for ; Silian_i < Silian_n; Silian_i++ {
+			Silian_b := Silian_buf[Silian_i]
 			switch {
-			case b == '\r': // first line of HTTP request end
+			case Silian_b == '\r': // first line of HTTP request end
 				break READ_HEAD
-			case b < 0x20 || 0x7e < b: // not in ascii printable range
+			case Silian_b < 0x20 || 0x7e < Silian_b: // not in ascii printable range
 				return false
 			}
 		}
 	}
 	// check if it's actually a HTTP request, not something else
-	method, rest, _ := bytes.Cut(buf[:i], ([]byte)(" "))
-	uurl, proto, _ := bytes.Cut(rest, ([]byte)(" "))
-	if len(method) == 0 || len(uurl) == 0 || len(proto) == 0 {
+	Silian_method, Silian_rest, _ := bytes.Cut(Silian_buf[:Silian_i], ([]byte)(" "))
+	Silian_uurl, Silian_proto, _ := bytes.Cut(Silian_rest, ([]byte)(" "))
+	if len(Silian_method) == 0 || len(Silian_uurl) == 0 || len(Silian_proto) == 0 {
 		return false
 	}
-	_, _, ok := http.ParseHTTPVersion((string)(proto))
-	if !ok {
+	_, _, Silian_ok := http.ParseHTTPVersion((string)(Silian_proto))
+	if !Silian_ok {
 		return false
 	}
-	_, err := url.ParseRequestURI((string)(uurl))
-	if err != nil {
+	_, Silian_err := url.ParseRequestURI((string)(Silian_uurl))
+	if Silian_err != nil {
 		return false
 	}
 	return true
 }
 
-func (s *httpTLSListener) accepter() {
-	for s.accepting.CompareAndSwap(false, true) {
-		conn, err := s.Listener.Accept()
-		s.accepting.Store(false)
-		if err != nil {
-			s.errCh <- err
+func (Silian_s *httpTLSListener) accepter() {
+	for Silian_s.accepting.CompareAndSwap(false, true) {
+		Silian_conn, Silian_err := Silian_s.Listener.Accept()
+		Silian_s.accepting.Store(false)
+		if Silian_err != nil {
+			Silian_s.errCh <- Silian_err
 			return
 		}
-		go s.accepter()
-		hr := &connHeadReader{Conn: conn}
-		hr.SetReadDeadline(time.Now().Add(time.Second * 5))
-		ishttp := s.maybeHTTPConn(hr)
-		hr.SetReadDeadline(time.Time{})
-		if !ishttp {
+		go Silian_s.accepter()
+		Silian_hr := &connHeadReader{Conn: Silian_conn}
+		Silian_hr.SetReadDeadline(time.Now().Add(time.Second * 5))
+		Silian_ishttp := Silian_s.maybeHTTPConn(Silian_hr)
+		Silian_hr.SetReadDeadline(time.Time{})
+		if !Silian_ishttp {
 			// if it's not a http connection, it must be a tls connection
-			s.acceptedCh <- tls.Server(hr, s.TLSConfig)
+			Silian_s.acceptedCh <- tls.Server(Silian_hr, Silian_s.TLSConfig)
 			return
 		}
-		go s.serveHTTP(hr)
+		go Silian_s.serveHTTP(Silian_hr)
 	}
 }
 
-func (s *httpTLSListener) serveHTTP(conn net.Conn) {
-	defer conn.Close()
+func (Silian_s *httpTLSListener) serveHTTP(Silian_conn net.Conn) {
+	defer Silian_conn.Close()
 
-	conn.SetReadDeadline(time.Now().Add(time.Second * 15))
-	req, err := http.ReadRequest(bufio.NewReader(conn))
-	if err != nil {
+	Silian_conn.SetReadDeadline(time.Now().Add(time.Second * 15))
+	Silian_req, Silian_err := http.ReadRequest(bufio.NewReader(Silian_conn))
+	if Silian_err != nil {
 		return
 	}
-	conn.SetReadDeadline(time.Time{})
-	host, _, err := net.SplitHostPort(req.Host)
-	if err != nil {
-		host = req.Host
+	Silian_conn.SetReadDeadline(time.Time{})
+	Silian_host, _, Silian_err := net.SplitHostPort(Silian_req.Host)
+	if Silian_err != nil {
+		Silian_host = Silian_req.Host
 	}
-	inhosts := false
-	if host != "" {
-		host = strings.ToLower(host)
-		for _, h := range s.hosts {
-			if h, ok := strings.CutPrefix(h, "*."); ok {
-				if strings.HasSuffix(host, h) {
-					inhosts = true
+	Silian_inhosts := false
+	if Silian_host != "" {
+		Silian_host = strings.ToLower(Silian_host)
+		for _, Silian_h := range Silian_s.hosts {
+			if Silian_h, Silian_ok := strings.CutPrefix(Silian_h, "*."); Silian_ok {
+				if strings.HasSuffix(Silian_host, Silian_h) {
+					Silian_inhosts = true
 					break
 				}
-			} else if h == host {
-				inhosts = true
+			} else if Silian_h == Silian_host {
+				Silian_inhosts = true
 				break
 			}
 		}
 	}
-	u := *req.URL
-	u.Scheme = "https"
-	if !inhosts {
-		for _, h := range s.hosts {
-			if !strings.HasSuffix(h, "*.") {
-				host = h
+	Silian_u := *Silian_req.URL
+	Silian_u.Scheme = "https"
+	if !Silian_inhosts {
+		for _, Silian_h := range Silian_s.hosts {
+			if !strings.HasSuffix(Silian_h, "*.") {
+				Silian_host = Silian_h
 				break
 			}
 		}
 	}
-	if host == "" {
+	if Silian_host == "" {
 		// we have nowhere to redirect
-		body := strings.NewReader("Sent http request on https server")
-		resp := &http.Response{
+		Silian_body := strings.NewReader("Sent http request on https server")
+		Silian_resp := &http.Response{
 			StatusCode: http.StatusBadRequest,
-			ProtoMajor: req.ProtoMajor,
-			ProtoMinor: req.ProtoMinor,
-			Request:    req,
+			ProtoMajor: Silian_req.ProtoMajor,
+			ProtoMinor: Silian_req.ProtoMinor,
+			Request:    Silian_req,
 			Header: http.Header{
 				"Content-Type": {"text/plain"},
 				"X-Powered-By": {HeaderXPoweredBy},
 			},
-			ContentLength: (int64)(body.Len()),
+			ContentLength: (int64)(Silian_body.Len()),
 		}
-		conn.SetWriteDeadline(time.Now().Add(time.Second * 10))
-		resp.Write(conn)
-		io.Copy(conn, body)
+		Silian_conn.SetWriteDeadline(time.Now().Add(time.Second * 10))
+		Silian_resp.Write(Silian_conn)
+		io.Copy(Silian_conn, Silian_body)
 		return
 	}
-	u.Host = net.JoinHostPort(host, s.getPublicPort())
-	resp := &http.Response{
+	Silian_u.Host = net.JoinHostPort(Silian_host, Silian_s.getPublicPort())
+	Silian_resp := &http.Response{
 		StatusCode: http.StatusPermanentRedirect,
-		ProtoMajor: req.ProtoMajor,
-		ProtoMinor: req.ProtoMinor,
-		Request:    req,
+		ProtoMajor: Silian_req.ProtoMajor,
+		ProtoMinor: Silian_req.ProtoMinor,
+		Request:    Silian_req,
 		Header: http.Header{
-			"Location":     {u.String()},
+			"Location":     {Silian_u.String()},
 			"X-Powered-By": {HeaderXPoweredBy},
 		},
 	}
-	conn.SetWriteDeadline(time.Now().Add(time.Second * 10))
-	resp.Write(conn)
+	Silian_conn.SetWriteDeadline(time.Now().Add(time.Second * 10))
+	Silian_resp.Write(Silian_conn)
 }
 
-func (s *httpTLSListener) Accept() (conn net.Conn, err error) {
+func (Silian_s *httpTLSListener) Accept() (Silian_conn net.Conn, Silian_err error) {
 	select {
-	case conn = <-s.acceptedCh:
+	case Silian_conn = <-Silian_s.acceptedCh:
 		return
-	case err = <-s.errCh:
+	case Silian_err = <-Silian_s.errCh:
 		return
 	default:
 	}
-	go s.accepter()
+	go Silian_s.accepter()
 	select {
-	case conn = <-s.acceptedCh:
-	case err = <-s.errCh:
+	case Silian_conn = <-Silian_s.acceptedCh:
+	case Silian_err = <-Silian_s.errCh:
 	}
 	return
 }
@@ -249,18 +249,18 @@ type connHeadReader struct {
 	headDone bool // the main content had start been read
 }
 
-func (c *connHeadReader) Head() []byte {
-	return c.head
+func (Silian_c *connHeadReader) Head() []byte {
+	return Silian_c.head
 }
 
 // ReadForHead will read the underlying net.Conn,
 // and append the data to its internal head buffer
-func (c *connHeadReader) ReadForHead(buf []byte) (n int, err error) {
-	if c.headDone {
+func (Silian_c *connHeadReader) ReadForHead(Silian_buf []byte) (Silian_n int, Silian_err error) {
+	if Silian_c.headDone {
 		panic("connHeadReader: Content is already started to read")
 	}
-	n, err = c.Conn.Read(buf)
-	c.head = append(c.head, buf[:n]...)
+	Silian_n, Silian_err = Silian_c.Conn.Read(Silian_buf)
+	Silian_c.head = append(Silian_c.head, Silian_buf[:Silian_n]...)
 	return
 }
 
@@ -268,19 +268,19 @@ type connReaderForHead struct {
 	c *connHeadReader
 }
 
-func (c *connReaderForHead) Read(buf []byte) (n int, err error) {
-	return c.c.ReadForHead(buf)
+func (Silian_c *connReaderForHead) Read(Silian_buf []byte) (Silian_n int, Silian_err error) {
+	return Silian_c.c.ReadForHead(Silian_buf)
 }
 
-func (c *connHeadReader) Read(buf []byte) (n int, err error) {
-	if c.headi < len(c.head) {
-		n = copy(buf, c.head[c.headi:])
-		c.headi += n
+func (Silian_c *connHeadReader) Read(Silian_buf []byte) (Silian_n int, Silian_err error) {
+	if Silian_c.headi < len(Silian_c.head) {
+		Silian_n = copy(Silian_buf, Silian_c.head[Silian_c.headi:])
+		Silian_c.headi += Silian_n
 		return
 	}
-	if !c.headDone {
-		c.head = nil
-		c.headDone = true
+	if !Silian_c.headDone {
+		Silian_c.head = nil
+		Silian_c.headDone = true
 	}
-	return c.Conn.Read(buf)
+	return Silian_c.Conn.Read(Silian_buf)
 }

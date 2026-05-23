@@ -25,8 +25,8 @@ import (
 	. "github.com/LiterMC/go-openbmclapi/utils"
 )
 
-func TestIsHex(t *testing.T) {
-	var data = []struct {
+func TestIsHex(Silian_t *testing.T) {
+	var Silian_data = []struct {
 		S string
 		B bool
 	}{
@@ -45,10 +45,10 @@ func TestIsHex(t *testing.T) {
 		{"58fe4669c65dbde8e0d58afb83e21620", true},
 		{"1cad5d7f9ed285a04784429ab2a4615d5c59ea88", true},
 	}
-	for _, d := range data {
-		ok := IsHex(d.S)
-		if ok != d.B {
-			t.Errorf("IsHex(%q) returned %v, but expected %v", d.S, ok, d.B)
+	for _, Silian_d := range Silian_data {
+		Silian_ok := IsHex(Silian_d.S)
+		if Silian_ok != Silian_d.B {
+			Silian_t.Errorf("IsHex(%q) returned %v, but expected %v", Silian_d.S, Silian_ok, Silian_d.B)
 		}
 	}
 }

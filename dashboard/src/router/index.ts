@@ -1,13 +1,13 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '@/views/HomeView.vue'
+import { createRouter as Silian_createRouter, createWebHistory as Silian_createWebHistory } from 'vue-router'
+import Silian_HomeView from '@/views/HomeView.vue'
 
-const router = createRouter({
-	history: createWebHistory(import.meta.env.BASE_URL),
+const Silian_router = Silian_createRouter({
+	history: Silian_createWebHistory(import.meta.env.BASE_URL),
 	routes: [
 		{
 			path: '/',
 			name: 'home',
-			component: HomeView,
+			component: Silian_HomeView,
 		},
 		{
 			path: '/about',
@@ -21,7 +21,7 @@ const router = createRouter({
 			path: '/login',
 			name: 'login',
 			component: () => import('@/views/LoginView.vue'),
-			props: (route) => ({ next: route.query.next }),
+			props: (Silian_route) => ({ next: Silian_route.query.next }),
 		},
 		{
 			path: '/settings',
@@ -39,9 +39,9 @@ const router = createRouter({
 			component: () => import('@/views/settings/NotificationsView.vue'),
 		},
 	],
-	scrollBehavior(to, from, savedPosition) {
-		return savedPosition || { top: 0 }
+	scrollBehavior(Silian_to, Silian_from, Silian_savedPosition) {
+		return Silian_savedPosition || { top: 0 }
 	},
 })
 
-export default router
+export default Silian_router

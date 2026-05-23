@@ -90,395 +90,395 @@ type SqlDB struct {
 
 var _ DB = (*SqlDB)(nil)
 
-func NewSqlDB(driverName string, dataSourceName string) (db *SqlDB, err error) {
-	ddb, err := sql.Open(driverName, dataSourceName)
-	if err != nil {
+func NewSqlDB(Silian_driverName string, Silian_dataSourceName string) (Silian_db *SqlDB, Silian_err error) {
+	Silian_ddb, Silian_err := sql.Open(Silian_driverName, Silian_dataSourceName)
+	if Silian_err != nil {
 		return
 	}
-	ddb.SetConnMaxLifetime(time.Minute * 3)
-	ddb.SetMaxOpenConns(16)
-	ddb.SetMaxIdleConns(16)
+	Silian_ddb.SetConnMaxLifetime(time.Minute * 3)
+	Silian_ddb.SetMaxOpenConns(16)
+	Silian_ddb.SetMaxIdleConns(16)
 
-	db = &SqlDB{
-		driverName: driverName,
-		db:         ddb,
+	Silian_db = &SqlDB{
+		driverName: Silian_driverName,
+		db:         Silian_ddb,
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	if err = db.setup(ctx); err != nil {
-		return
-	}
-	return
-}
-
-func (db *SqlDB) setup(ctx context.Context) (err error) {
-	if err = db.db.PingContext(ctx); err != nil {
-		return
-	}
-
-	if err = db.setupJTI(ctx); err != nil {
-		return
-	}
-
-	if err = db.setupFileRecords(ctx); err != nil {
-		return
-	}
-
-	if err = db.setupSubscribe(ctx); err != nil {
-		return
-	}
-
-	if err = db.setupEmailSubscriptions(ctx); err != nil {
-		return
-	}
-
-	if err = db.setupWebhooks(ctx); err != nil {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer Silian_cancel()
+	if Silian_err = Silian_db.setup(Silian_ctx); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) Cleanup() (err error) {
-	db.jtiCleaner.Stop()
-	db.db.Close()
+func (Silian_db *SqlDB) setup(Silian_ctx context.Context) (Silian_err error) {
+	if Silian_err = Silian_db.db.PingContext(Silian_ctx); Silian_err != nil {
+		return
+	}
+
+	if Silian_err = Silian_db.setupJTI(Silian_ctx); Silian_err != nil {
+		return
+	}
+
+	if Silian_err = Silian_db.setupFileRecords(Silian_ctx); Silian_err != nil {
+		return
+	}
+
+	if Silian_err = Silian_db.setupSubscribe(Silian_ctx); Silian_err != nil {
+		return
+	}
+
+	if Silian_err = Silian_db.setupEmailSubscriptions(Silian_ctx); Silian_err != nil {
+		return
+	}
+
+	if Silian_err = Silian_db.setupWebhooks(Silian_ctx); Silian_err != nil {
+		return
+	}
 	return
 }
 
-func (db *SqlDB) setupJTI(ctx context.Context) (err error) {
-	switch db.driverName {
+func (Silian_db *SqlDB) Cleanup() (Silian_err error) {
+	Silian_db.jtiCleaner.Stop()
+	Silian_db.db.Close()
+	return
+}
+
+func (Silian_db *SqlDB) setupJTI(Silian_ctx context.Context) (Silian_err error) {
+	switch Silian_db.driverName {
 	case "sqlite", "mysql":
-		err = db.setupJTIQuestionMark(ctx)
+		Silian_err = Silian_db.setupJTIQuestionMark(Silian_ctx)
 	case "postgres":
-		err = db.setupJTIDollarMark(ctx)
+		Silian_err = Silian_db.setupJTIDollarMark(Silian_ctx)
 	default:
-		panic("Unknown sql drive " + db.driverName)
+		panic("Unknown sql drive " + Silian_db.driverName)
 	}
-	if err != nil {
+	if Silian_err != nil {
 		return
 	}
 
-	db.jtiCleaner = time.NewTicker(time.Minute * 10)
-	go func(ticker *time.Ticker, cleanStmt *sql.Stmt) {
-		defer cleanStmt.Close()
-		for range ticker.C {
+	Silian_db.jtiCleaner = time.NewTicker(time.Minute * 10)
+	go func(Silian_ticker *time.Ticker, Silian_cleanStmt *sql.Stmt) {
+		defer Silian_cleanStmt.Close()
+		for range Silian_ticker.C {
 			log.Debugf("Starts to clean expired tokens")
-			tctx, cancel := context.WithTimeout(ctx, time.Second*15)
-			_, err := cleanStmt.ExecContext(tctx)
-			cancel()
-			if err != nil {
-				log.Errorf("Error when cleaning expired tokens: %v", err)
+			Silian_tctx, Silian_cancel := context.WithTimeout(Silian_ctx, time.Second*15)
+			_, Silian_err := Silian_cleanStmt.ExecContext(Silian_tctx)
+			Silian_cancel()
+			if Silian_err != nil {
+				log.Errorf("Error when cleaning expired tokens: %v", Silian_err)
 			}
 		}
-	}(db.jtiCleaner, db.jtiStmts.clean)
+	}(Silian_db.jtiCleaner, Silian_db.jtiStmts.clean)
 	return
 }
 
-func (db *SqlDB) setupJTIQuestionMark(ctx context.Context) (err error) {
-	const tableName = "`token_id`"
+func (Silian_db *SqlDB) setupJTIQuestionMark(Silian_ctx context.Context) (Silian_err error) {
+	const Silian_tableName = "`token_id`"
 
-	const createTable = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
+	const Silian_createTable = "CREATE TABLE IF NOT EXISTS " + Silian_tableName + " (" +
 		" `id` VARCHAR(127) NOT NULL," +
 		" `expire` TIMESTAMP NOT NULL," +
 		" PRIMARY KEY (`id`)" +
 		")"
-	if _, err = db.db.ExecContext(ctx, createTable); err != nil {
+	if _, Silian_err = Silian_db.db.ExecContext(Silian_ctx, Silian_createTable); Silian_err != nil {
 		return
 	}
 
-	const getSelectCmd = "SELECT 1 FROM " + tableName +
+	const Silian_getSelectCmd = "SELECT 1 FROM " + Silian_tableName +
 		" WHERE `id`=? AND `expire` > CURRENT_TIMESTAMP"
-	if db.jtiStmts.get, err = db.db.PrepareContext(ctx, getSelectCmd); err != nil {
+	if Silian_db.jtiStmts.get, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_getSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const addInsertCmd = "INSERT INTO " + tableName +
+	const Silian_addInsertCmd = "INSERT INTO " + Silian_tableName +
 		" (`id`,`expire`) VALUES" +
 		" (?,?)"
-	if db.jtiStmts.add, err = db.db.PrepareContext(ctx, addInsertCmd); err != nil {
+	if Silian_db.jtiStmts.add, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_addInsertCmd); Silian_err != nil {
 		return
 	}
 
-	const removeDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_removeDeleteCmd = "DELETE FROM " + Silian_tableName +
 		" WHERE `id`=?"
-	if db.jtiStmts.remove, err = db.db.PrepareContext(ctx, removeDeleteCmd); err != nil {
+	if Silian_db.jtiStmts.remove, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_removeDeleteCmd); Silian_err != nil {
 		return
 	}
 
-	const cleanDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_cleanDeleteCmd = "DELETE FROM " + Silian_tableName +
 		" WHERE `expire` < CURRENT_TIMESTAMP"
-	if db.jtiStmts.clean, err = db.db.PrepareContext(ctx, cleanDeleteCmd); err != nil {
+	if Silian_db.jtiStmts.clean, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_cleanDeleteCmd); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) setupJTIDollarMark(ctx context.Context) (err error) {
-	const tableName = "token_id"
+func (Silian_db *SqlDB) setupJTIDollarMark(Silian_ctx context.Context) (Silian_err error) {
+	const Silian_tableName = "token_id"
 
-	const createTable = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
+	const Silian_createTable = "CREATE TABLE IF NOT EXISTS " + Silian_tableName + " (" +
 		" id VARCHAR(127) NOT NULL," +
 		" expire TIMESTAMP NOT NULL," +
 		" PRIMARY KEY (id)" +
 		")"
-	if _, err = db.db.ExecContext(ctx, createTable); err != nil {
+	if _, Silian_err = Silian_db.db.ExecContext(Silian_ctx, Silian_createTable); Silian_err != nil {
 		return
 	}
 
-	const getSelectCmd = "SELECT 1 FROM " + tableName +
+	const Silian_getSelectCmd = "SELECT 1 FROM " + Silian_tableName +
 		" WHERE id=$1 AND expire > CURRENT_TIMESTAMP"
-	if db.jtiStmts.get, err = db.db.PrepareContext(ctx, getSelectCmd); err != nil {
+	if Silian_db.jtiStmts.get, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_getSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const addInsertCmd = "INSERT INTO " + tableName +
+	const Silian_addInsertCmd = "INSERT INTO " + Silian_tableName +
 		" (id,expire) VALUES" +
 		" ($1,$2)"
-	if db.jtiStmts.add, err = db.db.PrepareContext(ctx, addInsertCmd); err != nil {
+	if Silian_db.jtiStmts.add, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_addInsertCmd); Silian_err != nil {
 		return
 	}
 
-	const removeDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_removeDeleteCmd = "DELETE FROM " + Silian_tableName +
 		" WHERE id=$1"
-	if db.jtiStmts.remove, err = db.db.PrepareContext(ctx, removeDeleteCmd); err != nil {
+	if Silian_db.jtiStmts.remove, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_removeDeleteCmd); Silian_err != nil {
 		return
 	}
 
-	const cleanDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_cleanDeleteCmd = "DELETE FROM " + Silian_tableName +
 		" WHERE expire < CURRENT_TIMESTAMP"
-	if db.jtiStmts.clean, err = db.db.PrepareContext(ctx, cleanDeleteCmd); err != nil {
+	if Silian_db.jtiStmts.clean, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_cleanDeleteCmd); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) ValidJTI(jti string) (has bool, err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) ValidJTI(Silian_jti string) (Silian_has bool, Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	var has1 int
-	if err = db.jtiStmts.get.QueryRowContext(ctx, jti).Scan(&has1); err != nil {
+	var Silian_has1 int
+	if Silian_err = Silian_db.jtiStmts.get.QueryRowContext(Silian_ctx, Silian_jti).Scan(&Silian_has1); Silian_err != nil {
 		return
 	}
-	if has1 == 0 {
+	if Silian_has1 == 0 {
 		return false, nil
 	}
 	return true, nil
 }
 
-func (db *SqlDB) AddJTI(jti string, expire time.Time) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) AddJTI(Silian_jti string, Silian_expire time.Time) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if _, err = db.jtiStmts.add.ExecContext(ctx, jti, expire.UTC().Format("2006-01-02 15:04:05")); err != nil {
+	if _, Silian_err = Silian_db.jtiStmts.add.ExecContext(Silian_ctx, Silian_jti, Silian_expire.UTC().Format("2006-01-02 15:04:05")); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) RemoveJTI(jti string) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) RemoveJTI(Silian_jti string) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if _, err = db.jtiStmts.remove.ExecContext(ctx, jti); err != nil {
-		if err == sql.ErrNoRows {
-			err = ErrNotFound
+	if _, Silian_err = Silian_db.jtiStmts.remove.ExecContext(Silian_ctx, Silian_jti); Silian_err != nil {
+		if Silian_err == sql.ErrNoRows {
+			Silian_err = ErrNotFound
 		}
 		return
 	}
 	return
 }
 
-func (db *SqlDB) setupFileRecords(ctx context.Context) (err error) {
-	switch db.driverName {
+func (Silian_db *SqlDB) setupFileRecords(Silian_ctx context.Context) (Silian_err error) {
+	switch Silian_db.driverName {
 	case "sqlite", "mysql":
-		return db.setupFileRecordsQuestionMark(ctx)
+		return Silian_db.setupFileRecordsQuestionMark(Silian_ctx)
 	case "postgres":
-		return db.setupFileRecordsDollarMark(ctx)
+		return Silian_db.setupFileRecordsDollarMark(Silian_ctx)
 	default:
-		panic("Unknown sql drive " + db.driverName)
+		panic("Unknown sql drive " + Silian_db.driverName)
 	}
 }
 
-func (db *SqlDB) setupFileRecordsQuestionMark(ctx context.Context) (err error) {
-	const tableName = "`file_records`"
+func (Silian_db *SqlDB) setupFileRecordsQuestionMark(Silian_ctx context.Context) (Silian_err error) {
+	const Silian_tableName = "`file_records`"
 
-	const createTable = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
+	const Silian_createTable = "CREATE TABLE IF NOT EXISTS " + Silian_tableName + " (" +
 		" `path` VARCHAR(255) NOT NULL," +
 		" `hash` VARCHAR(255) NOT NULL," +
 		" `size` INTEGER NOT NULL," +
 		" PRIMARY KEY (`path`)" +
 		")"
-	if _, err = db.db.ExecContext(ctx, createTable); err != nil {
+	if _, Silian_err = Silian_db.db.ExecContext(Silian_ctx, Silian_createTable); Silian_err != nil {
 		return
 	}
 
-	const getSelectCmd = "SELECT `hash`,`size` FROM " + tableName +
+	const Silian_getSelectCmd = "SELECT `hash`,`size` FROM " + Silian_tableName +
 		" WHERE `path`=?"
-	if db.fileRecordStmts.get, err = db.db.PrepareContext(ctx, getSelectCmd); err != nil {
+	if Silian_db.fileRecordStmts.get, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_getSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const hasSelectCmd = "SELECT 1 FROM " + tableName +
+	const Silian_hasSelectCmd = "SELECT 1 FROM " + Silian_tableName +
 		" WHERE `path`=?"
-	if db.fileRecordStmts.has, err = db.db.PrepareContext(ctx, hasSelectCmd); err != nil {
+	if Silian_db.fileRecordStmts.has, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_hasSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const setInsertCmd = "INSERT INTO " + tableName +
+	const Silian_setInsertCmd = "INSERT INTO " + Silian_tableName +
 		" (`path`,`hash`,`size`) VALUES" +
 		" (?,?,?)"
-	const setUpdateCmd = "UPDATE " + tableName + " SET" +
+	const Silian_setUpdateCmd = "UPDATE " + Silian_tableName + " SET" +
 		" `hash`=?, `size`=?" +
 		" WHERE `path`=?"
-	if db.fileRecordStmts.setInsert, err = db.db.PrepareContext(ctx, setInsertCmd); err != nil {
+	if Silian_db.fileRecordStmts.setInsert, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setInsertCmd); Silian_err != nil {
 		return
 	}
-	if db.fileRecordStmts.setUpdate, err = db.db.PrepareContext(ctx, setUpdateCmd); err != nil {
+	if Silian_db.fileRecordStmts.setUpdate, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setUpdateCmd); Silian_err != nil {
 		return
 	}
 
-	const removeDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_removeDeleteCmd = "DELETE FROM " + Silian_tableName +
 		" WHERE `path`=?"
-	if db.fileRecordStmts.remove, err = db.db.PrepareContext(ctx, removeDeleteCmd); err != nil {
+	if Silian_db.fileRecordStmts.remove, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_removeDeleteCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachSelectCmd = "SELECT `path`,`hash`,`size` FROM " + tableName
-	if db.fileRecordStmts.forEach, err = db.db.PrepareContext(ctx, forEachSelectCmd); err != nil {
+	const Silian_forEachSelectCmd = "SELECT `path`,`hash`,`size` FROM " + Silian_tableName
+	if Silian_db.fileRecordStmts.forEach, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachSelectCmd); Silian_err != nil {
 		return
 	}
-	return err
+	return Silian_err
 }
 
-func (db *SqlDB) setupFileRecordsDollarMark(ctx context.Context) (err error) {
-	const tableName = "file_records"
+func (Silian_db *SqlDB) setupFileRecordsDollarMark(Silian_ctx context.Context) (Silian_err error) {
+	const Silian_tableName = "file_records"
 
-	const createTable = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
+	const Silian_createTable = "CREATE TABLE IF NOT EXISTS " + Silian_tableName + " (" +
 		" path VARCHAR(255) NOT NULL," +
 		" hash VARCHAR(255) NOT NULL," +
 		" size INTEGER NOT NULL," +
 		" PRIMARY KEY (path)" +
 		")"
-	if _, err = db.db.ExecContext(ctx, createTable); err != nil {
+	if _, Silian_err = Silian_db.db.ExecContext(Silian_ctx, Silian_createTable); Silian_err != nil {
 		return
 	}
 
-	const getSelectCmd = "SELECT hash,size FROM " + tableName +
+	const Silian_getSelectCmd = "SELECT hash,size FROM " + Silian_tableName +
 		" WHERE path=$1"
-	if db.fileRecordStmts.get, err = db.db.PrepareContext(ctx, getSelectCmd); err != nil {
+	if Silian_db.fileRecordStmts.get, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_getSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const hasSelectCmd = "SELECT 1 FROM " + tableName +
+	const Silian_hasSelectCmd = "SELECT 1 FROM " + Silian_tableName +
 		" WHERE path=$1"
-	if db.fileRecordStmts.has, err = db.db.PrepareContext(ctx, hasSelectCmd); err != nil {
+	if Silian_db.fileRecordStmts.has, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_hasSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const setInsertCmd = "INSERT INTO " + tableName +
+	const Silian_setInsertCmd = "INSERT INTO " + Silian_tableName +
 		" (path,hash,size) VALUES" +
 		" ($1,$2,$3)"
-	const setUpdateCmd = "UPDATE " + tableName + " SET" +
+	const Silian_setUpdateCmd = "UPDATE " + Silian_tableName + " SET" +
 		" hash=$1, size=$2" +
 		" WHERE path=$3"
-	if db.fileRecordStmts.setInsert, err = db.db.PrepareContext(ctx, setInsertCmd); err != nil {
+	if Silian_db.fileRecordStmts.setInsert, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setInsertCmd); Silian_err != nil {
 		return
 	}
-	if db.fileRecordStmts.setUpdate, err = db.db.PrepareContext(ctx, setUpdateCmd); err != nil {
+	if Silian_db.fileRecordStmts.setUpdate, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setUpdateCmd); Silian_err != nil {
 		return
 	}
 
-	const removeDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_removeDeleteCmd = "DELETE FROM " + Silian_tableName +
 		" WHERE path=$1"
-	if db.fileRecordStmts.remove, err = db.db.PrepareContext(ctx, removeDeleteCmd); err != nil {
+	if Silian_db.fileRecordStmts.remove, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_removeDeleteCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachSelectCmd = "SELECT path,hash,size FROM " + tableName
-	if db.fileRecordStmts.forEach, err = db.db.PrepareContext(ctx, forEachSelectCmd); err != nil {
+	const Silian_forEachSelectCmd = "SELECT path,hash,size FROM " + Silian_tableName
+	if Silian_db.fileRecordStmts.forEach, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachSelectCmd); Silian_err != nil {
 		return
 	}
-	return err
+	return Silian_err
 }
 
-func (db *SqlDB) GetFileRecord(path string) (rec *FileRecord, err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) GetFileRecord(Silian_path string) (Silian_rec *FileRecord, Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	rec = new(FileRecord)
-	rec.Path = path
-	if err = db.fileRecordStmts.get.QueryRowContext(ctx, &rec.Path).Scan(&rec.Hash, &rec.Size); err != nil {
-		if err == sql.ErrNoRows {
-			err = ErrNotFound
+	Silian_rec = new(FileRecord)
+	Silian_rec.Path = Silian_path
+	if Silian_err = Silian_db.fileRecordStmts.get.QueryRowContext(Silian_ctx, &Silian_rec.Path).Scan(&Silian_rec.Hash, &Silian_rec.Size); Silian_err != nil {
+		if Silian_err == sql.ErrNoRows {
+			Silian_err = ErrNotFound
 		}
 		return
 	}
 	return
 }
 
-func (db *SqlDB) SetFileRecord(rec FileRecord) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) SetFileRecord(Silian_rec FileRecord) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if _, err = db.fileRecordStmts.setUpdate.ExecContext(ctx, &rec.Hash, &rec.Size, &rec.Path); err != nil {
-		if _, er := db.fileRecordStmts.setInsert.ExecContext(ctx, &rec.Path, &rec.Hash, &rec.Size); er != nil {
-			return errors.Join(err, er)
+	if _, Silian_err = Silian_db.fileRecordStmts.setUpdate.ExecContext(Silian_ctx, &Silian_rec.Hash, &Silian_rec.Size, &Silian_rec.Path); Silian_err != nil {
+		if _, Silian_er := Silian_db.fileRecordStmts.setInsert.ExecContext(Silian_ctx, &Silian_rec.Path, &Silian_rec.Hash, &Silian_rec.Size); Silian_er != nil {
+			return errors.Join(Silian_err, Silian_er)
 		}
 	}
 	return
 }
 
-func (db *SqlDB) RemoveFileRecord(path string) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) RemoveFileRecord(Silian_path string) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if _, err = db.fileRecordStmts.remove.ExecContext(ctx, path); err != nil {
-		if err == sql.ErrNoRows {
-			err = ErrNotFound
+	if _, Silian_err = Silian_db.fileRecordStmts.remove.ExecContext(Silian_ctx, Silian_path); Silian_err != nil {
+		if Silian_err == sql.ErrNoRows {
+			Silian_err = ErrNotFound
 		}
 		return
 	}
 	return
 }
 
-func (db *SqlDB) ForEachFileRecord(cb func(*FileRecord) error) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) ForEachFileRecord(Silian_cb func(*FileRecord) error) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer Silian_cancel()
 
-	var rows *sql.Rows
-	if rows, err = db.fileRecordStmts.remove.QueryContext(ctx); err != nil {
+	var Silian_rows *sql.Rows
+	if Silian_rows, Silian_err = Silian_db.fileRecordStmts.remove.QueryContext(Silian_ctx); Silian_err != nil {
 		return
 	}
-	defer rows.Close()
-	var rec FileRecord
-	for rows.Next() {
-		if err = rows.Scan(&rec.Path, &rec.Hash, &rec.Size); err != nil {
+	defer Silian_rows.Close()
+	var Silian_rec FileRecord
+	for Silian_rows.Next() {
+		if Silian_err = Silian_rows.Scan(&Silian_rec.Path, &Silian_rec.Hash, &Silian_rec.Size); Silian_err != nil {
 			return
 		}
-		cb(&rec)
+		Silian_cb(&Silian_rec)
 	}
-	if err = rows.Err(); err != nil {
+	if Silian_err = Silian_rows.Err(); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) setupSubscribe(ctx context.Context) (err error) {
-	switch db.driverName {
+func (Silian_db *SqlDB) setupSubscribe(Silian_ctx context.Context) (Silian_err error) {
+	switch Silian_db.driverName {
 	case "sqlite", "mysql":
-		return db.setupSubscribeQuestionMark(ctx)
+		return Silian_db.setupSubscribeQuestionMark(Silian_ctx)
 	case "postgres":
-		return db.setupSubscribeDollarMark(ctx)
+		return Silian_db.setupSubscribeDollarMark(Silian_ctx)
 	default:
-		panic("Unknown sql drive " + db.driverName)
+		panic("Unknown sql drive " + Silian_db.driverName)
 	}
 }
 
-func (db *SqlDB) setupSubscribeQuestionMark(ctx context.Context) (err error) {
-	const tableName = "`subscribes`"
+func (Silian_db *SqlDB) setupSubscribeQuestionMark(Silian_ctx context.Context) (Silian_err error) {
+	const Silian_tableName = "`subscribes`"
 
-	const createTable = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
+	const Silian_createTable = "CREATE TABLE IF NOT EXISTS " + Silian_tableName + " (" +
 		" `user` VARCHAR(127) NOT NULL," +
 		" `client` VARCHAR(127) NOT NULL," +
 		" `endpoint` VARCHAR(255) NOT NULL," +
@@ -488,66 +488,66 @@ func (db *SqlDB) setupSubscribeQuestionMark(ctx context.Context) (err error) {
 		" `last_reported` TIMESTAMP DEFAULT NULL," +
 		" PRIMARY KEY (`user`,`client`)" +
 		")"
-	if _, err = db.db.ExecContext(ctx, createTable); err != nil {
+	if _, Silian_err = Silian_db.db.ExecContext(Silian_ctx, Silian_createTable); Silian_err != nil {
 		return
 	}
-	db.db.ExecContext(ctx, "ALTER TABLE "+tableName+" ADD `report_at` CHAR(5) DEFAULT '00:00' NOT NULL")
-	db.db.ExecContext(ctx, "ALTER TABLE "+tableName+" ADD `last_reported` TIMESTAMP DEFAULT NULL")
+	Silian_db.db.ExecContext(Silian_ctx, "ALTER TABLE "+Silian_tableName+" ADD `report_at` CHAR(5) DEFAULT '00:00' NOT NULL")
+	Silian_db.db.ExecContext(Silian_ctx, "ALTER TABLE "+Silian_tableName+" ADD `last_reported` TIMESTAMP DEFAULT NULL")
 
-	const getSelectCmd = "SELECT `endpoint`,`keys`,`scopes`,`report_at` FROM " + tableName +
+	const Silian_getSelectCmd = "SELECT `endpoint`,`keys`,`scopes`,`report_at` FROM " + Silian_tableName +
 		" WHERE `user`=? AND `client`=?"
-	if db.subscribeStmts.get, err = db.db.PrepareContext(ctx, getSelectCmd); err != nil {
+	if Silian_db.subscribeStmts.get, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_getSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const hasSelectCmd = "SELECT 1 FROM " + tableName +
+	const Silian_hasSelectCmd = "SELECT 1 FROM " + Silian_tableName +
 		" WHERE `user`=? AND `client`=?"
-	if db.subscribeStmts.has, err = db.db.PrepareContext(ctx, hasSelectCmd); err != nil {
+	if Silian_db.subscribeStmts.has, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_hasSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const setInsertCmd = "INSERT INTO " + tableName +
+	const Silian_setInsertCmd = "INSERT INTO " + Silian_tableName +
 		" (`user`,`client`,`endpoint`,`keys`,`scopes`,`report_at`) VALUES" +
 		" (?,?,?,?,?,?)"
-	const setUpdateCmd = "UPDATE " + tableName + " SET" +
+	const Silian_setUpdateCmd = "UPDATE " + Silian_tableName + " SET" +
 		" `endpoint`=?, `keys`=?, `scopes`=?, `report_at`=?" +
 		" WHERE `user`=? AND `client`=?"
-	const setUpdateScopesOnlyCmd = "UPDATE " + tableName + " SET" +
+	const Silian_setUpdateScopesOnlyCmd = "UPDATE " + Silian_tableName + " SET" +
 		" `scopes`=?, `report_at`=?" +
 		" WHERE `user`=? AND `client`=?"
-	const setUpdateLastReportOnlyCmd = "UPDATE " + tableName + " SET" +
+	const Silian_setUpdateLastReportOnlyCmd = "UPDATE " + Silian_tableName + " SET" +
 		" `last_reported`=?" +
 		" WHERE `user`=? AND `client`=?"
-	if db.subscribeStmts.setInsert, err = db.db.PrepareContext(ctx, setInsertCmd); err != nil {
+	if Silian_db.subscribeStmts.setInsert, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setInsertCmd); Silian_err != nil {
 		return
 	}
-	if db.subscribeStmts.setUpdate, err = db.db.PrepareContext(ctx, setUpdateCmd); err != nil {
+	if Silian_db.subscribeStmts.setUpdate, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setUpdateCmd); Silian_err != nil {
 		return
 	}
-	if db.subscribeStmts.setUpdateScopesOnly, err = db.db.PrepareContext(ctx, setUpdateScopesOnlyCmd); err != nil {
+	if Silian_db.subscribeStmts.setUpdateScopesOnly, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setUpdateScopesOnlyCmd); Silian_err != nil {
 		return
 	}
-	if db.subscribeStmts.setUpdateLastReportOnly, err = db.db.PrepareContext(ctx, setUpdateLastReportOnlyCmd); err != nil {
+	if Silian_db.subscribeStmts.setUpdateLastReportOnly, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setUpdateLastReportOnlyCmd); Silian_err != nil {
 		return
 	}
 
-	const removeDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_removeDeleteCmd = "DELETE FROM " + Silian_tableName +
 		" WHERE `user`=? AND `client`=?"
-	if db.subscribeStmts.remove, err = db.db.PrepareContext(ctx, removeDeleteCmd); err != nil {
+	if Silian_db.subscribeStmts.remove, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_removeDeleteCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachSelectCmd = "SELECT `user`,`client`,`endpoint`,`keys`,`scopes`,`report_at`,`last_reported` FROM " + tableName
-	if db.subscribeStmts.forEach, err = db.db.PrepareContext(ctx, forEachSelectCmd); err != nil {
+	const Silian_forEachSelectCmd = "SELECT `user`,`client`,`endpoint`,`keys`,`scopes`,`report_at`,`last_reported` FROM " + Silian_tableName
+	if Silian_db.subscribeStmts.forEach, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachSelectCmd); Silian_err != nil {
 		return
 	}
-	return err
+	return Silian_err
 }
 
-func (db *SqlDB) setupSubscribeDollarMark(ctx context.Context) (err error) {
-	const tableName = "subscribes"
+func (Silian_db *SqlDB) setupSubscribeDollarMark(Silian_ctx context.Context) (Silian_err error) {
+	const Silian_tableName = "subscribes"
 
-	const createTable = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
+	const Silian_createTable = "CREATE TABLE IF NOT EXISTS " + Silian_tableName + " (" +
 		` "user" VARCHAR(127) NOT NULL,` +
 		" client VARCHAR(127) NOT NULL," +
 		" endpoint VARCHAR(255) NOT NULL," +
@@ -557,446 +557,446 @@ func (db *SqlDB) setupSubscribeDollarMark(ctx context.Context) (err error) {
 		" last_reported TIMESTAMP DEFAULT NULL," +
 		` PRIMARY KEY ("user",client)` +
 		")"
-	if _, err = db.db.ExecContext(ctx, createTable); err != nil {
+	if _, Silian_err = Silian_db.db.ExecContext(Silian_ctx, Silian_createTable); Silian_err != nil {
 		return
 	}
-	db.db.ExecContext(ctx, "ALTER TABLE "+tableName+" ADD report_at CHAR(5) DEFAULT '00:00' NOT NULL")
-	db.db.ExecContext(ctx, "ALTER TABLE "+tableName+" ADD last_reported TIMESTAMP DEFAULT NULL")
+	Silian_db.db.ExecContext(Silian_ctx, "ALTER TABLE "+Silian_tableName+" ADD report_at CHAR(5) DEFAULT '00:00' NOT NULL")
+	Silian_db.db.ExecContext(Silian_ctx, "ALTER TABLE "+Silian_tableName+" ADD last_reported TIMESTAMP DEFAULT NULL")
 
-	const getSelectCmd = "SELECT endpoint,keys,scopes,report_at FROM " + tableName +
+	const Silian_getSelectCmd = "SELECT endpoint,keys,scopes,report_at FROM " + Silian_tableName +
 		` WHERE "user"=$1 AND client=$2`
-	if db.subscribeStmts.get, err = db.db.PrepareContext(ctx, getSelectCmd); err != nil {
+	if Silian_db.subscribeStmts.get, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_getSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const hasSelectCmd = "SELECT 1 FROM " + tableName +
+	const Silian_hasSelectCmd = "SELECT 1 FROM " + Silian_tableName +
 		` WHERE "user"=$1 AND client=$2`
-	if db.subscribeStmts.has, err = db.db.PrepareContext(ctx, hasSelectCmd); err != nil {
+	if Silian_db.subscribeStmts.has, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_hasSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const setInsertCmd = "INSERT INTO " + tableName +
+	const Silian_setInsertCmd = "INSERT INTO " + Silian_tableName +
 		` ("user",client,endpoint,keys,scopes,report_at) VALUES` +
 		" ($1,$2,$3,$4,$5,$6)"
-	const setUpdateCmd = "UPDATE " + tableName + " SET" +
+	const Silian_setUpdateCmd = "UPDATE " + Silian_tableName + " SET" +
 		" endpoint=$1, keys=$2, scopes=$3, report_at=$4" +
 		` WHERE "user"=$5 AND client=$6`
-	const setUpdateScopesOnlyCmd = "UPDATE " + tableName + " SET" +
+	const Silian_setUpdateScopesOnlyCmd = "UPDATE " + Silian_tableName + " SET" +
 		" scopes=$1, report_at=$2" +
 		` WHERE "user"=$3 AND client=$4`
-	const setUpdateLastReportOnlyCmd = "UPDATE " + tableName + " SET" +
+	const Silian_setUpdateLastReportOnlyCmd = "UPDATE " + Silian_tableName + " SET" +
 		" last_reported=$1" +
 		` WHERE "user"=$2 AND client=$3`
-	if db.subscribeStmts.setInsert, err = db.db.PrepareContext(ctx, setInsertCmd); err != nil {
+	if Silian_db.subscribeStmts.setInsert, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setInsertCmd); Silian_err != nil {
 		return
 	}
-	if db.subscribeStmts.setUpdate, err = db.db.PrepareContext(ctx, setUpdateCmd); err != nil {
+	if Silian_db.subscribeStmts.setUpdate, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setUpdateCmd); Silian_err != nil {
 		return
 	}
-	if db.subscribeStmts.setUpdateScopesOnly, err = db.db.PrepareContext(ctx, setUpdateScopesOnlyCmd); err != nil {
+	if Silian_db.subscribeStmts.setUpdateScopesOnly, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setUpdateScopesOnlyCmd); Silian_err != nil {
 		return
 	}
-	if db.subscribeStmts.setUpdateLastReportOnly, err = db.db.PrepareContext(ctx, setUpdateLastReportOnlyCmd); err != nil {
+	if Silian_db.subscribeStmts.setUpdateLastReportOnly, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_setUpdateLastReportOnlyCmd); Silian_err != nil {
 		return
 	}
 
-	const removeDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_removeDeleteCmd = "DELETE FROM " + Silian_tableName +
 		` WHERE "user"=$1 AND client=$2`
-	if db.subscribeStmts.remove, err = db.db.PrepareContext(ctx, removeDeleteCmd); err != nil {
+	if Silian_db.subscribeStmts.remove, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_removeDeleteCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachSelectCmd = `SELECT "user",client,endpoint,keys,scopes,report_at,last_reported FROM ` + tableName
-	if db.subscribeStmts.forEach, err = db.db.PrepareContext(ctx, forEachSelectCmd); err != nil {
+	const Silian_forEachSelectCmd = `SELECT "user",client,endpoint,keys,scopes,report_at,last_reported FROM ` + Silian_tableName
+	if Silian_db.subscribeStmts.forEach, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachSelectCmd); Silian_err != nil {
 		return
 	}
-	return err
+	return Silian_err
 }
 
-func (db *SqlDB) GetSubscribe(user string, client string) (rec *SubscribeRecord, err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) GetSubscribe(Silian_user string, Silian_client string) (Silian_rec *SubscribeRecord, Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	rec = new(SubscribeRecord)
-	rec.User = user
-	rec.Client = client
-	if err = db.subscribeStmts.get.QueryRowContext(ctx, user, client).Scan(&rec.EndPoint, &rec.Keys, &rec.Scopes, &rec.ReportAt); err != nil {
-		if err == sql.ErrNoRows {
-			err = ErrNotFound
+	Silian_rec = new(SubscribeRecord)
+	Silian_rec.User = Silian_user
+	Silian_rec.Client = Silian_client
+	if Silian_err = Silian_db.subscribeStmts.get.QueryRowContext(Silian_ctx, Silian_user, Silian_client).Scan(&Silian_rec.EndPoint, &Silian_rec.Keys, &Silian_rec.Scopes, &Silian_rec.ReportAt); Silian_err != nil {
+		if Silian_err == sql.ErrNoRows {
+			Silian_err = ErrNotFound
 		}
 		return
 	}
 	return
 }
 
-func (db *SqlDB) SetSubscribe(rec SubscribeRecord) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) SetSubscribe(Silian_rec SubscribeRecord) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	tx, err := db.db.BeginTx(ctx, nil)
-	if err != nil {
+	Silian_tx, Silian_err := Silian_db.db.BeginTx(Silian_ctx, nil)
+	if Silian_err != nil {
 		return
 	}
 	defer func() {
-		if err != nil {
-			tx.Rollback()
+		if Silian_err != nil {
+			Silian_tx.Rollback()
 		}
 	}()
 
-	if rec.EndPoint != "" {
-		var has int
-		if err = tx.Stmt(db.subscribeStmts.has).QueryRow(rec.User, rec.Client).Scan(&has); err != nil && err != sql.ErrNoRows {
+	if Silian_rec.EndPoint != "" {
+		var Silian_has int
+		if Silian_err = Silian_tx.Stmt(Silian_db.subscribeStmts.has).QueryRow(Silian_rec.User, Silian_rec.Client).Scan(&Silian_has); Silian_err != nil && Silian_err != sql.ErrNoRows {
 			return
 		}
-		if has == 0 {
-			if _, err = tx.Stmt(db.subscribeStmts.setInsert).Exec(rec.User, rec.Client, rec.EndPoint, rec.Keys, rec.Scopes, rec.ReportAt); err != nil {
+		if Silian_has == 0 {
+			if _, Silian_err = Silian_tx.Stmt(Silian_db.subscribeStmts.setInsert).Exec(Silian_rec.User, Silian_rec.Client, Silian_rec.EndPoint, Silian_rec.Keys, Silian_rec.Scopes, Silian_rec.ReportAt); Silian_err != nil {
 				return
 			}
 		} else {
-			if _, err = tx.Stmt(db.subscribeStmts.setUpdate).Exec(rec.EndPoint, rec.Keys, rec.Scopes, rec.ReportAt, rec.User, rec.Client); err != nil {
+			if _, Silian_err = Silian_tx.Stmt(Silian_db.subscribeStmts.setUpdate).Exec(Silian_rec.EndPoint, Silian_rec.Keys, Silian_rec.Scopes, Silian_rec.ReportAt, Silian_rec.User, Silian_rec.Client); Silian_err != nil {
 				return
 			}
 		}
-	} else if rec.LastReport.Valid {
-		if _, err = tx.Stmt(db.subscribeStmts.setUpdateLastReportOnly).Exec(rec.LastReport, rec.User, rec.Client); err != nil {
-			if err == sql.ErrNoRows {
-				err = ErrNotFound
+	} else if Silian_rec.LastReport.Valid {
+		if _, Silian_err = Silian_tx.Stmt(Silian_db.subscribeStmts.setUpdateLastReportOnly).Exec(Silian_rec.LastReport, Silian_rec.User, Silian_rec.Client); Silian_err != nil {
+			if Silian_err == sql.ErrNoRows {
+				Silian_err = ErrNotFound
 			}
 			return
 		}
 	} else {
-		if _, err = tx.Stmt(db.subscribeStmts.setUpdateScopesOnly).Exec(rec.Scopes, rec.ReportAt, rec.User, rec.Client); err != nil {
-			if err == sql.ErrNoRows {
-				err = ErrNotFound
+		if _, Silian_err = Silian_tx.Stmt(Silian_db.subscribeStmts.setUpdateScopesOnly).Exec(Silian_rec.Scopes, Silian_rec.ReportAt, Silian_rec.User, Silian_rec.Client); Silian_err != nil {
+			if Silian_err == sql.ErrNoRows {
+				Silian_err = ErrNotFound
 			}
 			return
 		}
 	}
-	if err = tx.Commit(); err != nil {
+	if Silian_err = Silian_tx.Commit(); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) RemoveSubscribe(user string, client string) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) RemoveSubscribe(Silian_user string, Silian_client string) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if _, err = db.subscribeStmts.remove.ExecContext(ctx, user, client); err != nil {
-		if err == sql.ErrNoRows {
-			err = ErrNotFound
+	if _, Silian_err = Silian_db.subscribeStmts.remove.ExecContext(Silian_ctx, Silian_user, Silian_client); Silian_err != nil {
+		if Silian_err == sql.ErrNoRows {
+			Silian_err = ErrNotFound
 		}
 		return
 	}
 	return
 }
 
-func (db *SqlDB) ForEachSubscribe(cb func(*SubscribeRecord) error) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) ForEachSubscribe(Silian_cb func(*SubscribeRecord) error) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer Silian_cancel()
 
-	var rows *sql.Rows
-	if rows, err = db.subscribeStmts.forEach.QueryContext(ctx); err != nil {
+	var Silian_rows *sql.Rows
+	if Silian_rows, Silian_err = Silian_db.subscribeStmts.forEach.QueryContext(Silian_ctx); Silian_err != nil {
 		return
 	}
-	defer rows.Close()
-	var rec SubscribeRecord
-	for rows.Next() {
-		if err = rows.Scan(&rec.User, &rec.Client, &rec.EndPoint, &rec.Keys, &rec.Scopes, &rec.ReportAt, &rec.LastReport); err != nil {
+	defer Silian_rows.Close()
+	var Silian_rec SubscribeRecord
+	for Silian_rows.Next() {
+		if Silian_err = Silian_rows.Scan(&Silian_rec.User, &Silian_rec.Client, &Silian_rec.EndPoint, &Silian_rec.Keys, &Silian_rec.Scopes, &Silian_rec.ReportAt, &Silian_rec.LastReport); Silian_err != nil {
 			return
 		}
-		cb(&rec)
+		Silian_cb(&Silian_rec)
 	}
-	if err = rows.Err(); err != nil {
+	if Silian_err = Silian_rows.Err(); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) setupEmailSubscriptions(ctx context.Context) (err error) {
-	switch db.driverName {
+func (Silian_db *SqlDB) setupEmailSubscriptions(Silian_ctx context.Context) (Silian_err error) {
+	switch Silian_db.driverName {
 	case "sqlite", "mysql":
-		return db.setupEmailSubscriptionsQuestionMark(ctx)
+		return Silian_db.setupEmailSubscriptionsQuestionMark(Silian_ctx)
 	case "postgres":
-		return db.setupEmailSubscriptionsDollarMark(ctx)
+		return Silian_db.setupEmailSubscriptionsDollarMark(Silian_ctx)
 	default:
-		panic("Unknown sql drive " + db.driverName)
+		panic("Unknown sql drive " + Silian_db.driverName)
 	}
 }
 
-func (db *SqlDB) setupEmailSubscriptionsQuestionMark(ctx context.Context) (err error) {
-	const tableName = "`email_subscriptions`"
+func (Silian_db *SqlDB) setupEmailSubscriptionsQuestionMark(Silian_ctx context.Context) (Silian_err error) {
+	const Silian_tableName = "`email_subscriptions`"
 
-	const createTable = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
+	const Silian_createTable = "CREATE TABLE IF NOT EXISTS " + Silian_tableName + " (" +
 		" `user` VARCHAR(127) NOT NULL," +
 		" `addr` VARCHAR(127) NOT NULL," +
 		" `scopes` INTEGER NOT NULL," +
 		" `enabled` BOOLEAN NOT NULL," +
 		" PRIMARY KEY (`user`,`addr`)" +
 		")"
-	if _, err = db.db.ExecContext(ctx, createTable); err != nil {
+	if _, Silian_err = Silian_db.db.ExecContext(Silian_ctx, Silian_createTable); Silian_err != nil {
 		return
 	}
 
-	const getSelectCmd = "SELECT `scopes`,`enabled` FROM " + tableName +
+	const Silian_getSelectCmd = "SELECT `scopes`,`enabled` FROM " + Silian_tableName +
 		" WHERE `user`=? AND `addr`=?"
-	if db.emailSubscriptionStmts.get, err = db.db.PrepareContext(ctx, getSelectCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.get, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_getSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const addInsertCmd = "INSERT INTO " + tableName +
+	const Silian_addInsertCmd = "INSERT INTO " + Silian_tableName +
 		" (`user`,`addr`,`scopes`,`enabled`) VALUES" +
 		" (?,?,?,?)"
-	if db.emailSubscriptionStmts.add, err = db.db.PrepareContext(ctx, addInsertCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.add, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_addInsertCmd); Silian_err != nil {
 		return
 	}
 
-	const updateCmd = "UPDATE " + tableName + " SET" +
+	const Silian_updateCmd = "UPDATE " + Silian_tableName + " SET" +
 		" `scopes`=?" +
 		" WHERE `user`=? AND `addr`=?"
-	if db.emailSubscriptionStmts.update, err = db.db.PrepareContext(ctx, updateCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.update, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_updateCmd); Silian_err != nil {
 		return
 	}
 
-	const updateEnableOnlyCmd = "UPDATE " + tableName + " SET" +
+	const Silian_updateEnableOnlyCmd = "UPDATE " + Silian_tableName + " SET" +
 		" `enabled`=?" +
 		" WHERE `user`=? AND `addr`=?"
-	if db.emailSubscriptionStmts.updateEnableOnly, err = db.db.PrepareContext(ctx, updateEnableOnlyCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.updateEnableOnly, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_updateEnableOnlyCmd); Silian_err != nil {
 		return
 	}
 
-	const removeDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_removeDeleteCmd = "DELETE FROM " + Silian_tableName +
 		" WHERE `user`=? AND `addr`=?"
-	if db.emailSubscriptionStmts.remove, err = db.db.PrepareContext(ctx, removeDeleteCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.remove, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_removeDeleteCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachSelectCmd = "SELECT `user`,`addr`,`scopes`,`enabled` FROM " + tableName
-	if db.emailSubscriptionStmts.forEach, err = db.db.PrepareContext(ctx, forEachSelectCmd); err != nil {
+	const Silian_forEachSelectCmd = "SELECT `user`,`addr`,`scopes`,`enabled` FROM " + Silian_tableName
+	if Silian_db.emailSubscriptionStmts.forEach, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachUsersSelectCmd = "SELECT `addr`,`scopes`,`enabled` FROM " + tableName +
+	const Silian_forEachUsersSelectCmd = "SELECT `addr`,`scopes`,`enabled` FROM " + Silian_tableName +
 		" WHERE `user`=?"
-	if db.emailSubscriptionStmts.forEachUsers, err = db.db.PrepareContext(ctx, forEachUsersSelectCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.forEachUsers, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachUsersSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachEnabledSelectCmd = "SELECT `user`,`addr`,`scopes` FROM " + tableName +
+	const Silian_forEachEnabledSelectCmd = "SELECT `user`,`addr`,`scopes` FROM " + Silian_tableName +
 		" WHERE `enabled`=TRUE"
-	if db.emailSubscriptionStmts.forEachEnabled, err = db.db.PrepareContext(ctx, forEachEnabledSelectCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.forEachEnabled, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachEnabledSelectCmd); Silian_err != nil {
 		return
 	}
-	return err
+	return Silian_err
 }
 
-func (db *SqlDB) setupEmailSubscriptionsDollarMark(ctx context.Context) (err error) {
-	const tableName = "email_subscriptions"
+func (Silian_db *SqlDB) setupEmailSubscriptionsDollarMark(Silian_ctx context.Context) (Silian_err error) {
+	const Silian_tableName = "email_subscriptions"
 
-	const createTable = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
+	const Silian_createTable = "CREATE TABLE IF NOT EXISTS " + Silian_tableName + " (" +
 		` "user" VARCHAR(127) NOT NULL,` +
 		" addr VARCHAR(127) NOT NULL," +
 		" scopes INTEGER NOT NULL," +
 		" enabled BOOLEAN NOT NULL," +
 		` PRIMARY KEY ("user",addr)` +
 		")"
-	if _, err = db.db.ExecContext(ctx, createTable); err != nil {
+	if _, Silian_err = Silian_db.db.ExecContext(Silian_ctx, Silian_createTable); Silian_err != nil {
 		return
 	}
 
-	const getSelectCmd = "SELECT scopes,enabled FROM " + tableName +
+	const Silian_getSelectCmd = "SELECT scopes,enabled FROM " + Silian_tableName +
 		` WHERE "user"=$1 AND addr=$2`
-	if db.emailSubscriptionStmts.get, err = db.db.PrepareContext(ctx, getSelectCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.get, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_getSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const addInsertCmd = "INSERT INTO " + tableName +
+	const Silian_addInsertCmd = "INSERT INTO " + Silian_tableName +
 		` ("user",addr,scopes,enabled) VALUES` +
 		" ($1,$2,$3,$4)"
-	if db.emailSubscriptionStmts.add, err = db.db.PrepareContext(ctx, addInsertCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.add, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_addInsertCmd); Silian_err != nil {
 		return
 	}
 
-	const updateCmd = "UPDATE " + tableName + " SET" +
+	const Silian_updateCmd = "UPDATE " + Silian_tableName + " SET" +
 		" scopes=$1" +
 		` WHERE "user"=$2 AND addr=$3`
-	if db.emailSubscriptionStmts.update, err = db.db.PrepareContext(ctx, updateCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.update, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_updateCmd); Silian_err != nil {
 		return
 	}
 
-	const updateEnableOnlyCmd = "UPDATE " + tableName + " SET" +
+	const Silian_updateEnableOnlyCmd = "UPDATE " + Silian_tableName + " SET" +
 		" enabled=$1" +
 		` WHERE "user"=$2 AND addr=$3`
-	if db.emailSubscriptionStmts.updateEnableOnly, err = db.db.PrepareContext(ctx, updateEnableOnlyCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.updateEnableOnly, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_updateEnableOnlyCmd); Silian_err != nil {
 		return
 	}
 
-	const removeDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_removeDeleteCmd = "DELETE FROM " + Silian_tableName +
 		` WHERE "user"=$1 AND addr=$2`
-	if db.emailSubscriptionStmts.remove, err = db.db.PrepareContext(ctx, removeDeleteCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.remove, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_removeDeleteCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachSelectCmd = `SELECT "user",addr,scopes,enabled FROM ` + tableName
-	if db.emailSubscriptionStmts.forEach, err = db.db.PrepareContext(ctx, forEachSelectCmd); err != nil {
+	const Silian_forEachSelectCmd = `SELECT "user",addr,scopes,enabled FROM ` + Silian_tableName
+	if Silian_db.emailSubscriptionStmts.forEach, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachUsersSelectCmd = "SELECT addr,scopes,enabled FROM " + tableName +
+	const Silian_forEachUsersSelectCmd = "SELECT addr,scopes,enabled FROM " + Silian_tableName +
 		` WHERE "user"=$1`
-	if db.emailSubscriptionStmts.forEachUsers, err = db.db.PrepareContext(ctx, forEachUsersSelectCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.forEachUsers, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachUsersSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachEnabledSelectCmd = `SELECT "user",addr,scopes FROM ` + tableName +
+	const Silian_forEachEnabledSelectCmd = `SELECT "user",addr,scopes FROM ` + Silian_tableName +
 		" WHERE enabled=TRUE"
-	if db.emailSubscriptionStmts.forEachEnabled, err = db.db.PrepareContext(ctx, forEachEnabledSelectCmd); err != nil {
+	if Silian_db.emailSubscriptionStmts.forEachEnabled, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachEnabledSelectCmd); Silian_err != nil {
 		return
 	}
-	return err
+	return Silian_err
 }
 
-func (db *SqlDB) GetEmailSubscription(user string, addr string) (rec *EmailSubscriptionRecord, err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) GetEmailSubscription(Silian_user string, Silian_addr string) (Silian_rec *EmailSubscriptionRecord, Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	rec = new(EmailSubscriptionRecord)
-	rec.User = user
-	rec.Addr = addr
-	if err = db.emailSubscriptionStmts.get.QueryRowContext(ctx, user, addr).Scan(&rec.Scopes, &rec.Enabled); err != nil {
-		if err == sql.ErrNoRows {
-			err = ErrNotFound
+	Silian_rec = new(EmailSubscriptionRecord)
+	Silian_rec.User = Silian_user
+	Silian_rec.Addr = Silian_addr
+	if Silian_err = Silian_db.emailSubscriptionStmts.get.QueryRowContext(Silian_ctx, Silian_user, Silian_addr).Scan(&Silian_rec.Scopes, &Silian_rec.Enabled); Silian_err != nil {
+		if Silian_err == sql.ErrNoRows {
+			Silian_err = ErrNotFound
 		}
 		return
 	}
 	return
 }
 
-func (db *SqlDB) AddEmailSubscription(rec EmailSubscriptionRecord) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) AddEmailSubscription(Silian_rec EmailSubscriptionRecord) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if _, err = db.emailSubscriptionStmts.add.ExecContext(ctx, rec.User, rec.Addr, rec.Scopes, rec.Enabled); err != nil {
+	if _, Silian_err = Silian_db.emailSubscriptionStmts.add.ExecContext(Silian_ctx, Silian_rec.User, Silian_rec.Addr, Silian_rec.Scopes, Silian_rec.Enabled); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) UpdateEmailSubscription(rec EmailSubscriptionRecord) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) UpdateEmailSubscription(Silian_rec EmailSubscriptionRecord) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if _, err = db.emailSubscriptionStmts.update.ExecContext(ctx, rec.Scopes, rec.User, rec.Addr); err != nil {
+	if _, Silian_err = Silian_db.emailSubscriptionStmts.update.ExecContext(Silian_ctx, Silian_rec.Scopes, Silian_rec.User, Silian_rec.Addr); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) UpdateEnableEmailSubscription(user string, addr string, enabled bool) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) UpdateEnableEmailSubscription(Silian_user string, Silian_addr string, Silian_enabled bool) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if _, err = db.emailSubscriptionStmts.updateEnableOnly.ExecContext(ctx, enabled, user, addr); err != nil {
+	if _, Silian_err = Silian_db.emailSubscriptionStmts.updateEnableOnly.ExecContext(Silian_ctx, Silian_enabled, Silian_user, Silian_addr); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) RemoveEmailSubscription(user string, addr string) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) RemoveEmailSubscription(Silian_user string, Silian_addr string) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if _, err = db.emailSubscriptionStmts.remove.ExecContext(ctx, user, addr); err != nil {
-		if err == sql.ErrNoRows {
-			err = ErrNotFound
+	if _, Silian_err = Silian_db.emailSubscriptionStmts.remove.ExecContext(Silian_ctx, Silian_user, Silian_addr); Silian_err != nil {
+		if Silian_err == sql.ErrNoRows {
+			Silian_err = ErrNotFound
 		}
 		return
 	}
 	return
 }
 
-func (db *SqlDB) ForEachEmailSubscription(cb func(*EmailSubscriptionRecord) error) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) ForEachEmailSubscription(Silian_cb func(*EmailSubscriptionRecord) error) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer Silian_cancel()
 
-	var rows *sql.Rows
-	if rows, err = db.emailSubscriptionStmts.forEach.QueryContext(ctx); err != nil {
+	var Silian_rows *sql.Rows
+	if Silian_rows, Silian_err = Silian_db.emailSubscriptionStmts.forEach.QueryContext(Silian_ctx); Silian_err != nil {
 		return
 	}
-	defer rows.Close()
-	var rec EmailSubscriptionRecord
-	for rows.Next() {
-		if err = rows.Scan(&rec.User, &rec.Addr, &rec.Scopes, &rec.Enabled); err != nil {
+	defer Silian_rows.Close()
+	var Silian_rec EmailSubscriptionRecord
+	for Silian_rows.Next() {
+		if Silian_err = Silian_rows.Scan(&Silian_rec.User, &Silian_rec.Addr, &Silian_rec.Scopes, &Silian_rec.Enabled); Silian_err != nil {
 			return
 		}
-		cb(&rec)
+		Silian_cb(&Silian_rec)
 	}
-	if err = rows.Err(); err != nil {
+	if Silian_err = Silian_rows.Err(); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) ForEachUsersEmailSubscription(user string, cb func(*EmailSubscriptionRecord) error) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) ForEachUsersEmailSubscription(Silian_user string, Silian_cb func(*EmailSubscriptionRecord) error) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer Silian_cancel()
 
-	var rows *sql.Rows
-	if rows, err = db.emailSubscriptionStmts.forEachUsers.QueryContext(ctx, user); err != nil {
+	var Silian_rows *sql.Rows
+	if Silian_rows, Silian_err = Silian_db.emailSubscriptionStmts.forEachUsers.QueryContext(Silian_ctx, Silian_user); Silian_err != nil {
 		return
 	}
-	defer rows.Close()
-	var rec EmailSubscriptionRecord
-	rec.User = user
-	for rows.Next() {
-		if err = rows.Scan(&rec.Addr, &rec.Scopes, &rec.Enabled); err != nil {
+	defer Silian_rows.Close()
+	var Silian_rec EmailSubscriptionRecord
+	Silian_rec.User = Silian_user
+	for Silian_rows.Next() {
+		if Silian_err = Silian_rows.Scan(&Silian_rec.Addr, &Silian_rec.Scopes, &Silian_rec.Enabled); Silian_err != nil {
 			return
 		}
-		cb(&rec)
+		Silian_cb(&Silian_rec)
 	}
-	if err = rows.Err(); err != nil {
+	if Silian_err = Silian_rows.Err(); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) ForEachEnabledEmailSubscription(cb func(*EmailSubscriptionRecord) error) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) ForEachEnabledEmailSubscription(Silian_cb func(*EmailSubscriptionRecord) error) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer Silian_cancel()
 
-	var rows *sql.Rows
-	if rows, err = db.emailSubscriptionStmts.forEachEnabled.QueryContext(ctx); err != nil {
+	var Silian_rows *sql.Rows
+	if Silian_rows, Silian_err = Silian_db.emailSubscriptionStmts.forEachEnabled.QueryContext(Silian_ctx); Silian_err != nil {
 		return
 	}
-	defer rows.Close()
-	var rec EmailSubscriptionRecord
-	for rows.Next() {
-		if err = rows.Scan(&rec.User, &rec.Addr, &rec.Scopes); err != nil {
+	defer Silian_rows.Close()
+	var Silian_rec EmailSubscriptionRecord
+	for Silian_rows.Next() {
+		if Silian_err = Silian_rows.Scan(&Silian_rec.User, &Silian_rec.Addr, &Silian_rec.Scopes); Silian_err != nil {
 			return
 		}
-		cb(&rec)
+		Silian_cb(&Silian_rec)
 	}
-	if err = rows.Err(); err != nil {
+	if Silian_err = Silian_rows.Err(); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) setupWebhooks(ctx context.Context) (err error) {
-	switch db.driverName {
+func (Silian_db *SqlDB) setupWebhooks(Silian_ctx context.Context) (Silian_err error) {
+	switch Silian_db.driverName {
 	case "sqlite", "mysql":
-		return db.setupWebhooksQuestionMark(ctx)
+		return Silian_db.setupWebhooksQuestionMark(Silian_ctx)
 	case "postgres":
-		return db.setupWebhooksDollarMark(ctx)
+		return Silian_db.setupWebhooksDollarMark(Silian_ctx)
 	default:
-		panic("Unknown sql drive " + db.driverName)
+		panic("Unknown sql drive " + Silian_db.driverName)
 	}
 }
 
-func (db *SqlDB) setupWebhooksQuestionMark(ctx context.Context) (err error) {
-	const tableName = "`webhooks`"
+func (Silian_db *SqlDB) setupWebhooksQuestionMark(Silian_ctx context.Context) (Silian_err error) {
+	const Silian_tableName = "`webhooks`"
 
-	const createTable = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
+	const Silian_createTable = "CREATE TABLE IF NOT EXISTS " + Silian_tableName + " (" +
 		" `user` VARCHAR(127) NOT NULL," +
 		" `id` CHAR(32) NOT NULL," +
 		" `name` VARCHAR(31) NOT NULL," +
@@ -1006,72 +1006,72 @@ func (db *SqlDB) setupWebhooksQuestionMark(ctx context.Context) (err error) {
 		" `enabled` BOOLEAN NOT NULL," +
 		" PRIMARY KEY (`user`,`id`)" +
 		")"
-	if _, err = db.db.ExecContext(ctx, createTable); err != nil {
+	if _, Silian_err = Silian_db.db.ExecContext(Silian_ctx, Silian_createTable); Silian_err != nil {
 		return
 	}
 
-	const getSelectCmd = "SELECT `name`,`endpoint`,`auth`,`scopes`,`enabled` FROM " + tableName +
+	const Silian_getSelectCmd = "SELECT `name`,`endpoint`,`auth`,`scopes`,`enabled` FROM " + Silian_tableName +
 		" WHERE `user`=? AND `id`=?"
-	if db.webhookStmts.get, err = db.db.PrepareContext(ctx, getSelectCmd); err != nil {
+	if Silian_db.webhookStmts.get, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_getSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const addInsertCmd = "INSERT INTO " + tableName +
+	const Silian_addInsertCmd = "INSERT INTO " + Silian_tableName +
 		" (`user`,`id`,`endpoint`,`auth`,`scopes`,`enabled`) VALUES" +
 		" (?,?,?,?,?,?)"
-	if db.webhookStmts.add, err = db.db.PrepareContext(ctx, addInsertCmd); err != nil {
+	if Silian_db.webhookStmts.add, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_addInsertCmd); Silian_err != nil {
 		return
 	}
 
-	const updateCmd = "UPDATE " + tableName + " SET" +
+	const Silian_updateCmd = "UPDATE " + Silian_tableName + " SET" +
 		" `name`=?, `endpoint`=?, `auth`=?, `scopes`=?" +
 		" WHERE `user`=? AND `id`=?"
-	const updateExceptAuthCmd = "UPDATE " + tableName + " SET" +
+	const Silian_updateExceptAuthCmd = "UPDATE " + Silian_tableName + " SET" +
 		" `name`=?, `endpoint`=?, `scopes`=?" +
 		" WHERE `user`=? AND `id`=?"
-	if db.webhookStmts.update, err = db.db.PrepareContext(ctx, updateCmd); err != nil {
+	if Silian_db.webhookStmts.update, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_updateCmd); Silian_err != nil {
 		return
 	}
-	if db.webhookStmts.updateExceptAuth, err = db.db.PrepareContext(ctx, updateExceptAuthCmd); err != nil {
+	if Silian_db.webhookStmts.updateExceptAuth, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_updateExceptAuthCmd); Silian_err != nil {
 		return
 	}
 
-	const updateEnableOnlyCmd = "UPDATE " + tableName + " SET" +
+	const Silian_updateEnableOnlyCmd = "UPDATE " + Silian_tableName + " SET" +
 		" `enabled`=?" +
 		" WHERE `user`=? AND `id`=?"
-	if db.webhookStmts.updateEnableOnly, err = db.db.PrepareContext(ctx, updateEnableOnlyCmd); err != nil {
+	if Silian_db.webhookStmts.updateEnableOnly, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_updateEnableOnlyCmd); Silian_err != nil {
 		return
 	}
 
-	const removeDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_removeDeleteCmd = "DELETE FROM " + Silian_tableName +
 		" WHERE `user`=? AND `id`=?"
-	if db.webhookStmts.remove, err = db.db.PrepareContext(ctx, removeDeleteCmd); err != nil {
+	if Silian_db.webhookStmts.remove, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_removeDeleteCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachSelectCmd = "SELECT `user`,`id`,`name`,`endpoint`,`auth`,`scopes`,`enabled` FROM " + tableName
-	if db.webhookStmts.forEach, err = db.db.PrepareContext(ctx, forEachSelectCmd); err != nil {
+	const Silian_forEachSelectCmd = "SELECT `user`,`id`,`name`,`endpoint`,`auth`,`scopes`,`enabled` FROM " + Silian_tableName
+	if Silian_db.webhookStmts.forEach, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachUsersSelectCmd = "SELECT `id`,`name`,`endpoint`,`auth`,`scopes`,`enabled` FROM " + tableName +
+	const Silian_forEachUsersSelectCmd = "SELECT `id`,`name`,`endpoint`,`auth`,`scopes`,`enabled` FROM " + Silian_tableName +
 		" WHERE `user`=?"
-	if db.webhookStmts.forEachUsers, err = db.db.PrepareContext(ctx, forEachUsersSelectCmd); err != nil {
+	if Silian_db.webhookStmts.forEachUsers, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachUsersSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachEnabledSelectCmd = "SELECT `user`,`id`,`name`,`endpoint`,`auth`,`scopes` FROM " + tableName +
+	const Silian_forEachEnabledSelectCmd = "SELECT `user`,`id`,`name`,`endpoint`,`auth`,`scopes` FROM " + Silian_tableName +
 		" WHERE `enabled`=TRUE"
-	if db.webhookStmts.forEachEnabled, err = db.db.PrepareContext(ctx, forEachEnabledSelectCmd); err != nil {
+	if Silian_db.webhookStmts.forEachEnabled, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachEnabledSelectCmd); Silian_err != nil {
 		return
 	}
-	return err
+	return Silian_err
 }
 
-func (db *SqlDB) setupWebhooksDollarMark(ctx context.Context) (err error) {
-	const tableName = "webhooks"
+func (Silian_db *SqlDB) setupWebhooksDollarMark(Silian_ctx context.Context) (Silian_err error) {
+	const Silian_tableName = "webhooks"
 
-	const createTable = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
+	const Silian_createTable = "CREATE TABLE IF NOT EXISTS " + Silian_tableName + " (" +
 		` "user" VARCHAR(127) NOT NULL,` +
 		" id CHAR(32) NOT NULL," +
 		" name VARCHAR(31) NOT NULL," +
@@ -1081,198 +1081,198 @@ func (db *SqlDB) setupWebhooksDollarMark(ctx context.Context) (err error) {
 		" enabled BOOLEAN NOT NULL," +
 		` PRIMARY KEY ("user",id)` +
 		")"
-	if _, err = db.db.ExecContext(ctx, createTable); err != nil {
+	if _, Silian_err = Silian_db.db.ExecContext(Silian_ctx, Silian_createTable); Silian_err != nil {
 		return
 	}
 
-	const getSelectCmd = "SELECT name,endpoint,auth,scopes,enabled FROM " + tableName +
+	const Silian_getSelectCmd = "SELECT name,endpoint,auth,scopes,enabled FROM " + Silian_tableName +
 		` WHERE "user"=$1 AND id=$2`
-	if db.webhookStmts.get, err = db.db.PrepareContext(ctx, getSelectCmd); err != nil {
+	if Silian_db.webhookStmts.get, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_getSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const addInsertCmd = "INSERT INTO " + tableName +
+	const Silian_addInsertCmd = "INSERT INTO " + Silian_tableName +
 		` ("user",id,endpoint,auth,scopes,enabled) VALUES` +
 		" ($1,$2,$3,$4,$5,$6)"
-	if db.webhookStmts.add, err = db.db.PrepareContext(ctx, addInsertCmd); err != nil {
+	if Silian_db.webhookStmts.add, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_addInsertCmd); Silian_err != nil {
 		return
 	}
 
-	const updateCmd = "UPDATE " + tableName + " SET" +
+	const Silian_updateCmd = "UPDATE " + Silian_tableName + " SET" +
 		" name=$1, endpoint=$2, auth=$3, scopes=$4" +
 		` WHERE "user"=$5 AND id=$6`
-	const updateExceptAuthCmd = "UPDATE " + tableName + " SET" +
+	const Silian_updateExceptAuthCmd = "UPDATE " + Silian_tableName + " SET" +
 		" name=$1, endpoint=$2, scopes=$3" +
 		` WHERE "user"=$4 AND id=$5`
-	if db.webhookStmts.update, err = db.db.PrepareContext(ctx, updateCmd); err != nil {
+	if Silian_db.webhookStmts.update, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_updateCmd); Silian_err != nil {
 		return
 	}
-	if db.webhookStmts.updateExceptAuth, err = db.db.PrepareContext(ctx, updateExceptAuthCmd); err != nil {
+	if Silian_db.webhookStmts.updateExceptAuth, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_updateExceptAuthCmd); Silian_err != nil {
 		return
 	}
 
-	const updateEnableOnlyCmd = "UPDATE " + tableName + " SET" +
+	const Silian_updateEnableOnlyCmd = "UPDATE " + Silian_tableName + " SET" +
 		" enabled=$1" +
 		` WHERE "user"=$2 AND id=$3`
-	if db.webhookStmts.updateEnableOnly, err = db.db.PrepareContext(ctx, updateEnableOnlyCmd); err != nil {
+	if Silian_db.webhookStmts.updateEnableOnly, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_updateEnableOnlyCmd); Silian_err != nil {
 		return
 	}
 
-	const removeDeleteCmd = "DELETE FROM " + tableName +
+	const Silian_removeDeleteCmd = "DELETE FROM " + Silian_tableName +
 		` WHERE "user"=$1 AND id=$2`
-	if db.webhookStmts.remove, err = db.db.PrepareContext(ctx, removeDeleteCmd); err != nil {
+	if Silian_db.webhookStmts.remove, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_removeDeleteCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachSelectCmd = `SELECT "user",id,name,endpoint,auth,scopes,enabled FROM ` + tableName
-	if db.webhookStmts.forEach, err = db.db.PrepareContext(ctx, forEachSelectCmd); err != nil {
+	const Silian_forEachSelectCmd = `SELECT "user",id,name,endpoint,auth,scopes,enabled FROM ` + Silian_tableName
+	if Silian_db.webhookStmts.forEach, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachUsersSelectCmd = "SELECT id,name,endpoint,auth,scopes,enabled FROM " + tableName +
+	const Silian_forEachUsersSelectCmd = "SELECT id,name,endpoint,auth,scopes,enabled FROM " + Silian_tableName +
 		` WHERE "user"=$1`
-	if db.webhookStmts.forEachUsers, err = db.db.PrepareContext(ctx, forEachUsersSelectCmd); err != nil {
+	if Silian_db.webhookStmts.forEachUsers, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachUsersSelectCmd); Silian_err != nil {
 		return
 	}
 
-	const forEachEnabledSelectCmd = `SELECT "user",id,name,endpoint,auth,scopes FROM ` + tableName +
+	const Silian_forEachEnabledSelectCmd = `SELECT "user",id,name,endpoint,auth,scopes FROM ` + Silian_tableName +
 		" WHERE enabled=TRUE"
-	if db.webhookStmts.forEachEnabled, err = db.db.PrepareContext(ctx, forEachEnabledSelectCmd); err != nil {
+	if Silian_db.webhookStmts.forEachEnabled, Silian_err = Silian_db.db.PrepareContext(Silian_ctx, Silian_forEachEnabledSelectCmd); Silian_err != nil {
 		return
 	}
-	return err
+	return Silian_err
 }
 
-func (db *SqlDB) GetWebhook(user string, id uuid.UUID) (rec *WebhookRecord, err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) GetWebhook(Silian_user string, Silian_id uuid.UUID) (Silian_rec *WebhookRecord, Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	rec = new(WebhookRecord)
-	rec.User = user
-	rec.Id = id
-	if err = db.webhookStmts.get.QueryRowContext(ctx, user, hex.EncodeToString(id[:])).Scan(&rec.Name, &rec.EndPoint, &rec.Auth, &rec.Scopes, &rec.Enabled); err != nil {
-		if err == sql.ErrNoRows {
-			err = ErrNotFound
+	Silian_rec = new(WebhookRecord)
+	Silian_rec.User = Silian_user
+	Silian_rec.Id = Silian_id
+	if Silian_err = Silian_db.webhookStmts.get.QueryRowContext(Silian_ctx, Silian_user, hex.EncodeToString(Silian_id[:])).Scan(&Silian_rec.Name, &Silian_rec.EndPoint, &Silian_rec.Auth, &Silian_rec.Scopes, &Silian_rec.Enabled); Silian_err != nil {
+		if Silian_err == sql.ErrNoRows {
+			Silian_err = ErrNotFound
 		}
 		return
 	}
 	return
 }
 
-func (db *SqlDB) AddWebhook(rec WebhookRecord) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) AddWebhook(Silian_rec WebhookRecord) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if rec.Id, err = uuid.NewV7(); err != nil {
+	if Silian_rec.Id, Silian_err = uuid.NewV7(); Silian_err != nil {
 		return
 	}
-	if _, err = db.webhookStmts.add.ExecContext(ctx, rec.User, hex.EncodeToString(rec.Id[:]), rec.Name, rec.EndPoint, rec.Auth, rec.Scopes, rec.Enabled); err != nil {
+	if _, Silian_err = Silian_db.webhookStmts.add.ExecContext(Silian_ctx, Silian_rec.User, hex.EncodeToString(Silian_rec.Id[:]), Silian_rec.Name, Silian_rec.EndPoint, Silian_rec.Auth, Silian_rec.Scopes, Silian_rec.Enabled); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) UpdateWebhook(rec WebhookRecord) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) UpdateWebhook(Silian_rec WebhookRecord) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if rec.Auth == nil {
-		if _, err = db.webhookStmts.updateExceptAuth.ExecContext(ctx, rec.Name, rec.EndPoint, rec.Scopes, rec.User, hex.EncodeToString(rec.Id[:])); err != nil {
+	if Silian_rec.Auth == nil {
+		if _, Silian_err = Silian_db.webhookStmts.updateExceptAuth.ExecContext(Silian_ctx, Silian_rec.Name, Silian_rec.EndPoint, Silian_rec.Scopes, Silian_rec.User, hex.EncodeToString(Silian_rec.Id[:])); Silian_err != nil {
 			return
 		}
 	} else {
-		if _, err = db.webhookStmts.update.ExecContext(ctx, rec.Name, rec.EndPoint, rec.Auth, rec.Scopes, rec.User, hex.EncodeToString(rec.Id[:])); err != nil {
+		if _, Silian_err = Silian_db.webhookStmts.update.ExecContext(Silian_ctx, Silian_rec.Name, Silian_rec.EndPoint, Silian_rec.Auth, Silian_rec.Scopes, Silian_rec.User, hex.EncodeToString(Silian_rec.Id[:])); Silian_err != nil {
 			return
 		}
 	}
 	return
 }
 
-func (db *SqlDB) UpdateEnableWebhook(user string, id uuid.UUID, enabled bool) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) UpdateEnableWebhook(Silian_user string, Silian_id uuid.UUID, Silian_enabled bool) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if _, err = db.webhookStmts.updateExceptAuth.ExecContext(ctx, enabled, user, hex.EncodeToString(id[:])); err != nil {
+	if _, Silian_err = Silian_db.webhookStmts.updateExceptAuth.ExecContext(Silian_ctx, Silian_enabled, Silian_user, hex.EncodeToString(Silian_id[:])); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) RemoveWebhook(user string, id uuid.UUID) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) RemoveWebhook(Silian_user string, Silian_id uuid.UUID) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), time.Second)
+	defer Silian_cancel()
 
-	if _, err = db.webhookStmts.remove.ExecContext(ctx, user, hex.EncodeToString(id[:])); err != nil {
-		if err == sql.ErrNoRows {
-			err = ErrNotFound
+	if _, Silian_err = Silian_db.webhookStmts.remove.ExecContext(Silian_ctx, Silian_user, hex.EncodeToString(Silian_id[:])); Silian_err != nil {
+		if Silian_err == sql.ErrNoRows {
+			Silian_err = ErrNotFound
 		}
 		return
 	}
 	return
 }
 
-func (db *SqlDB) ForEachWebhook(cb func(*WebhookRecord) error) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) ForEachWebhook(Silian_cb func(*WebhookRecord) error) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer Silian_cancel()
 
-	var rows *sql.Rows
-	if rows, err = db.webhookStmts.forEach.QueryContext(ctx); err != nil {
+	var Silian_rows *sql.Rows
+	if Silian_rows, Silian_err = Silian_db.webhookStmts.forEach.QueryContext(Silian_ctx); Silian_err != nil {
 		return
 	}
-	defer rows.Close()
-	var rec WebhookRecord
-	for rows.Next() {
-		if err = rows.Scan(&rec.User, &rec.Id, &rec.Name, &rec.EndPoint, &rec.Auth, &rec.Scopes, &rec.Enabled); err != nil {
+	defer Silian_rows.Close()
+	var Silian_rec WebhookRecord
+	for Silian_rows.Next() {
+		if Silian_err = Silian_rows.Scan(&Silian_rec.User, &Silian_rec.Id, &Silian_rec.Name, &Silian_rec.EndPoint, &Silian_rec.Auth, &Silian_rec.Scopes, &Silian_rec.Enabled); Silian_err != nil {
 			return
 		}
-		cb(&rec)
+		Silian_cb(&Silian_rec)
 	}
-	if err = rows.Err(); err != nil {
+	if Silian_err = Silian_rows.Err(); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) ForEachUsersWebhook(user string, cb func(*WebhookRecord) error) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) ForEachUsersWebhook(Silian_user string, Silian_cb func(*WebhookRecord) error) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer Silian_cancel()
 
-	var rows *sql.Rows
-	if rows, err = db.webhookStmts.forEachUsers.QueryContext(ctx, user); err != nil {
+	var Silian_rows *sql.Rows
+	if Silian_rows, Silian_err = Silian_db.webhookStmts.forEachUsers.QueryContext(Silian_ctx, Silian_user); Silian_err != nil {
 		return
 	}
-	defer rows.Close()
-	var rec WebhookRecord
-	rec.User = user
-	for rows.Next() {
-		if err = rows.Scan(&rec.Id, &rec.Name, &rec.EndPoint, &rec.Auth, &rec.Scopes, &rec.Enabled, &rec.User); err != nil {
+	defer Silian_rows.Close()
+	var Silian_rec WebhookRecord
+	Silian_rec.User = Silian_user
+	for Silian_rows.Next() {
+		if Silian_err = Silian_rows.Scan(&Silian_rec.Id, &Silian_rec.Name, &Silian_rec.EndPoint, &Silian_rec.Auth, &Silian_rec.Scopes, &Silian_rec.Enabled, &Silian_rec.User); Silian_err != nil {
 			return
 		}
-		cb(&rec)
+		Silian_cb(&Silian_rec)
 	}
-	if err = rows.Err(); err != nil {
+	if Silian_err = Silian_rows.Err(); Silian_err != nil {
 		return
 	}
 	return
 }
 
-func (db *SqlDB) ForEachEnabledWebhook(cb func(*WebhookRecord) error) (err error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
+func (Silian_db *SqlDB) ForEachEnabledWebhook(Silian_cb func(*WebhookRecord) error) (Silian_err error) {
+	Silian_ctx, Silian_cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer Silian_cancel()
 
-	var rows *sql.Rows
-	if rows, err = db.webhookStmts.forEachEnabled.QueryContext(ctx); err != nil {
+	var Silian_rows *sql.Rows
+	if Silian_rows, Silian_err = Silian_db.webhookStmts.forEachEnabled.QueryContext(Silian_ctx); Silian_err != nil {
 		return
 	}
-	defer rows.Close()
-	var rec WebhookRecord
-	for rows.Next() {
-		if err = rows.Scan(&rec.User, &rec.Id, &rec.Name, &rec.EndPoint, &rec.Auth, &rec.Scopes); err != nil {
+	defer Silian_rows.Close()
+	var Silian_rec WebhookRecord
+	for Silian_rows.Next() {
+		if Silian_err = Silian_rows.Scan(&Silian_rec.User, &Silian_rec.Id, &Silian_rec.Name, &Silian_rec.EndPoint, &Silian_rec.Auth, &Silian_rec.Scopes); Silian_err != nil {
 			return
 		}
-		cb(&rec)
+		Silian_cb(&Silian_rec)
 	}
-	if err = rows.Err(); err != nil {
+	if Silian_err = Silian_rows.Err(); Silian_err != nil {
 		return
 	}
 	return

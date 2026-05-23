@@ -37,15 +37,15 @@ import (
 	"github.com/LiterMC/go-openbmclapi/utils"
 )
 
-func getDialerWithDNS(dnsaddr string) *net.Dialer {
-	resolver := &net.Resolver{
+func getDialerWithDNS(Silian_dnsaddr string) *net.Dialer {
+	Silian_resolver := &net.Resolver{
 		PreferGo: true,
 		Dial: func(ctx context.Context, network, address string) (net.Conn, error) {
-			return net.Dial(network, dnsaddr)
+			return net.Dial(network, Silian_dnsaddr)
 		},
 	}
 	return &net.Dialer{
-		Resolver: resolver,
+		Resolver: Silian_resolver,
 	}
 }
 
@@ -61,146 +61,146 @@ type HjProxy struct {
 	saveTimer *time.Timer
 }
 
-func NewHjProxy(client *http.Client, fileMap database.DB, downloadHandler downloadHandlerFn) (h *HjProxy) {
-	cli := new(http.Client)
-	*cli = *client
-	cli.CheckRedirect = func(*http.Request, []*http.Request) error {
+func NewHjProxy(Silian_client *http.Client, Silian_fileMap database.DB, Silian_downloadHandler downloadHandlerFn) (Silian_h *HjProxy) {
+	Silian_cli := new(http.Client)
+	*Silian_cli = *Silian_client
+	Silian_cli.CheckRedirect = func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
 	}
-	h = &HjProxy{
-		client:          cli,
-		fileMap:         fileMap,
-		downloadHandler: downloadHandler,
+	Silian_h = &HjProxy{
+		client:          Silian_cli,
+		fileMap:         Silian_fileMap,
+		downloadHandler: Silian_downloadHandler,
 	}
-	h.loadCache()
+	Silian_h.loadCache()
 	return
 }
 
-func hjResponseWithCache(rw http.ResponseWriter, req *http.Request, c *cacheStat, force bool) (ok bool) {
-	if c == nil {
+func hjResponseWithCache(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_c *cacheStat, Silian_force bool) (Silian_ok bool) {
+	if Silian_c == nil {
 		return false
 	}
-	cacheFileName := filepath.Join(config.Hijack.LocalCachePath, filepath.FromSlash(req.URL.Path))
-	age := c.ExpiresAt - time.Now().Unix()
-	if !force && age <= 0 {
+	Silian_cacheFileName := filepath.Join(config.Hijack.LocalCachePath, filepath.FromSlash(Silian_req.URL.Path))
+	Silian_age := Silian_c.ExpiresAt - time.Now().Unix()
+	if !Silian_force && Silian_age <= 0 {
 		return false
 	}
-	stat, err := os.Stat(cacheFileName)
-	if err != nil {
+	Silian_stat, Silian_err := os.Stat(Silian_cacheFileName)
+	if Silian_err != nil {
 		return false
 	}
-	if stat.Size() != c.Size {
+	if Silian_stat.Size() != Silian_c.Size {
 		return false
 	}
-	fd, err := os.Open(cacheFileName)
-	if err != nil {
+	Silian_fd, Silian_err := os.Open(Silian_cacheFileName)
+	if Silian_err != nil {
 		return false
 	}
-	defer fd.Close()
-	if age > 0 {
-		rw.Header().Set("Cache-Control", "public, max-age="+strconv.FormatInt(age, 10))
+	defer Silian_fd.Close()
+	if Silian_age > 0 {
+		Silian_rw.Header().Set("Cache-Control", "public, max-age="+strconv.FormatInt(Silian_age, 10))
 	}
-	http.ServeContent(rw, req, path.Base(req.URL.Path), stat.ModTime(), fd)
+	http.ServeContent(Silian_rw, Silian_req, path.Base(Silian_req.URL.Path), Silian_stat.ModTime(), Silian_fd)
 	return true
 }
 
 const hijackingHost = "bmclapi2.bangbang93.com"
 
-func (h *HjProxy) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
+func (Silian_h *HjProxy) ServeHTTP(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
 	if !config.Hijack.Enable {
-		http.Error(rw, "Hijack is disabled in the config", http.StatusServiceUnavailable)
+		http.Error(Silian_rw, "Hijack is disabled in the config", http.StatusServiceUnavailable)
 		return
 	}
 	if config.Hijack.RequireAuth {
-		needAuth := true
-		user, passwd, ok := req.BasicAuth()
-		if ok {
-			for _, u := range config.Hijack.AuthUsers {
-				if u.Username == user && utils.ComparePasswd(u.Password, passwd) {
-					needAuth = false
+		Silian_needAuth := true
+		Silian_user, Silian_passwd, Silian_ok := Silian_req.BasicAuth()
+		if Silian_ok {
+			for _, Silian_u := range config.Hijack.AuthUsers {
+				if Silian_u.Username == Silian_user && utils.ComparePasswd(Silian_u.Password, Silian_passwd) {
+					Silian_needAuth = false
 					return
 				}
 			}
 		}
-		if needAuth {
-			rw.Header().Set("WWW-Authenticate", `Basic realm="Login to access hijacked bmclapi", charset="UTF-8"`)
-			http.Error(rw, "403 Unauthorized", http.StatusUnauthorized)
+		if Silian_needAuth {
+			Silian_rw.Header().Set("WWW-Authenticate", `Basic realm="Login to access hijacked bmclapi", charset="UTF-8"`)
+			http.Error(Silian_rw, "403 Unauthorized", http.StatusUnauthorized)
 			return
 		}
 	}
-	if req.Method == http.MethodGet || req.Method == http.MethodHead {
-		if rec, err := h.fileMap.GetFileRecord(req.URL.Path); err == nil {
-			ctx := req.Context()
-			ctx = context.WithValue(ctx, "go-openbmclapi.handler.no.record.for.keepalive", true)
-			h.downloadHandler(rw, req.WithContext(ctx), rec.Hash)
+	if Silian_req.Method == http.MethodGet || Silian_req.Method == http.MethodHead {
+		if Silian_rec, Silian_err := Silian_h.fileMap.GetFileRecord(Silian_req.URL.Path); Silian_err == nil {
+			Silian_ctx := Silian_req.Context()
+			Silian_ctx = context.WithValue(Silian_ctx, "go-openbmclapi.handler.no.record.for.keepalive", true)
+			Silian_h.downloadHandler(Silian_rw, Silian_req.WithContext(Silian_ctx), Silian_rec.Hash)
 			return
 		}
 	}
 
-	nowUnix := time.Now().Unix()
+	Silian_nowUnix := time.Now().Unix()
 
-	cacheFileName := filepath.Join(config.Hijack.LocalCachePath, filepath.FromSlash(req.URL.Path))
-	cached := h.getCache(req.URL.Path)
-	if hjResponseWithCache(rw, req, cached, false) {
+	Silian_cacheFileName := filepath.Join(config.Hijack.LocalCachePath, filepath.FromSlash(Silian_req.URL.Path))
+	Silian_cached := Silian_h.getCache(Silian_req.URL.Path)
+	if hjResponseWithCache(Silian_rw, Silian_req, Silian_cached, false) {
 		return
 	}
 
-	u := *req.URL
-	u.Scheme = "https"
-	u.Host = hijackingHost
-	req2, err := http.NewRequestWithContext(req.Context(), req.Method, u.String(), req.Body)
-	if err != nil {
-		http.Error(rw, "remote: "+err.Error(), http.StatusBadGateway)
+	Silian_u := *Silian_req.URL
+	Silian_u.Scheme = "https"
+	Silian_u.Host = hijackingHost
+	Silian_req2, Silian_err := http.NewRequestWithContext(Silian_req.Context(), Silian_req.Method, Silian_u.String(), Silian_req.Body)
+	if Silian_err != nil {
+		http.Error(Silian_rw, "remote: "+Silian_err.Error(), http.StatusBadGateway)
 		return
 	}
-	for k, v := range req.Header {
-		req2.Header[k] = v
+	for Silian_k, Silian_v := range Silian_req.Header {
+		Silian_req2.Header[Silian_k] = Silian_v
 	}
-	res, err := h.client.Do(req2)
-	if err != nil {
-		if hjResponseWithCache(rw, req, cached, true) {
+	Silian_res, Silian_err := Silian_h.client.Do(Silian_req2)
+	if Silian_err != nil {
+		if hjResponseWithCache(Silian_rw, Silian_req, Silian_cached, true) {
 			return
 		}
-		http.Error(rw, "remote: "+err.Error(), http.StatusBadGateway)
+		http.Error(Silian_rw, "remote: "+Silian_err.Error(), http.StatusBadGateway)
 		return
 	}
-	defer res.Body.Close()
-	for k, v := range res.Header {
-		rw.Header()[k] = v
+	defer Silian_res.Body.Close()
+	for Silian_k, Silian_v := range Silian_res.Header {
+		Silian_rw.Header()[Silian_k] = Silian_v
 	}
-	if res.StatusCode/100 == 3 {
+	if Silian_res.StatusCode/100 == 3 {
 		// fix location header
-		location, err := url.Parse(res.Header.Get("Location"))
-		if err == nil && location.Host == "" && len(location.Path) >= 1 && location.Path[0] == '/' {
-			location.Path = "/bmclapi" + location.Path
+		Silian_location, Silian_err := url.Parse(Silian_res.Header.Get("Location"))
+		if Silian_err == nil && Silian_location.Host == "" && len(Silian_location.Path) >= 1 && Silian_location.Path[0] == '/' {
+			Silian_location.Path = "/bmclapi" + Silian_location.Path
 		}
-		rw.Header().Set("Location", location.String())
+		Silian_rw.Header().Set("Location", Silian_location.String())
 	}
-	rw.WriteHeader(res.StatusCode)
-	var body io.Reader = res.Body
-	if config.Hijack.EnableLocalCache && res.StatusCode == http.StatusOK {
-		if exp, ok := utils.ParseCacheControl(res.Header.Get("Cache-Control")); ok {
-			if exp > 0 {
-				os.MkdirAll(filepath.Dir(cacheFileName), 0755)
-				fd, err := os.OpenFile(cacheFileName, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0644)
-				if err == nil {
-					defer fd.Close()
-					var n int64
-					if n, err = io.Copy(fd, body); err == nil {
-						if _, err = fd.Seek(0, io.SeekStart); err == nil {
-							h.setCache(req.URL.Path, n, nowUnix+exp)
-							body = fd
+	Silian_rw.WriteHeader(Silian_res.StatusCode)
+	var Silian_body io.Reader = Silian_res.Body
+	if config.Hijack.EnableLocalCache && Silian_res.StatusCode == http.StatusOK {
+		if Silian_exp, Silian_ok := utils.ParseCacheControl(Silian_res.Header.Get("Cache-Control")); Silian_ok {
+			if Silian_exp > 0 {
+				os.MkdirAll(filepath.Dir(Silian_cacheFileName), 0755)
+				Silian_fd, Silian_err := os.OpenFile(Silian_cacheFileName, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0644)
+				if Silian_err == nil {
+					defer Silian_fd.Close()
+					var Silian_n int64
+					if Silian_n, Silian_err = io.Copy(Silian_fd, Silian_body); Silian_err == nil {
+						if _, Silian_err = Silian_fd.Seek(0, io.SeekStart); Silian_err == nil {
+							Silian_h.setCache(Silian_req.URL.Path, Silian_n, Silian_nowUnix+Silian_exp)
+							Silian_body = Silian_fd
 						}
 					}
-					if err != nil {
-						fd.Close()
-						os.Remove(cacheFileName)
+					if Silian_err != nil {
+						Silian_fd.Close()
+						os.Remove(Silian_cacheFileName)
 					}
 				}
 			}
 		}
 	}
-	io.Copy(rw, body)
+	io.Copy(Silian_rw, Silian_body)
 }
 
 type cacheStat struct {
@@ -209,48 +209,48 @@ type cacheStat struct {
 	ValidateAt int64 `json:"v"`
 }
 
-func (h *HjProxy) loadCache() (err error) {
-	h.cache = make(map[string]*cacheStat)
-	fd, err := os.Open(filepath.Join(config.Hijack.LocalCachePath, "__cache.json"))
-	if err != nil {
+func (Silian_h *HjProxy) loadCache() (Silian_err error) {
+	Silian_h.cache = make(map[string]*cacheStat)
+	Silian_fd, Silian_err := os.Open(filepath.Join(config.Hijack.LocalCachePath, "__cache.json"))
+	if Silian_err != nil {
 		return
 	}
-	defer fd.Close()
-	return json.NewDecoder(fd).Decode(&h.cache)
+	defer Silian_fd.Close()
+	return json.NewDecoder(Silian_fd).Decode(&Silian_h.cache)
 }
 
-func (h *HjProxy) saveCache() (err error) {
-	fd, err := os.Create(filepath.Join(config.Hijack.LocalCachePath, "__cache.json"))
-	if err != nil {
+func (Silian_h *HjProxy) saveCache() (Silian_err error) {
+	Silian_fd, Silian_err := os.Create(filepath.Join(config.Hijack.LocalCachePath, "__cache.json"))
+	if Silian_err != nil {
 		return
 	}
-	defer fd.Close()
-	return json.NewEncoder(fd).Encode(h.cache)
+	defer Silian_fd.Close()
+	return json.NewEncoder(Silian_fd).Encode(Silian_h.cache)
 }
 
-func (h *HjProxy) getCache(path string) *cacheStat {
-	h.cacheMux.RLock()
-	defer h.cacheMux.RUnlock()
-	stat, _ := h.cache[path]
-	return stat
+func (Silian_h *HjProxy) getCache(Silian_path string) *cacheStat {
+	Silian_h.cacheMux.RLock()
+	defer Silian_h.cacheMux.RUnlock()
+	Silian_stat, _ := Silian_h.cache[Silian_path]
+	return Silian_stat
 }
 
-func (h *HjProxy) setCache(path string, size int64, exp int64) {
-	h.cacheMux.Lock()
-	defer h.cacheMux.Unlock()
-	h.cache[path] = &cacheStat{
-		Size:      size,
-		ExpiresAt: exp,
+func (Silian_h *HjProxy) setCache(Silian_path string, Silian_size int64, Silian_exp int64) {
+	Silian_h.cacheMux.Lock()
+	defer Silian_h.cacheMux.Unlock()
+	Silian_h.cache[Silian_path] = &cacheStat{
+		Size:      Silian_size,
+		ExpiresAt: Silian_exp,
 	}
-	if h.saveTimer == nil {
-		h.saveTimer = time.AfterFunc(time.Second, func() {
-			h.cacheMux.RLock()
-			defer h.cacheMux.RUnlock()
+	if Silian_h.saveTimer == nil {
+		Silian_h.saveTimer = time.AfterFunc(time.Second, func() {
+			Silian_h.cacheMux.RLock()
+			defer Silian_h.cacheMux.RUnlock()
 			// it's safe to rlock here because the only other way to set it under a write lock
-			h.saveTimer = nil
-			h.saveCache()
+			Silian_h.saveTimer = nil
+			Silian_h.saveCache()
 		})
 	} else {
-		h.saveTimer.Reset(time.Second)
+		Silian_h.saveTimer.Reset(time.Second)
 	}
 }

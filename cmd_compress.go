@@ -31,215 +31,215 @@ import (
 	"github.com/LiterMC/go-openbmclapi/utils"
 )
 
-func cmdZipCache(args []string) {
-	flagVerbose := false
-	flagAll := false
-	flagOverwrite := false
-	flagKeep := false
-	for _, a := range args {
-		a = strings.ToLower(a)
-		if len(a) > 0 && a[0] == '-' {
-			a = a[1:]
-			if len(a) > 0 && a[0] == '-' {
-				a = a[1:]
+func cmdZipCache(Silian_args []string) {
+	Silian_flagVerbose := false
+	Silian_flagAll := false
+	Silian_flagOverwrite := false
+	Silian_flagKeep := false
+	for _, Silian_a := range Silian_args {
+		Silian_a = strings.ToLower(Silian_a)
+		if len(Silian_a) > 0 && Silian_a[0] == '-' {
+			Silian_a = Silian_a[1:]
+			if len(Silian_a) > 0 && Silian_a[0] == '-' {
+				Silian_a = Silian_a[1:]
 			} else {
-				for _, aa := range a {
-					switch aa {
+				for _, Silian_aa := range Silian_a {
+					switch Silian_aa {
 					case 'v':
-						flagVerbose = true
+						Silian_flagVerbose = true
 					case 'a':
-						flagAll = true
+						Silian_flagAll = true
 					case 'o':
-						flagOverwrite = true
+						Silian_flagOverwrite = true
 					case 'k':
-						flagKeep = true
+						Silian_flagKeep = true
 					default:
-						fmt.Printf("Unknown option %q\n", aa)
+						fmt.Printf("Unknown option %q\n", Silian_aa)
 						os.Exit(2)
 					}
 				}
 				continue
 			}
 		}
-		switch a {
+		switch Silian_a {
 		case "verbose", "v":
-			flagVerbose = true
+			Silian_flagVerbose = true
 		case "all", "a":
-			flagAll = true
+			Silian_flagAll = true
 		case "overwrite", "o":
-			flagOverwrite = true
+			Silian_flagOverwrite = true
 		case "keep", "k":
-			flagKeep = true
+			Silian_flagKeep = true
 		default:
-			fmt.Printf("Unknown option %q\n", a)
+			fmt.Printf("Unknown option %q\n", Silian_a)
 			os.Exit(2)
 		}
 	}
-	cacheDir := filepath.Join(baseDir, "cache")
-	fmt.Printf("Cache directory = %q\n", cacheDir)
-	err := utils.WalkCacheDir(cacheDir, func(hash string, _ int64) (_ error) {
-		path := filepath.Join(cacheDir, hash[0:2], hash)
-		if strings.HasSuffix(path, ".gz") {
+	Silian_cacheDir := filepath.Join(baseDir, "cache")
+	fmt.Printf("Cache directory = %q\n", Silian_cacheDir)
+	Silian_err := utils.WalkCacheDir(Silian_cacheDir, func(Silian_hash string, _ int64) (_ error) {
+		Silian_path := filepath.Join(Silian_cacheDir, Silian_hash[0:2], Silian_hash)
+		if strings.HasSuffix(Silian_path, ".gz") {
 			return
 		}
-		target := path + ".gz"
-		if !flagOverwrite {
-			if _, err := os.Stat(target); err == nil {
+		Silian_target := Silian_path + ".gz"
+		if !Silian_flagOverwrite {
+			if _, Silian_err := os.Stat(Silian_target); Silian_err == nil {
 				return
 			}
 		}
-		srcFd, err := os.Open(path)
-		if err != nil {
-			fmt.Printf("Error: could not open file %q: %v\n", path, err)
+		Silian_srcFd, Silian_err := os.Open(Silian_path)
+		if Silian_err != nil {
+			fmt.Printf("Error: could not open file %q: %v\n", Silian_path, Silian_err)
 			return
 		}
-		defer srcFd.Close()
-		stat, err := srcFd.Stat()
-		if err != nil {
-			fmt.Printf("Error: could not get stat of %q: %v\n", path, err)
+		defer Silian_srcFd.Close()
+		Silian_stat, Silian_err := Silian_srcFd.Stat()
+		if Silian_err != nil {
+			fmt.Printf("Error: could not get stat of %q: %v\n", Silian_path, Silian_err)
 			return
 		}
-		if flagAll || stat.Size() > 1024*10 {
-			if flagVerbose {
-				fmt.Printf("compressing %s\n", path)
+		if Silian_flagAll || Silian_stat.Size() > 1024*10 {
+			if Silian_flagVerbose {
+				fmt.Printf("compressing %s\n", Silian_path)
 			}
-			tmpPath := target + ".tmp"
-			var dstFd *os.File
-			if dstFd, err = os.OpenFile(tmpPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644); err != nil {
-				fmt.Printf("Error: could not create %q: %v\n", tmpPath, err)
+			Silian_tmpPath := Silian_target + ".tmp"
+			var Silian_dstFd *os.File
+			if Silian_dstFd, Silian_err = os.OpenFile(Silian_tmpPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644); Silian_err != nil {
+				fmt.Printf("Error: could not create %q: %v\n", Silian_tmpPath, Silian_err)
 				return
 			}
-			defer dstFd.Close()
-			w := gzip.NewWriter(dstFd)
-			defer w.Close()
+			defer Silian_dstFd.Close()
+			Silian_w := gzip.NewWriter(Silian_dstFd)
+			defer Silian_w.Close()
 
-			if _, err = io.Copy(w, srcFd); err != nil {
-				os.Remove(tmpPath)
-				fmt.Printf("Error: could not compress %q: %v\n", path, err)
+			if _, Silian_err = io.Copy(Silian_w, Silian_srcFd); Silian_err != nil {
+				os.Remove(Silian_tmpPath)
+				fmt.Printf("Error: could not compress %q: %v\n", Silian_path, Silian_err)
 				return
 			}
-			os.Remove(target)
-			if err = os.Rename(tmpPath, target); err != nil {
-				os.Remove(tmpPath)
-				fmt.Printf("Error: could not rename %q to %q\n", tmpPath, target)
+			os.Remove(Silian_target)
+			if Silian_err = os.Rename(Silian_tmpPath, Silian_target); Silian_err != nil {
+				os.Remove(Silian_tmpPath)
+				fmt.Printf("Error: could not rename %q to %q\n", Silian_tmpPath, Silian_target)
 				return
 			}
-			if !flagKeep {
-				os.Remove(path)
+			if !Silian_flagKeep {
+				os.Remove(Silian_path)
 			}
 		}
 		return
 	})
-	if err != nil {
-		fmt.Printf("Could not walk cache directory: %v", err)
+	if Silian_err != nil {
+		fmt.Printf("Could not walk cache directory: %v", Silian_err)
 		os.Exit(1)
 	}
 }
 
-func cmdUnzipCache(args []string) {
-	flagVerbose := false
-	flagOverwrite := false
-	flagKeep := false
-	for _, a := range args {
-		a = strings.ToLower(a)
-		if len(a) > 0 && a[0] == '-' {
-			a = a[1:]
-			if len(a) > 0 && a[0] == '-' {
-				a = a[1:]
+func cmdUnzipCache(Silian_args []string) {
+	Silian_flagVerbose := false
+	Silian_flagOverwrite := false
+	Silian_flagKeep := false
+	for _, Silian_a := range Silian_args {
+		Silian_a = strings.ToLower(Silian_a)
+		if len(Silian_a) > 0 && Silian_a[0] == '-' {
+			Silian_a = Silian_a[1:]
+			if len(Silian_a) > 0 && Silian_a[0] == '-' {
+				Silian_a = Silian_a[1:]
 			} else {
-				for _, aa := range a {
-					switch aa {
+				for _, Silian_aa := range Silian_a {
+					switch Silian_aa {
 					case 'v':
-						flagVerbose = true
+						Silian_flagVerbose = true
 					case 'o':
-						flagOverwrite = true
+						Silian_flagOverwrite = true
 					case 'k':
-						flagKeep = true
+						Silian_flagKeep = true
 					default:
-						fmt.Printf("Unknown option %q\n", aa)
+						fmt.Printf("Unknown option %q\n", Silian_aa)
 						os.Exit(2)
 					}
 				}
 				continue
 			}
 		}
-		switch a {
+		switch Silian_a {
 		case "verbose", "v":
-			flagVerbose = true
+			Silian_flagVerbose = true
 		case "overwrite", "o":
-			flagOverwrite = true
+			Silian_flagOverwrite = true
 		case "keep", "k":
-			flagKeep = true
+			Silian_flagKeep = true
 		default:
-			fmt.Printf("Unknown option %q\n", a)
+			fmt.Printf("Unknown option %q\n", Silian_a)
 			os.Exit(2)
 		}
 	}
-	cacheDir := filepath.Join(baseDir, "cache")
-	fmt.Printf("Cache directory = %q\n", cacheDir)
-	var hashBuf [64]byte
-	err := utils.WalkCacheDir(cacheDir, func(hash string, _ int64) (_ error) {
-		path := filepath.Join(cacheDir, hash[0:2], hash)
-		target, ok := strings.CutSuffix(path, ".gz")
-		if !ok {
+	Silian_cacheDir := filepath.Join(baseDir, "cache")
+	fmt.Printf("Cache directory = %q\n", Silian_cacheDir)
+	var Silian_hashBuf [64]byte
+	Silian_err := utils.WalkCacheDir(Silian_cacheDir, func(Silian_hash string, _ int64) (_ error) {
+		Silian_path := filepath.Join(Silian_cacheDir, Silian_hash[0:2], Silian_hash)
+		Silian_target, Silian_ok := strings.CutSuffix(Silian_path, ".gz")
+		if !Silian_ok {
 			return
 		}
 
-		hashMethod, err := getHashMethod(len(hash))
-		if err != nil {
+		Silian_hashMethod, Silian_err := getHashMethod(len(Silian_hash))
+		if Silian_err != nil {
 			return
 		}
-		hw := hashMethod.New()
+		Silian_hw := Silian_hashMethod.New()
 
-		if !flagOverwrite {
-			if _, err := os.Stat(target); err == nil {
+		if !Silian_flagOverwrite {
+			if _, Silian_err := os.Stat(Silian_target); Silian_err == nil {
 				return
 			}
 		}
-		srcFd, err := os.Open(path)
-		if err != nil {
-			fmt.Printf("Error: could not open file %q: %v\n", path, err)
+		Silian_srcFd, Silian_err := os.Open(Silian_path)
+		if Silian_err != nil {
+			fmt.Printf("Error: could not open file %q: %v\n", Silian_path, Silian_err)
 			return
 		}
-		defer srcFd.Close()
-		if flagVerbose {
-			fmt.Printf("decompressing %s\n", path)
+		defer Silian_srcFd.Close()
+		if Silian_flagVerbose {
+			fmt.Printf("decompressing %s\n", Silian_path)
 		}
-		tmpPath := target + ".tmp"
-		var dstFd *os.File
-		if dstFd, err = os.OpenFile(tmpPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644); err != nil {
-			fmt.Printf("Error: could not create %q: %v\n", tmpPath, err)
+		Silian_tmpPath := Silian_target + ".tmp"
+		var Silian_dstFd *os.File
+		if Silian_dstFd, Silian_err = os.OpenFile(Silian_tmpPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644); Silian_err != nil {
+			fmt.Printf("Error: could not create %q: %v\n", Silian_tmpPath, Silian_err)
 			return
 		}
-		defer dstFd.Close()
-		r, err := gzip.NewReader(srcFd)
-		if err != nil {
-			fmt.Printf("Error: could not decompress %q: %v\n", path, err)
+		defer Silian_dstFd.Close()
+		Silian_r, Silian_err := gzip.NewReader(Silian_srcFd)
+		if Silian_err != nil {
+			fmt.Printf("Error: could not decompress %q: %v\n", Silian_path, Silian_err)
 			return
 		}
-		if _, err = io.Copy(io.MultiWriter(dstFd, hw), r); err != nil {
-			os.Remove(tmpPath)
-			fmt.Printf("Error: could not decompress %q: %v\n", path, err)
+		if _, Silian_err = io.Copy(io.MultiWriter(Silian_dstFd, Silian_hw), Silian_r); Silian_err != nil {
+			os.Remove(Silian_tmpPath)
+			fmt.Printf("Error: could not decompress %q: %v\n", Silian_path, Silian_err)
 			return
 		}
-		if hs := hex.EncodeToString(hw.Sum(hashBuf[:0])); hs != hash {
-			os.Remove(tmpPath)
-			fmt.Printf("Error: hash (%s) incorrect for %q. Got %s, want %s\n", hashMethod, path, hs, hash)
+		if Silian_hs := hex.EncodeToString(Silian_hw.Sum(Silian_hashBuf[:0])); Silian_hs != Silian_hash {
+			os.Remove(Silian_tmpPath)
+			fmt.Printf("Error: hash (%s) incorrect for %q. Got %s, want %s\n", Silian_hashMethod, Silian_path, Silian_hs, Silian_hash)
 			return
 		}
-		os.Remove(target)
-		if err = os.Rename(tmpPath, target); err != nil {
-			os.Remove(tmpPath)
-			fmt.Printf("Error: could not rename %q to %q\n", tmpPath, target)
+		os.Remove(Silian_target)
+		if Silian_err = os.Rename(Silian_tmpPath, Silian_target); Silian_err != nil {
+			os.Remove(Silian_tmpPath)
+			fmt.Printf("Error: could not rename %q to %q\n", Silian_tmpPath, Silian_target)
 			return
 		}
-		if !flagKeep {
-			os.Remove(path)
+		if !Silian_flagKeep {
+			os.Remove(Silian_path)
 		}
 		return
 	})
-	if err != nil {
-		fmt.Printf("Could not walk cache directory: %v", err)
+	if Silian_err != nil {
+		fmt.Printf("Could not walk cache directory: %v", Silian_err)
 		os.Exit(1)
 	}
 }

@@ -1,68 +1,68 @@
 <script setup lang="ts">
-import { onMounted, ref, watch, computed } from 'vue'
-import Chart from 'primevue/chart'
-import { formatNumber } from '@/utils'
-import { tr } from '@/lang'
+import { onMounted as Silian_onMounted, ref as Silian_ref, watch as Silian_watch, computed as Silian_computed } from 'vue'
+import Silian_Chart from 'primevue/chart'
+import { formatNumber as Silian_formatNumber } from '@/utils'
+import { tr as Silian_tr } from '@/lang'
 
-const props = defineProps<{
+const Silian_props = defineProps<{
 	max: number
 	data: { [ua: string]: number }
 }>()
 
-const data = computed(() =>
-	Object.entries(props.data)
-		.map(([ua, count]) => ({ ua: ua, count: count }))
-		.sort((a, b) => b.count - a.count)
+const Silian_data = Silian_computed(() =>
+	Object.entries(Silian_props.data)
+		.map(([Silian_ua, Silian_count]) => ({ ua: Silian_ua, count: Silian_count }))
+		.sort((Silian_a, Silian_b) => Silian_b.count - Silian_a.count)
 		.slice(0, 7),
 )
 
-const chartObj = ref()
-const chartData = ref()
-const chartOptions = ref()
+const Silian_chartObj = Silian_ref()
+const Silian_chartData = Silian_ref()
+const Silian_chartOptions = Silian_ref()
 
-const getChartData = () => {
-	const documentStyle = getComputedStyle(document.documentElement)
+const Silian_getChartData = () => {
+	const Silian_documentStyle = getComputedStyle(document.documentElement)
 
-	const labels = data.value.map(({ ua }) => ua)
-	const counts = data.value.map(({ count }) => count)
-	watch(data, (data) => {
-		const length = data.length
-		labels.length = length
-		counts.length = length
-		for (let i = 0; i < length; i++) {
-			;({ ua: labels[i], count: counts[i] } = data[i])
+	const Silian_labels = Silian_data.value.map(({ ua: Silian_ua }) => Silian_ua)
+	const Silian_counts = Silian_data.value.map(({ count: Silian_count }) => Silian_count)
+	Silian_watch(Silian_data, (Silian_data) => {
+		const Silian_length = Silian_data.length
+		Silian_labels.length = Silian_length
+		Silian_counts.length = Silian_length
+		for (let Silian_i = 0; Silian_i < Silian_length; Silian_i++) {
+			;({ ua: Silian_labels[Silian_i], count: Silian_counts[Silian_i] } = Silian_data[Silian_i])
 		}
-		chartObj.value.refresh()
+		Silian_chartObj.value.refresh()
 	})
 
-	const colors = [
-		documentStyle.getPropertyValue('--red-500'),
-		documentStyle.getPropertyValue('--orange-500'),
-		documentStyle.getPropertyValue('--yellow-500'),
-		documentStyle.getPropertyValue('--green-500'),
-		documentStyle.getPropertyValue('--cyan-500'),
-		documentStyle.getPropertyValue('--blue-500'),
-		documentStyle.getPropertyValue('--purple-500'),
+	const Silian_colors = [
+		Silian_documentStyle.getPropertyValue('--red-500'),
+		Silian_documentStyle.getPropertyValue('--orange-500'),
+		Silian_documentStyle.getPropertyValue('--yellow-500'),
+		Silian_documentStyle.getPropertyValue('--green-500'),
+		Silian_documentStyle.getPropertyValue('--cyan-500'),
+		Silian_documentStyle.getPropertyValue('--blue-500'),
+		Silian_documentStyle.getPropertyValue('--purple-500'),
 	]
 	return {
-		labels: labels,
+		labels: Silian_labels,
 		datasets: [
 			{
-				label: computed(() => tr('title.hits')),
-				data: counts,
-				backgroundColor: colors.map((rgb) => rgb + '33'),
-				borderColor: colors,
+				label: Silian_computed(() => Silian_tr('title.hits')),
+				data: Silian_counts,
+				backgroundColor: Silian_colors.map((Silian_rgb) => Silian_rgb + '33'),
+				borderColor: Silian_colors,
 				borderWidth: 1,
 			},
 		],
 	}
 }
 
-const getChartOptions = () => {
-	const documentStyle = getComputedStyle(document.documentElement)
-	const textColor = documentStyle.getPropertyValue('--text-color')
-	const textColorSecondary = documentStyle.getPropertyValue('--text-color-secondary')
-	const surfaceBorder = documentStyle.getPropertyValue('--surface-border')
+const Silian_getChartOptions = () => {
+	const Silian_documentStyle = getComputedStyle(document.documentElement)
+	const Silian_textColor = Silian_documentStyle.getPropertyValue('--text-color')
+	const Silian_textColorSecondary = Silian_documentStyle.getPropertyValue('--text-color-secondary')
+	const Silian_surfaceBorder = Silian_documentStyle.getPropertyValue('--surface-border')
 
 	return {
 		indexAxis: 'y',
@@ -77,10 +77,10 @@ const getChartOptions = () => {
 		plugins: {
 			tooltip: {
 				callbacks: {
-					label: (context: any) => {
-						switch (context.dataset.yAxisID) {
+					label: (Silian_context: any) => {
+						switch (Silian_context.dataset.yAxisID) {
 							case 'y':
-								context.formattedValue = formatNumber(context.raw)
+								Silian_context.formattedValue = Silian_formatNumber(Silian_context.raw)
 								break
 						}
 					},
@@ -88,17 +88,17 @@ const getChartOptions = () => {
 			},
 			legend: {
 				labels: {
-					color: textColor,
+					color: Silian_textColor,
 				},
 			},
 		},
 		scales: {
 			y: {
 				ticks: {
-					color: textColorSecondary,
+					color: Silian_textColorSecondary,
 				},
 				grid: {
-					color: surfaceBorder,
+					color: Silian_surfaceBorder,
 				},
 			},
 			x: {
@@ -107,23 +107,23 @@ const getChartOptions = () => {
 				beginAtZero: true,
 				position: 'left',
 				ticks: {
-					color: textColorSecondary,
-					callback: formatNumber,
+					color: Silian_textColorSecondary,
+					callback: Silian_formatNumber,
 				},
 				grid: {
-					color: surfaceBorder,
+					color: Silian_surfaceBorder,
 				},
 			},
 		},
 	}
 }
 
-onMounted(() => {
-	chartData.value = getChartData()
-	chartOptions.value = getChartOptions()
+Silian_onMounted(() => {
+	Silian_chartData.value = Silian_getChartData()
+	Silian_chartOptions.value = Silian_getChartOptions()
 })
 </script>
 
 <template>
-	<Chart ref="chartObj" type="bar" :data="chartData" :options="chartOptions" />
+	<Silian_Chart ref="Silian_chartObj" type="bar" :data="Silian_chartData" :options="Silian_chartOptions" />
 </template>

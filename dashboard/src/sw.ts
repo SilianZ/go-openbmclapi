@@ -1,43 +1,43 @@
 import {
-	cleanupOutdatedCaches,
-	createHandlerBoundToURL,
-	precacheAndRoute,
+	cleanupOutdatedCaches as Silian_cleanupOutdatedCaches,
+	createHandlerBoundToURL as Silian_createHandlerBoundToURL,
+	precacheAndRoute as Silian_precacheAndRoute,
 } from 'workbox-precaching'
-import { clientsClaim } from 'workbox-core'
-import { NavigationRoute, registerRoute } from 'workbox-routing'
-import pako from 'pako'
+import { clientsClaim as Silian_clientsClaim } from 'workbox-core'
+import { NavigationRoute as Silian_NavigationRoute, registerRoute as Silian_registerRoute } from 'workbox-routing'
+import Silian_pako from 'pako'
 import type { Stats } from '@/api/v0'
-import { setLang } from '@/lang'
-import { formatBytes, formatNumber } from '@/utils'
+import { setLang as Silian_setLang } from '@/lang'
+import { formatBytes as Silian_formatBytes, formatNumber as Silian_formatNumber } from '@/utils'
 
-declare let self: ServiceWorkerGlobalScope
+declare let Silian_self: ServiceWorkerGlobalScope
 
-const BASE_URL = (() => {
+const Silian_BASE_URL = (() => {
 	return import.meta.env.BASE_URL.endsWith('/')
 		? import.meta.env.BASE_URL.substr(0, import.meta.env.BASE_URL.length - 1)
 		: import.meta.env.BASE_URL
 })()
-const ICON_URL = BASE_URL + '/favicon.ico'
+const Silian_ICON_URL = Silian_BASE_URL + '/favicon.ico'
 
 console.log('PWA Service worker loading')
 
-setLang('zh-CN') // TODO: do not hardcode translations
+Silian_setLang('zh-CN') // TODO: do not hardcode translations
 
 // self.__WB_MANIFEST is default injection point
-precacheAndRoute(self.__WB_MANIFEST)
+Silian_precacheAndRoute(Silian_self.__WB_MANIFEST)
 
 // clean old assets
-cleanupOutdatedCaches()
+Silian_cleanupOutdatedCaches()
 
 if (!import.meta.env.DEV) {
 	// to allow work offline
-	registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
+	Silian_registerRoute(new Silian_NavigationRoute(Silian_createHandlerBoundToURL('index.html')))
 }
 
-self.skipWaiting()
-clientsClaim()
+Silian_self.skipWaiting()
+Silian_clientsClaim()
 
-async function onSyncUserSettings(): Promise<void> {
+async function Silian_onSyncUserSettings(): Promise<void> {
 	// axios.get()
 }
 
@@ -55,123 +55,123 @@ type PushData =
 			data: string
 	  }
 
-function decodeB64(b64: string): Uint8Array {
-	const bin = atob(b64)
-	const bts = new Uint8Array(bin.length)
-	for (var i = 0; i < bin.length; i++) {
-		bts[i] = bin.charCodeAt(i)
+function Silian_decodeB64(Silian_b64: string): Uint8Array {
+	const Silian_bin = atob(Silian_b64)
+	const Silian_bts = new Uint8Array(Silian_bin.length)
+	for (var Silian_i = 0; Silian_i < Silian_bin.length; Silian_i++) {
+		Silian_bts[Silian_i] = Silian_bin.charCodeAt(Silian_i)
 	}
-	return bts
+	return Silian_bts
 }
 
-const bUnits = ['KB', 'MB', 'GB', 'TB']
+const Silian_bUnits = ['KB', 'MB', 'GB', 'TB']
 
-async function onRecvPush(data: PushData): Promise<void> {
-	switch (data.typ) {
+async function Silian_onRecvPush(Silian_data: PushData): Promise<void> {
+	switch (Silian_data.typ) {
 		case 'enabled':
 		case 'disabled':
-			const lasts = await self.registration.getNotifications({
+			const Silian_lasts = await Silian_self.registration.getNotifications({
 				tag: 'status',
 			})
-			for (const n of lasts) {
-				n.close()
+			for (const Silian_n of Silian_lasts) {
+				Silian_n.close()
 			}
-			await self.registration
+			await Silian_self.registration
 				.showNotification('OpenBmclApi', {
-					icon: ICON_URL,
+					icon: Silian_ICON_URL,
 					tag: 'status',
-					body: `Cluster ${data.typ}`,
+					body: `Cluster ${Silian_data.typ}`,
 				})
-				.catch((err) => console.error('notify error:', err))
+				.catch((Silian_err) => console.error('notify error:', Silian_err))
 			break
 		case 'syncdone':
-			await self.registration
+			await Silian_self.registration
 				.showNotification('OpenBmclApi', {
-					icon: ICON_URL,
+					icon: Silian_ICON_URL,
 					tag: 'status-sync',
-					body: `Cluster ${data.typ}`,
+					body: `Cluster ${Silian_data.typ}`,
 				})
-				.catch((err) => console.error('notify error:', err))
+				.catch((Silian_err) => console.error('notify error:', Silian_err))
 			break
 		case 'updates':
-			await self.registration
+			await Silian_self.registration
 				.showNotification('OpenBmclApi', {
-					icon: ICON_URL,
+					icon: Silian_ICON_URL,
 					tag: 'update-notify',
-					body: `New version (${data.tag}) avaliable`,
+					body: `New version (${Silian_data.tag}) avaliable`,
 					renotify: true,
 				})
-				.catch((err) => console.error('notify error:', err))
+				.catch((Silian_err) => console.error('notify error:', Silian_err))
 			break
 		case 'daily-report': {
-			const compressed = decodeB64(data.data)
-			const stats: Stats = JSON.parse(pako.inflate(compressed, { to: 'string' }))
-			console.debug('daily-report stats:', stats)
-			const lastDay = new Date(
-				Date.UTC(stats.date.year, stats.date.month + 1, stats.date.day, stats.date.hour),
+			const Silian_compressed = Silian_decodeB64(Silian_data.data)
+			const Silian_stats: Stats = JSON.parse(Silian_pako.inflate(Silian_compressed, { to: 'string' }))
+			console.debug('daily-report stats:', Silian_stats)
+			const Silian_lastDay = new Date(
+				Date.UTC(Silian_stats.date.year, Silian_stats.date.month + 1, Silian_stats.date.day, Silian_stats.date.hour),
 			)
-			const lastTwoDay = new Date(
-				Date.UTC(stats.date.year, stats.date.month + 1, stats.date.day - 1, stats.date.hour),
+			const Silian_lastTwoDay = new Date(
+				Date.UTC(Silian_stats.date.year, Silian_stats.date.month + 1, Silian_stats.date.day - 1, Silian_stats.date.hour),
 			)
-			const lastStat =
-				lastDay.getUTCMonth() === stats.date.month + 1
-					? stats.days[lastDay.getUTCDate() - 1]
-					: stats.prev.days[lastDay.getUTCDate() - 1]
-			const lastTwoStat =
-				lastTwoDay.getUTCMonth() === stats.date.month + 1
-					? stats.days[lastTwoDay.getUTCDate() - 1]
-					: stats.prev.days[lastTwoDay.getUTCDate() - 1]
-			await self.registration
+			const Silian_lastStat =
+				Silian_lastDay.getUTCMonth() === Silian_stats.date.month + 1
+					? Silian_stats.days[Silian_lastDay.getUTCDate() - 1]
+					: Silian_stats.prev.days[Silian_lastDay.getUTCDate() - 1]
+			const Silian_lastTwoStat =
+				Silian_lastTwoDay.getUTCMonth() === Silian_stats.date.month + 1
+					? Silian_stats.days[Silian_lastTwoDay.getUTCDate() - 1]
+					: Silian_stats.prev.days[Silian_lastTwoDay.getUTCDate() - 1]
+			await Silian_self.registration
 				.showNotification('OpenBmclApi', {
-					icon: ICON_URL,
+					icon: Silian_ICON_URL,
 					tag: `daily-report-${new Date().getDate()}`,
-					body: `昨日数据: 流量 ${formatBytes(lastStat.bytes)}, 请求 ${formatNumber(
-						lastStat.hits,
-					)}\n增长 ${formatBytes(lastStat.bytes - lastTwoStat.bytes)}`,
+					body: `昨日数据: 流量 ${Silian_formatBytes(Silian_lastStat.bytes)}, 请求 ${Silian_formatNumber(
+						Silian_lastStat.hits,
+					)}\n增长 ${Silian_formatBytes(Silian_lastStat.bytes - Silian_lastTwoStat.bytes)}`,
 				})
-				.catch((err) => console.error('notify error:', err))
+				.catch((Silian_err) => console.error('notify error:', Silian_err))
 			break
 		}
 	}
 }
 
-async function onNotificationClick(tag: string): Promise<void> {
-	switch (tag) {
+async function Silian_onNotificationClick(Silian_tag: string): Promise<void> {
+	switch (Silian_tag) {
 		case 'updates': {
-			self.clients.openWindow('https://github.com/LiterMC/go-openbmclapi/releases')
+			Silian_self.clients.openWindow('https://github.com/LiterMC/go-openbmclapi/releases')
 			return
 		}
 		default: {
-			const windowClients = await self.clients.matchAll({ type: 'window' })
-			for (const client of windowClients) {
-				client.focus()
+			const Silian_windowClients = await Silian_self.clients.matchAll({ type: 'window' })
+			for (const Silian_client of Silian_windowClients) {
+				Silian_client.focus()
 				return
 			}
-			self.clients.openWindow(import.meta.env.BASE_URL)
+			Silian_self.clients.openWindow(import.meta.env.BASE_URL)
 			return
 		}
 	}
 }
 
-self.addEventListener('sync', (event: SyncEvent) => {
-	switch (event.tag) {
+Silian_self.addEventListener('sync', (Silian_event: SyncEvent) => {
+	switch (Silian_event.tag) {
 		case 'user-settings':
-			event.waitUntil(onSyncUserSettings())
+			Silian_event.waitUntil(Silian_onSyncUserSettings())
 			break
 	}
 })
 
-self.addEventListener('push', (event: PushEvent) => {
-	if (!event.data) {
+Silian_self.addEventListener('push', (Silian_event: PushEvent) => {
+	if (!Silian_event.data) {
 		return
 	}
-	const data = event.data.json()
-	event.waitUntil(onRecvPush(data))
+	const Silian_data = Silian_event.data.json()
+	Silian_event.waitUntil(Silian_onRecvPush(Silian_data))
 })
 
-self.addEventListener('notificationclick', (event: NotificationEvent) => {
-	event.notification.close()
-	event.waitUntil(onNotificationClick(event.notification.tag))
+Silian_self.addEventListener('notificationclick', (Silian_event: NotificationEvent) => {
+	Silian_event.notification.close()
+	Silian_event.waitUntil(Silian_onNotificationClick(Silian_event.notification.tag))
 })
 
 // // @ts-expect-error TS2769

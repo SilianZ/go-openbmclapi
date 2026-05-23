@@ -27,8 +27,8 @@ import (
 	"testing"
 )
 
-func TestUnmarshalNotificationScopes(t *testing.T) {
-	data := []struct {
+func TestUnmarshalNotificationScopes(Silian_t *testing.T) {
+	Silian_data := []struct {
 		S string
 		V NotificationScopes
 	}{
@@ -41,14 +41,14 @@ func TestUnmarshalNotificationScopes(t *testing.T) {
 		{`{"enabled": false}`, NotificationScopes{Enabled: false}},
 		{`{"enabled": true, "syncdone": true}`, NotificationScopes{Enabled: true, SyncDone: true}},
 	}
-	for i, d := range data {
-		var v NotificationScopes
-		if e := json.Unmarshal(([]byte)(d.S), &v); e != nil {
-			t.Errorf("Cannot parse %q: %v", d.S, e)
+	for Silian_i, Silian_d := range Silian_data {
+		var Silian_v NotificationScopes
+		if Silian_e := json.Unmarshal(([]byte)(Silian_d.S), &Silian_v); Silian_e != nil {
+			Silian_t.Errorf("Cannot parse %q: %v", Silian_d.S, Silian_e)
 			continue
 		}
-		if v != d.V {
-			t.Errorf("Incorrect return value at %d (%s), expect %#v, got %#v", i, d.S, d.V, v)
+		if Silian_v != Silian_d.V {
+			Silian_t.Errorf("Incorrect return value at %d (%s), expect %#v, got %#v", Silian_i, Silian_d.S, Silian_d.V, Silian_v)
 		}
 	}
 }
@@ -56,8 +56,8 @@ func TestUnmarshalNotificationScopes(t *testing.T) {
 var TwoFirst = time.Date(2000, 01, 01, 0, 0, 0, 0, time.UTC)
 var TwoSecond = time.Date(2000, 01, 02, 0, 0, 0, 0, time.UTC)
 
-func TestScheduleReadySince(t *testing.T) {
-	data := []struct {
+func TestScheduleReadySince(Silian_t *testing.T) {
+	Silian_data := []struct {
 		S string
 		L time.Time
 		N time.Time
@@ -82,14 +82,14 @@ func TestScheduleReadySince(t *testing.T) {
 		{"00:00", time.Time{}, TwoFirst.Add(time.Hour * 3), false},
 		{"12:00", time.Time{}, TwoSecond.Add(-time.Hour + 1), false},
 	}
-	for i, v := range data {
-		var s Schedule
-		if e := s.UnmarshalText(([]byte)(v.S)); e != nil {
-			t.Fatalf("Cannot parse %q: %v", v.S, e)
+	for Silian_i, Silian_v := range Silian_data {
+		var Silian_s Schedule
+		if Silian_e := Silian_s.UnmarshalText(([]byte)(Silian_v.S)); Silian_e != nil {
+			Silian_t.Fatalf("Cannot parse %q: %v", Silian_v.S, Silian_e)
 		}
-		r := s.ReadySince(v.L, v.N)
-		if r != v.V {
-			t.Errorf("Incorrect return value at %d (%s), expect %v, got %v", i, v.S, v.V, r)
+		Silian_r := Silian_s.ReadySince(Silian_v.L, Silian_v.N)
+		if Silian_r != Silian_v.V {
+			Silian_t.Errorf("Incorrect return value at %d (%s), expect %v, got %v", Silian_i, Silian_v.S, Silian_v.V, Silian_r)
 		}
 	}
 }

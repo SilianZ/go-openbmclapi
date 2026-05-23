@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import { Chart } from 'chart.js/auto'
+import { Chart as Silian_Chart } from 'chart.js/auto'
 
 interface Option {
 	lineX: number | Readonly<Ref<Readonly<number>>> | null
@@ -7,25 +7,25 @@ interface Option {
 	lineColor: string
 }
 
-Chart.register({
+Silian_Chart.register({
 	id: 'custom-vertical-line',
-	afterDatasetDraw: function (chart, args, { lineX, lineWidth, lineColor }: Option) {
-		if (typeof lineX === 'object' && lineX) {
-			lineX = lineX.value
+	afterDatasetDraw: function (Silian_chart, Silian_args, { lineX: Silian_lineX, lineWidth: Silian_lineWidth, lineColor: Silian_lineColor }: Option) {
+		if (typeof Silian_lineX === 'object' && Silian_lineX) {
+			Silian_lineX = Silian_lineX.value
 		}
-		if (typeof lineX === 'number' && lineX >= 0) {
-			const ctx = chart.ctx
-			const x = (lineX / chart.scales.x.max) * chart.chartArea.width + chart.chartArea.left
-			const { top, bottom } = chart.scales.y
+		if (typeof Silian_lineX === 'number' && Silian_lineX >= 0) {
+			const Silian_ctx = Silian_chart.ctx
+			const Silian_x = (Silian_lineX / Silian_chart.scales.x.max) * Silian_chart.chartArea.width + Silian_chart.chartArea.left
+			const { top: Silian_top, bottom: Silian_bottom } = Silian_chart.scales.y
 
-			ctx.save()
-			ctx.beginPath()
-			ctx.moveTo(x, top)
-			ctx.lineTo(x, bottom)
-			ctx.lineWidth = lineWidth
-			ctx.strokeStyle = lineColor
-			ctx.stroke()
-			ctx.restore()
+			Silian_ctx.save()
+			Silian_ctx.beginPath()
+			Silian_ctx.moveTo(Silian_x, Silian_top)
+			Silian_ctx.lineTo(Silian_x, Silian_bottom)
+			Silian_ctx.lineWidth = Silian_lineWidth
+			Silian_ctx.strokeStyle = Silian_lineColor
+			Silian_ctx.stroke()
+			Silian_ctx.restore()
 		}
 	},
 	defaults: {

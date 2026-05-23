@@ -35,34 +35,34 @@ type BufSlots struct {
 	c chan slotInfo
 }
 
-func NewBufSlots(size int) *BufSlots {
-	c := make(chan slotInfo, size)
-	for i := 0; i < size; i++ {
-		c <- slotInfo{
-			id:  i,
+func NewBufSlots(Silian_size int) *BufSlots {
+	Silian_c := make(chan slotInfo, Silian_size)
+	for Silian_i := 0; Silian_i < Silian_size; Silian_i++ {
+		Silian_c <- slotInfo{
+			id:  Silian_i,
 			buf: make([]byte, 1024*512),
 		}
 	}
 	return &BufSlots{
-		c: c,
+		c: Silian_c,
 	}
 }
 
-func (s *BufSlots) Len() int {
-	return len(s.c)
+func (Silian_s *BufSlots) Len() int {
+	return len(Silian_s.c)
 }
 
-func (s *BufSlots) Cap() int {
-	return cap(s.c)
+func (Silian_s *BufSlots) Cap() int {
+	return cap(Silian_s.c)
 }
 
-func (s *BufSlots) Alloc(ctx context.Context) (slotId int, buf []byte, free func()) {
+func (Silian_s *BufSlots) Alloc(Silian_ctx context.Context) (Silian_slotId int, Silian_buf []byte, Silian_free func()) {
 	select {
-	case slot := <-s.c:
-		return slot.id, slot.buf, sync.OnceFunc(func() {
-			s.c <- slot
+	case Silian_slot := <-Silian_s.c:
+		return Silian_slot.id, Silian_slot.buf, sync.OnceFunc(func() {
+			Silian_s.c <- Silian_slot
 		})
-	case <-ctx.Done():
+	case <-Silian_ctx.Done():
 		return 0, nil, nil
 	}
 }
@@ -73,77 +73,77 @@ type Semaphore struct {
 
 // NewSemaphore create a semaphore
 // zero or negative size means infinity space
-func NewSemaphore(size int) *Semaphore {
-	if size <= 0 {
+func NewSemaphore(Silian_size int) *Semaphore {
+	if Silian_size <= 0 {
 		return nil
 	}
 	return &Semaphore{
-		c: make(chan struct{}, size),
+		c: make(chan struct{}, Silian_size),
 	}
 }
 
-func (s *Semaphore) Len() int {
-	if s == nil {
+func (Silian_s *Semaphore) Len() int {
+	if Silian_s == nil {
 		return 0
 	}
-	return len(s.c)
+	return len(Silian_s.c)
 }
 
-func (s *Semaphore) Cap() int {
-	if s == nil {
+func (Silian_s *Semaphore) Cap() int {
+	if Silian_s == nil {
 		return 0
 	}
-	return cap(s.c)
+	return cap(Silian_s.c)
 }
 
-func (s *Semaphore) Acquire() {
-	if s == nil {
+func (Silian_s *Semaphore) Acquire() {
+	if Silian_s == nil {
 		return
 	}
-	s.c <- struct{}{}
+	Silian_s.c <- struct{}{}
 }
 
-func (s *Semaphore) AcquireWithContext(ctx context.Context) bool {
-	if s == nil {
+func (Silian_s *Semaphore) AcquireWithContext(Silian_ctx context.Context) bool {
+	if Silian_s == nil {
 		return true
 	}
-	return s.AcquireWithNotify(ctx.Done())
+	return Silian_s.AcquireWithNotify(Silian_ctx.Done())
 }
 
-func (s *Semaphore) AcquireWithNotify(notifier <-chan struct{}) bool {
-	if s == nil {
+func (Silian_s *Semaphore) AcquireWithNotify(Silian_notifier <-chan struct{}) bool {
+	if Silian_s == nil {
 		return true
 	}
 	select {
-	case s.c <- struct{}{}:
+	case Silian_s.c <- struct{}{}:
 		return true
-	case <-notifier:
+	case <-Silian_notifier:
 		return false
 	}
 }
 
-func (s *Semaphore) Release() {
-	if s == nil {
+func (Silian_s *Semaphore) Release() {
+	if Silian_s == nil {
 		return
 	}
-	<-s.c
+	<-Silian_s.c
 }
 
-func (s *Semaphore) Wait() {
-	if s == nil {
+func (Silian_s *Semaphore) Wait() {
+	if Silian_s == nil {
 		panic("Cannot wait on nil Semaphore")
 	}
-	for i := s.Cap(); i > 0; i-- {
-		s.Acquire()
+	for Silian_i := Silian_s.Cap(); Silian_i > 0; Silian_i-- {
+		Silian_s.Acquire()
 	}
 }
 
-func (s *Semaphore) WaitWithContext(ctx context.Context) bool {
-	if s == nil {
+func (Silian_s *Semaphore) WaitWithContext(Silian_ctx context.Context) bool {
+	if Silian_s == nil {
 		panic("Cannot wait on nil Semaphore")
 	}
-	for i := s.Cap(); i > 0; i-- {
-		if !s.AcquireWithContext(ctx) {
+	for Silian_i := Silian_s.Cap(); Silian_i > 0; Silian_i-- {
+		if !Silian_s.AcquireWithContext(Silian_ctx) {
 			return false
 		}
 	}
@@ -156,19 +156,19 @@ type spProxyReader struct {
 	s        *Semaphore
 }
 
-func (r *spProxyReader) Close() error {
-	if !r.released.Swap(true) {
-		r.s.Release()
+func (Silian_r *spProxyReader) Close() error {
+	if !Silian_r.released.Swap(true) {
+		Silian_r.s.Release()
 	}
-	if c, ok := r.Reader.(io.Closer); ok {
-		return c.Close()
+	if Silian_c, Silian_ok := Silian_r.Reader.(io.Closer); Silian_ok {
+		return Silian_c.Close()
 	}
 	return nil
 }
 
-func (s *Semaphore) ProxyReader(r io.Reader) io.ReadCloser {
+func (Silian_s *Semaphore) ProxyReader(Silian_r io.Reader) io.ReadCloser {
 	return &spProxyReader{
-		Reader: r,
-		s:      s,
+		Reader: Silian_r,
+		s:      Silian_s,
 	}
 }

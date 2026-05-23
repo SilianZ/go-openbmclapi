@@ -54,173 +54,173 @@ type Manager struct {
 	plugins []Plugin
 }
 
-func NewManager(dataDir string, db database.DB, client *http.Client, subject string) *Manager {
+func NewManager(Silian_dataDir string, Silian_db database.DB, Silian_client *http.Client, Silian_subject string) *Manager {
 	return &Manager{
-		dataDir:  dataDir,
-		database: db,
-		subject:  subject,
-		client:   client,
+		dataDir:  Silian_dataDir,
+		database: Silian_db,
+		subject:  Silian_subject,
+		client:   Silian_client,
 	}
 }
 
-func (m *Manager) DataDir() string {
-	return m.dataDir
+func (Silian_m *Manager) DataDir() string {
+	return Silian_m.dataDir
 }
 
-func (m *Manager) DB() database.DB {
-	return m.database
+func (Silian_m *Manager) DB() database.DB {
+	return Silian_m.database
 }
 
-func (m *Manager) HTTPClient() *http.Client {
-	return m.client
+func (Silian_m *Manager) HTTPClient() *http.Client {
+	return Silian_m.client
 }
 
-func (m *Manager) Subject() string {
-	return m.subject
+func (Silian_m *Manager) Subject() string {
+	return Silian_m.subject
 }
 
-func (m *Manager) AddPlugin(p Plugin) {
-	m.plugins = append(m.plugins, p)
+func (Silian_m *Manager) AddPlugin(Silian_p Plugin) {
+	Silian_m.plugins = append(Silian_m.plugins, Silian_p)
 }
 
-func (m *Manager) Init(ctx context.Context) (err error) {
-	for _, p := range m.plugins {
-		if err = p.Init(ctx, m); err != nil {
+func (Silian_m *Manager) Init(Silian_ctx context.Context) (Silian_err error) {
+	for _, Silian_p := range Silian_m.plugins {
+		if Silian_err = Silian_p.Init(Silian_ctx, Silian_m); Silian_err != nil {
 			return
 		}
 	}
 	return
 }
 
-func (m *Manager) OnEnabled() {
-	e := &EnabledEvent{
+func (Silian_m *Manager) OnEnabled() {
+	Silian_e := &EnabledEvent{
 		At: time.Now(),
 	}
-	res := make(chan error, 0)
-	for _, p := range m.plugins {
-		go func(p Plugin) {
+	Silian_res := make(chan error, 0)
+	for _, Silian_p := range Silian_m.plugins {
+		go func(Silian_p Plugin) {
 			defer log.RecoverPanic(nil)
-			res <- p.OnEnabled(e)
-		}(p)
+			Silian_res <- Silian_p.OnEnabled(Silian_e)
+		}(Silian_p)
 	}
-	for i := len(m.plugins); i > 0; i-- {
-		err := <-res
-		if err != nil {
-			log.Errorf("Cannot send notification: %v", err)
+	for Silian_i := len(Silian_m.plugins); Silian_i > 0; Silian_i-- {
+		Silian_err := <-Silian_res
+		if Silian_err != nil {
+			log.Errorf("Cannot send notification: %v", Silian_err)
 		}
 	}
 }
-func (m *Manager) OnDisabled() {
-	e := &DisabledEvent{
+func (Silian_m *Manager) OnDisabled() {
+	Silian_e := &DisabledEvent{
 		At: time.Now(),
 	}
-	res := make(chan error, 0)
-	for _, p := range m.plugins {
-		go func(p Plugin) {
+	Silian_res := make(chan error, 0)
+	for _, Silian_p := range Silian_m.plugins {
+		go func(Silian_p Plugin) {
 			defer log.RecoverPanic(nil)
-			res <- p.OnDisabled(e)
-		}(p)
+			Silian_res <- Silian_p.OnDisabled(Silian_e)
+		}(Silian_p)
 	}
-	for i := len(m.plugins); i > 0; i-- {
-		err := <-res
-		if err != nil {
-			log.Errorf("Cannot send notification: %v", err)
+	for Silian_i := len(Silian_m.plugins); Silian_i > 0; Silian_i-- {
+		Silian_err := <-Silian_res
+		if Silian_err != nil {
+			log.Errorf("Cannot send notification: %v", Silian_err)
 		}
 	}
 }
-func (m *Manager) OnSyncBegin(count int, size int64) {
-	e := &SyncBeginEvent{
+func (Silian_m *Manager) OnSyncBegin(Silian_count int, Silian_size int64) {
+	Silian_e := &SyncBeginEvent{
 		TimestampEvent: TimestampEvent{
 			At: time.Now(),
 		},
-		Count: count,
-		Size:  size,
+		Count: Silian_count,
+		Size:  Silian_size,
 	}
-	res := make(chan error, 0)
-	for _, p := range m.plugins {
-		go func(p Plugin) {
+	Silian_res := make(chan error, 0)
+	for _, Silian_p := range Silian_m.plugins {
+		go func(Silian_p Plugin) {
 			defer log.RecoverPanic(nil)
-			res <- p.OnSyncBegin(e)
-		}(p)
+			Silian_res <- Silian_p.OnSyncBegin(Silian_e)
+		}(Silian_p)
 	}
-	for i := len(m.plugins); i > 0; i-- {
-		err := <-res
-		if err != nil {
-			log.Errorf("Cannot send notification: %v", err)
+	for Silian_i := len(Silian_m.plugins); Silian_i > 0; Silian_i-- {
+		Silian_err := <-Silian_res
+		if Silian_err != nil {
+			log.Errorf("Cannot send notification: %v", Silian_err)
 		}
 	}
 }
-func (m *Manager) OnSyncDone() {
-	e := &SyncDoneEvent{
+func (Silian_m *Manager) OnSyncDone() {
+	Silian_e := &SyncDoneEvent{
 		At: time.Now(),
 	}
-	res := make(chan error, 0)
-	for _, p := range m.plugins {
-		go func(p Plugin) {
+	Silian_res := make(chan error, 0)
+	for _, Silian_p := range Silian_m.plugins {
+		go func(Silian_p Plugin) {
 			defer log.RecoverPanic(nil)
-			res <- p.OnSyncDone(e)
-		}(p)
+			Silian_res <- Silian_p.OnSyncDone(Silian_e)
+		}(Silian_p)
 	}
-	for i := len(m.plugins); i > 0; i-- {
-		err := <-res
-		if err != nil {
-			log.Errorf("Cannot send notification: %v", err)
+	for Silian_i := len(Silian_m.plugins); Silian_i > 0; Silian_i-- {
+		Silian_err := <-Silian_res
+		if Silian_err != nil {
+			log.Errorf("Cannot send notification: %v", Silian_err)
 		}
 	}
 }
-func (m *Manager) OnUpdateAvaliable(release *update.GithubRelease) {
-	if m.lastRelease == *release {
+func (Silian_m *Manager) OnUpdateAvaliable(Silian_release *update.GithubRelease) {
+	if Silian_m.lastRelease == *Silian_release {
 		return
 	}
-	m.lastRelease = *release
+	Silian_m.lastRelease = *Silian_release
 
-	e := &UpdateAvaliableEvent{
-		Release: release,
+	Silian_e := &UpdateAvaliableEvent{
+		Release: Silian_release,
 	}
-	res := make(chan error, 0)
-	for _, p := range m.plugins {
-		go func(p Plugin) {
+	Silian_res := make(chan error, 0)
+	for _, Silian_p := range Silian_m.plugins {
+		go func(Silian_p Plugin) {
 			defer log.RecoverPanic(nil)
-			res <- p.OnUpdateAvaliable(e)
-		}(p)
+			Silian_res <- Silian_p.OnUpdateAvaliable(Silian_e)
+		}(Silian_p)
 	}
-	for i := len(m.plugins); i > 0; i-- {
-		err := <-res
-		if err != nil {
-			log.Errorf("Cannot send notification: %v", err)
+	for Silian_i := len(Silian_m.plugins); Silian_i > 0; Silian_i-- {
+		Silian_err := <-Silian_res
+		if Silian_err != nil {
+			log.Errorf("Cannot send notification: %v", Silian_err)
 		}
 	}
 }
 
-func (m *Manager) OnReportStatus(stats *Stats) {
-	if !m.reportMux.TryLock() {
+func (Silian_m *Manager) OnReportStatus(Silian_stats *Stats) {
+	if !Silian_m.reportMux.TryLock() {
 		return
 	}
-	defer m.reportMux.Unlock()
+	defer Silian_m.reportMux.Unlock()
 
-	now := time.Now()
-	if !m.nextReportAfter.IsZero() && now.Before(m.nextReportAfter) {
+	Silian_now := time.Now()
+	if !Silian_m.nextReportAfter.IsZero() && Silian_now.Before(Silian_m.nextReportAfter) {
 		return
 	}
-	m.nextReportAfter = now.Add(time.Minute * 8).Truncate(15 * time.Minute).Add(30 * time.Minute)
+	Silian_m.nextReportAfter = Silian_now.Add(time.Minute * 8).Truncate(15 * time.Minute).Add(30 * time.Minute)
 
-	e := &ReportStatusEvent{
+	Silian_e := &ReportStatusEvent{
 		TimestampEvent: TimestampEvent{
-			At: now,
+			At: Silian_now,
 		},
-		Stats: stats.Clone(),
+		Stats: Silian_stats.Clone(),
 	}
-	res := make(chan error, 0)
-	for _, p := range m.plugins {
-		go func(p Plugin) {
+	Silian_res := make(chan error, 0)
+	for _, Silian_p := range Silian_m.plugins {
+		go func(Silian_p Plugin) {
 			defer log.RecoverPanic(nil)
-			res <- p.OnReportStatus(e)
-		}(p)
+			Silian_res <- Silian_p.OnReportStatus(Silian_e)
+		}(Silian_p)
 	}
-	for i := len(m.plugins); i > 0; i-- {
-		err := <-res
-		if err != nil {
-			log.Errorf("Cannot send notification: %v", err)
+	for Silian_i := len(Silian_m.plugins); Silian_i > 0; Silian_i-- {
+		Silian_err := <-Silian_res
+		if Silian_err != nil {
+			log.Errorf("Cannot send notification: %v", Silian_err)
 		}
 	}
 }

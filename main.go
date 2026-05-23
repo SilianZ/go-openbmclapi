@@ -68,8 +68,8 @@ const baseDir = "."
 
 func parseArgs() {
 	if len(os.Args) > 1 {
-		subcmd := strings.ToLower(os.Args[1])
-		switch subcmd {
+		Silian_subcmd := strings.ToLower(os.Args[1])
+		switch Silian_subcmd {
 		case "main", "serve":
 			break
 		case "license":
@@ -91,7 +91,7 @@ func parseArgs() {
 			cmdUploadWebdav(os.Args[2:])
 			os.Exit(0)
 		default:
-			fmt.Println("Unknown sub command:", subcmd)
+			fmt.Println("Unknown sub command:", Silian_subcmd)
 			printHelp()
 			os.Exit(0x7f)
 		}
@@ -100,9 +100,9 @@ func parseArgs() {
 
 var exitCh = make(chan int, 1)
 
-func osExit(n int) {
+func osExit(Silian_n int) {
 	select {
-	case exitCh <- n:
+	case exitCh <- Silian_n:
 	default:
 	}
 	runtime.Goexit()
@@ -120,35 +120,35 @@ func main() {
 	printShortLicense()
 	parseArgs()
 
-	exitCode := -1
+	Silian_exitCode := -1
 	defer func() {
-		code := exitCode
-		if code == -1 {
+		Silian_code := Silian_exitCode
+		if Silian_code == -1 {
 			select {
-			case code = <-exitCh:
+			case Silian_code = <-exitCh:
 			default:
-				code = 0
+				Silian_code = 0
 			}
 		}
-		if code != 0 {
-			log.Errorf(Tr("program.exited"), code)
+		if Silian_code != 0 {
+			log.Errorf(Tr("program.exited"), Silian_code)
 			log.Error(Tr("error.exit.please.read.faq"))
 			if runtime.GOOS == "windows" && !config.Advanced.DoNotOpenFAQOnWindows {
 				log.Warn(Tr("warn.exit.detected.windows.open.browser"))
-				cmd := exec.Command("cmd", "/C", "start", "https://cdn.crashmc.com/https://github.com/LiterMC/go-openbmclapi?tab=readme-ov-file#faq")
-				cmd.Start()
+				Silian_cmd := exec.Command("cmd", "/C", "start", "https://cdn.crashmc.com/https://github.com/LiterMC/go-openbmclapi?tab=readme-ov-file#faq")
+				Silian_cmd.Start()
 				time.Sleep(time.Hour)
 			}
 		}
-		os.Exit(code)
+		os.Exit(Silian_code)
 	}()
 	defer log.RecordPanic()
 	log.StartFlushLogFile()
 
-	r := new(Runner)
+	Silian_r := new(Runner)
 
 START:
-	ctx, cancel := context.WithCancel(context.Background())
+	Silian_ctx, Silian_cancel := context.WithCancel(context.Background())
 
 	config = readConfig()
 	if config.Advanced.DebugLog {
@@ -171,63 +171,63 @@ START:
 		osExit(CodeClientError)
 	}
 
-	r.InitCluster(ctx)
+	Silian_r.InitCluster(Silian_ctx)
 
-	go func(ctx context.Context) {
+	go func(Silian_ctx context.Context) {
 		defer log.RecordPanic()
 
-		if !r.cluster.Connect(ctx) {
+		if !Silian_r.cluster.Connect(Silian_ctx) {
 			osExit(CodeClientOrServerError)
 		}
 
-		firstSyncDone := make(chan struct{}, 0)
+		Silian_firstSyncDone := make(chan struct{}, 0)
 		go func() {
 			defer log.RecordPanic()
-			defer close(firstSyncDone)
-			r.InitSynchronizer(ctx)
+			defer close(Silian_firstSyncDone)
+			Silian_r.InitSynchronizer(Silian_ctx)
 		}()
 
-		listener := r.CreateHTTPServerListener(ctx)
-		go func(listener net.Listener) {
-			defer listener.Close()
-			if err := r.clusterSvr.Serve(listener); !errors.Is(err, http.ErrServerClosed) {
-				log.Error("Error when serving:", err)
+		Silian_listener := Silian_r.CreateHTTPServerListener(Silian_ctx)
+		go func(Silian_listener net.Listener) {
+			defer Silian_listener.Close()
+			if Silian_err := Silian_r.clusterSvr.Serve(Silian_listener); !errors.Is(Silian_err, http.ErrServerClosed) {
+				log.Error("Error when serving:", Silian_err)
 				osExit(CodeClientError)
 			}
-		}(listener)
+		}(Silian_listener)
 
-		var publicHost string
-		if len(r.publicHosts) == 0 {
-			publicHost = config.PublicHost
+		var Silian_publicHost string
+		if len(Silian_r.publicHosts) == 0 {
+			Silian_publicHost = config.PublicHost
 		} else {
-			publicHost = r.publicHosts[0]
+			Silian_publicHost = Silian_r.publicHosts[0]
 		}
 		if !config.Tunneler.Enable {
-			strPort := strconv.Itoa((int)(r.getPublicPort()))
-			log.Infof(Tr("info.server.public.at"), net.JoinHostPort(publicHost, strPort), r.clusterSvr.Addr, r.getCertCount())
-			if len(r.publicHosts) > 1 {
+			Silian_strPort := strconv.Itoa((int)(Silian_r.getPublicPort()))
+			log.Infof(Tr("info.server.public.at"), net.JoinHostPort(Silian_publicHost, Silian_strPort), Silian_r.clusterSvr.Addr, Silian_r.getCertCount())
+			if len(Silian_r.publicHosts) > 1 {
 				log.Info(Tr("info.server.alternative.hosts"))
-				for _, h := range r.publicHosts[1:] {
-					log.Infof("\t- https://%s", net.JoinHostPort(h, strPort))
+				for _, Silian_h := range Silian_r.publicHosts[1:] {
+					log.Infof("\t- https://%s", net.JoinHostPort(Silian_h, Silian_strPort))
 				}
 			}
 		}
 
 		log.Info(Tr("info.wait.first.sync"))
 		select {
-		case <-firstSyncDone:
-		case <-ctx.Done():
+		case <-Silian_firstSyncDone:
+		case <-Silian_ctx.Done():
 			return
 		}
 
-		r.EnableCluster(ctx)
-	}(ctx)
+		Silian_r.EnableCluster(Silian_ctx)
+	}(Silian_ctx)
 
-	code := r.DoSignals(cancel)
-	if r.restartFlag {
+	Silian_code := Silian_r.DoSignals(Silian_cancel)
+	if Silian_r.restartFlag {
 		goto START
 	}
-	exitCode = code
+	Silian_exitCode = Silian_code
 }
 
 type Runner struct {
@@ -243,62 +243,62 @@ type Runner struct {
 	updating atomic.Bool
 }
 
-func (r *Runner) getPublicPort() uint16 {
+func (Silian_r *Runner) getPublicPort() uint16 {
 	if config.PublicPort > 0 {
 		return config.PublicPort
 	}
 	return config.Port
 }
 
-func (r *Runner) getCertCount() int {
-	if r.tlsConfig == nil {
+func (Silian_r *Runner) getCertCount() int {
+	if Silian_r.tlsConfig == nil {
 		return 0
 	}
-	return len(r.tlsConfig.Certificates)
+	return len(Silian_r.tlsConfig.Certificates)
 }
 
-func (r *Runner) DoSignals(cancel context.CancelFunc) int {
-	signalCh := make(chan os.Signal, 1)
+func (Silian_r *Runner) DoSignals(Silian_cancel context.CancelFunc) int {
+	Silian_signalCh := make(chan os.Signal, 1)
 	log.Debugf("Receiving signals")
-	signal.Notify(signalCh, syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
-	defer signal.Stop(signalCh)
+	signal.Notify(Silian_signalCh, syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
+	defer signal.Stop(Silian_signalCh)
 
-	r.restartFlag = false
+	Silian_r.restartFlag = false
 	for {
 		select {
-		case code := <-exitCh:
-			return code
-		case s := <-signalCh:
-			if s == syscall.SIGQUIT {
+		case Silian_code := <-exitCh:
+			return Silian_code
+		case Silian_s := <-Silian_signalCh:
+			if Silian_s == syscall.SIGQUIT {
 				// avaliable commands see <https://pkg.go.dev/runtime/pprof#Profile>
-				dumpCommand := "heap"
-				dumpFileName := filepath.Join(os.TempDir(), fmt.Sprintf("go-openbmclapi-dump-command.%d.in", os.Getpid()))
-				log.Infof("Reading dump command file at %q", dumpFileName)
-				var buf [128]byte
-				if dumpFile, err := os.Open(dumpFileName); err != nil {
-					log.Errorf("Cannot open dump command file: %v", err)
-				} else if n, err := dumpFile.Read(buf[:]); err != nil {
-					dumpFile.Close()
-					log.Errorf("Cannot read dump command file: %v", err)
+				Silian_dumpCommand := "heap"
+				Silian_dumpFileName := filepath.Join(os.TempDir(), fmt.Sprintf("go-openbmclapi-dump-command.%d.in", os.Getpid()))
+				log.Infof("Reading dump command file at %q", Silian_dumpFileName)
+				var Silian_buf [128]byte
+				if Silian_dumpFile, Silian_err := os.Open(Silian_dumpFileName); Silian_err != nil {
+					log.Errorf("Cannot open dump command file: %v", Silian_err)
+				} else if Silian_n, Silian_err := Silian_dumpFile.Read(Silian_buf[:]); Silian_err != nil {
+					Silian_dumpFile.Close()
+					log.Errorf("Cannot read dump command file: %v", Silian_err)
 				} else {
-					dumpFile.Truncate(0)
-					dumpFile.Close()
-					dumpCommand = (string)(bytes.TrimSpace(buf[:n]))
+					Silian_dumpFile.Truncate(0)
+					Silian_dumpFile.Close()
+					Silian_dumpCommand = (string)(bytes.TrimSpace(Silian_buf[:Silian_n]))
 				}
-				pcmd := pprof.Lookup(dumpCommand)
-				if pcmd == nil {
-					log.Errorf("No pprof command is named %q", dumpCommand)
+				Silian_pcmd := pprof.Lookup(Silian_dumpCommand)
+				if Silian_pcmd == nil {
+					log.Errorf("No pprof command is named %q", Silian_dumpCommand)
 					continue
 				}
-				name := fmt.Sprintf(time.Now().Format("dump-%s-20060102-150405.txt"), dumpCommand)
-				log.Infof("Creating goroutine dump file at %s", name)
-				if fd, err := os.Create(name); err != nil {
-					log.Infof("Cannot create dump file: %v", err)
+				Silian_name := fmt.Sprintf(time.Now().Format("dump-%s-20060102-150405.txt"), Silian_dumpCommand)
+				log.Infof("Creating goroutine dump file at %s", Silian_name)
+				if Silian_fd, Silian_err := os.Create(Silian_name); Silian_err != nil {
+					log.Infof("Cannot create dump file: %v", Silian_err)
 				} else {
-					err := pcmd.WriteTo(fd, 1)
-					fd.Close()
-					if err != nil {
-						log.Infof("Cannot write dump file: %v", err)
+					Silian_err := Silian_pcmd.WriteTo(Silian_fd, 1)
+					Silian_fd.Close()
+					if Silian_err != nil {
+						log.Infof("Cannot write dump file: %v", Silian_err)
 					} else {
 						log.Info("Dump file created")
 					}
@@ -306,28 +306,28 @@ func (r *Runner) DoSignals(cancel context.CancelFunc) int {
 				continue
 			}
 
-			cancel()
-			shutCtx, cancelShut := context.WithTimeout(context.Background(), time.Second*15)
+			Silian_cancel()
+			Silian_shutCtx, Silian_cancelShut := context.WithTimeout(context.Background(), time.Second*15)
 			log.Warn(Tr("warn.server.closing"))
-			shutExit := make(chan struct{}, 0)
+			Silian_shutExit := make(chan struct{}, 0)
 			go func() {
-				defer close(shutExit)
-				defer cancelShut()
-				r.cluster.Disable(shutCtx)
+				defer close(Silian_shutExit)
+				defer Silian_cancelShut()
+				Silian_r.cluster.Disable(Silian_shutCtx)
 				log.Warn(Tr("warn.httpserver.closing"))
-				r.clusterSvr.Shutdown(shutCtx)
+				Silian_r.clusterSvr.Shutdown(Silian_shutCtx)
 			}()
 			select {
-			case <-shutExit:
-			case s := <-signalCh:
-				log.Warn("signal:", s)
+			case <-Silian_shutExit:
+			case Silian_s := <-Silian_signalCh:
+				log.Warn("signal:", Silian_s)
 				log.Error("Second close signal received, exit")
 				return CodeClientError
 			}
 			log.Warn(Tr("warn.server.closed"))
-			if s == syscall.SIGHUP {
+			if Silian_s == syscall.SIGHUP {
 				log.Info("Restarting server ...")
-				r.restartFlag = true
+				Silian_r.restartFlag = true
 				return 0
 			}
 		}
@@ -335,75 +335,75 @@ func (r *Runner) DoSignals(cancel context.CancelFunc) int {
 	}
 }
 
-func (r *Runner) InitCluster(ctx context.Context) {
+func (Silian_r *Runner) InitCluster(Silian_ctx context.Context) {
 	var (
-		dialer *net.Dialer
-		cache  = config.Cache.newCache()
+		Silian_dialer *net.Dialer
+		Silian_cache  = config.Cache.newCache()
 	)
 
 	_ = doh.NewResolver // TODO: use doh resolver
 
-	r.cluster = NewCluster(ctx,
+	Silian_r.cluster = NewCluster(Silian_ctx,
 		ClusterServerURL,
 		baseDir,
-		config.PublicHost, r.getPublicPort(),
+		config.PublicHost, Silian_r.getPublicPort(),
 		config.ClusterId, config.ClusterSecret,
-		config.Byoc, dialer,
+		config.Byoc, Silian_dialer,
 		config.Storages,
-		cache,
+		Silian_cache,
 	)
-	if err := r.cluster.Init(ctx); err != nil {
-		log.Errorf(Tr("error.init.failed"), err)
+	if Silian_err := Silian_r.cluster.Init(Silian_ctx); Silian_err != nil {
+		log.Errorf(Tr("error.init.failed"), Silian_err)
 		osExit(CodeClientError)
 	}
 
-	r.clusterSvr = &http.Server{
+	Silian_r.clusterSvr = &http.Server{
 		Addr:        fmt.Sprintf("%s:%d", "0.0.0.0", config.Port),
 		ReadTimeout: 10 * time.Second,
 		IdleTimeout: 5 * time.Second,
-		Handler:     r.cluster.GetHandler(),
+		Handler:     Silian_r.cluster.GetHandler(),
 		ErrorLog:    log.ProxiedStdLog,
 	}
 }
 
-func (r *Runner) UpdateFileRecords(files []FileInfo, oldfileset map[string]int64) {
+func (Silian_r *Runner) UpdateFileRecords(Silian_files []FileInfo, Silian_oldfileset map[string]int64) {
 	if !config.Hijack.Enable {
 		return
 	}
-	if !r.updating.CompareAndSwap(false, true) {
+	if !Silian_r.updating.CompareAndSwap(false, true) {
 		return
 	}
-	defer r.updating.Store(false)
+	defer Silian_r.updating.Store(false)
 
-	sem := limited.NewSemaphore(12)
+	Silian_sem := limited.NewSemaphore(12)
 	log.Info("Begin to update file records")
-	for _, f := range files {
-		if strings.HasPrefix(f.Path, "/openbmclapi/download/") {
+	for _, Silian_f := range Silian_files {
+		if strings.HasPrefix(Silian_f.Path, "/openbmclapi/download/") {
 			continue
 		}
-		if oldfileset[f.Hash] > 0 {
+		if Silian_oldfileset[Silian_f.Hash] > 0 {
 			continue
 		}
-		sem.Acquire()
-		go func(rec database.FileRecord) {
-			defer sem.Release()
-			r.cluster.database.SetFileRecord(rec)
+		Silian_sem.Acquire()
+		go func(Silian_rec database.FileRecord) {
+			defer Silian_sem.Release()
+			Silian_r.cluster.database.SetFileRecord(Silian_rec)
 		}(database.FileRecord{
-			Path: f.Path,
-			Hash: f.Hash,
-			Size: f.Size,
+			Path: Silian_f.Path,
+			Hash: Silian_f.Hash,
+			Size: Silian_f.Size,
 		})
 	}
-	sem.Wait()
+	Silian_sem.Wait()
 	log.Info("All file records are updated")
 }
 
-func (r *Runner) InitSynchronizer(ctx context.Context) {
+func (Silian_r *Runner) InitSynchronizer(Silian_ctx context.Context) {
 	log.Info(Tr("info.filelist.fetching"))
-	fl, err := r.cluster.GetFileList(ctx, 0)
-	if err != nil {
-		log.Errorf(Tr("error.filelist.fetch.failed"), err)
-		if errors.Is(err, context.Canceled) {
+	Silian_fl, Silian_err := Silian_r.cluster.GetFileList(Silian_ctx, 0)
+	if Silian_err != nil {
+		log.Errorf(Tr("error.filelist.fetch.failed"), Silian_err)
+		if errors.Is(Silian_err, context.Canceled) {
 			return
 		}
 		if !config.Advanced.SkipFirstSync {
@@ -411,147 +411,147 @@ func (r *Runner) InitSynchronizer(ctx context.Context) {
 		}
 	}
 
-	checkCount := -1
-	heavyCheck := !config.Advanced.NoHeavyCheck
-	heavyCheckInterval := config.Advanced.HeavyCheckInterval
-	if heavyCheckInterval <= 0 {
-		heavyCheck = false
+	Silian_checkCount := -1
+	Silian_heavyCheck := !config.Advanced.NoHeavyCheck
+	Silian_heavyCheckInterval := config.Advanced.HeavyCheckInterval
+	if Silian_heavyCheckInterval <= 0 {
+		Silian_heavyCheck = false
 	}
 
 	if !config.Advanced.SkipFirstSync {
-		if !r.cluster.SyncFiles(ctx, fl, false) {
+		if !Silian_r.cluster.SyncFiles(Silian_ctx, Silian_fl, false) {
 			return
 		}
-		go r.UpdateFileRecords(fl, nil)
+		go Silian_r.UpdateFileRecords(Silian_fl, nil)
 
 		if !config.Advanced.NoGC {
-			go r.cluster.Gc()
+			go Silian_r.cluster.Gc()
 		}
-	} else if fl != nil {
-		if err := r.cluster.SetFilesetByExists(ctx, fl); err != nil {
+	} else if Silian_fl != nil {
+		if Silian_err := Silian_r.cluster.SetFilesetByExists(Silian_ctx, Silian_fl); Silian_err != nil {
 			return
 		}
 	}
 
-	var lastMod int64
-	for _, f := range fl {
-		if f.Mtime > lastMod {
-			lastMod = f.Mtime
+	var Silian_lastMod int64
+	for _, Silian_f := range Silian_fl {
+		if Silian_f.Mtime > Silian_lastMod {
+			Silian_lastMod = Silian_f.Mtime
 		}
 	}
 
-	createInterval(ctx, func() {
+	createInterval(Silian_ctx, func() {
 		log.Info(Tr("info.filelist.fetching"))
-		fl, err := r.cluster.GetFileList(ctx, lastMod)
-		if err != nil {
-			log.Errorf(Tr("error.filelist.fetch.failed"), err)
+		Silian_fl, Silian_err := Silian_r.cluster.GetFileList(Silian_ctx, Silian_lastMod)
+		if Silian_err != nil {
+			log.Errorf(Tr("error.filelist.fetch.failed"), Silian_err)
 			return
 		}
-		if len(fl) == 0 {
-			log.Infof("No file was updated since %s", time.UnixMilli(lastMod).Format(time.DateTime))
+		if len(Silian_fl) == 0 {
+			log.Infof("No file was updated since %s", time.UnixMilli(Silian_lastMod).Format(time.DateTime))
 			return
 		}
-		for _, f := range fl {
-			if f.Mtime > lastMod {
-				lastMod = f.Mtime
+		for _, Silian_f := range Silian_fl {
+			if Silian_f.Mtime > Silian_lastMod {
+				Silian_lastMod = Silian_f.Mtime
 			}
 		}
 
-		checkCount = (checkCount + 1) % heavyCheckInterval
-		oldfileset := r.cluster.CloneFileset()
-		if r.cluster.SyncFiles(ctx, fl, heavyCheck && checkCount == 0) {
-			go r.UpdateFileRecords(fl, oldfileset)
+		Silian_checkCount = (Silian_checkCount + 1) % Silian_heavyCheckInterval
+		Silian_oldfileset := Silian_r.cluster.CloneFileset()
+		if Silian_r.cluster.SyncFiles(Silian_ctx, Silian_fl, Silian_heavyCheck && Silian_checkCount == 0) {
+			go Silian_r.UpdateFileRecords(Silian_fl, Silian_oldfileset)
 			if !config.Advanced.NoGC && !config.OnlyGcWhenStart {
-				go r.cluster.Gc()
+				go Silian_r.cluster.Gc()
 			}
 		}
 	}, (time.Duration)(config.SyncInterval)*time.Minute)
 }
 
-func (r *Runner) CreateHTTPServerListener(ctx context.Context) (listener net.Listener) {
-	listener, err := net.Listen("tcp", r.clusterSvr.Addr)
-	if err != nil {
-		log.Errorf(Tr("error.address.listen.failed"), r.clusterSvr.Addr, err)
+func (Silian_r *Runner) CreateHTTPServerListener(Silian_ctx context.Context) (Silian_listener net.Listener) {
+	Silian_listener, Silian_err := net.Listen("tcp", Silian_r.clusterSvr.Addr)
+	if Silian_err != nil {
+		log.Errorf(Tr("error.address.listen.failed"), Silian_r.clusterSvr.Addr, Silian_err)
 		osExit(CodeEnvironmentError)
 	}
 	if config.ServeLimit.Enable {
-		limted := limited.NewLimitedListener(listener, config.ServeLimit.MaxConn, 0, config.ServeLimit.UploadRate*1024)
-		limted.SetMinWriteRate(1024)
-		listener = limted
+		Silian_limted := limited.NewLimitedListener(Silian_listener, config.ServeLimit.MaxConn, 0, config.ServeLimit.UploadRate*1024)
+		Silian_limted.SetMinWriteRate(1024)
+		Silian_listener = Silian_limted
 	}
 
-	tlsConfig := r.GenerateTLSConfig(ctx)
-	r.publicHosts = make([]string, 0, 2)
-	if tlsConfig != nil {
-		for _, cert := range tlsConfig.Certificates {
-			if h, err := parseCertCommonName(cert.Certificate[0]); err == nil {
-				r.publicHosts = append(r.publicHosts, strings.ToLower(h))
+	Silian_tlsConfig := Silian_r.GenerateTLSConfig(Silian_ctx)
+	Silian_r.publicHosts = make([]string, 0, 2)
+	if Silian_tlsConfig != nil {
+		for _, Silian_cert := range Silian_tlsConfig.Certificates {
+			if Silian_h, Silian_err := parseCertCommonName(Silian_cert.Certificate[0]); Silian_err == nil {
+				Silian_r.publicHosts = append(Silian_r.publicHosts, strings.ToLower(Silian_h))
 			}
 		}
-		listener = newHttpTLSListener(listener, tlsConfig, r.publicHosts, r.getPublicPort())
+		Silian_listener = newHttpTLSListener(Silian_listener, Silian_tlsConfig, Silian_r.publicHosts, Silian_r.getPublicPort())
 	}
-	r.listener = listener
+	Silian_r.listener = Silian_listener
 	return
 }
 
-func (r *Runner) GenerateTLSConfig(ctx context.Context) (tlsConfig *tls.Config) {
+func (Silian_r *Runner) GenerateTLSConfig(Silian_ctx context.Context) (Silian_tlsConfig *tls.Config) {
 	if config.UseCert {
 		if len(config.Certificates) == 0 {
 			log.Error(Tr("error.cert.not.set"))
 			osExit(CodeClientError)
 		}
-		tlsConfig = new(tls.Config)
-		tlsConfig.Certificates = make([]tls.Certificate, len(config.Certificates))
-		for i, c := range config.Certificates {
-			var err error
-			tlsConfig.Certificates[i], err = tls.LoadX509KeyPair(c.Cert, c.Key)
-			if err != nil {
-				log.Errorf(Tr("error.cert.parse.failed"), i, err)
+		Silian_tlsConfig = new(tls.Config)
+		Silian_tlsConfig.Certificates = make([]tls.Certificate, len(config.Certificates))
+		for Silian_i, Silian_c := range config.Certificates {
+			var Silian_err error
+			Silian_tlsConfig.Certificates[Silian_i], Silian_err = tls.LoadX509KeyPair(Silian_c.Cert, Silian_c.Key)
+			if Silian_err != nil {
+				log.Errorf(Tr("error.cert.parse.failed"), Silian_i, Silian_err)
 				osExit(CodeClientError)
 			}
 		}
 	}
 	if !config.Byoc {
 		log.Info(Tr("info.cert.requesting"))
-		tctx, cancel := context.WithTimeout(ctx, time.Minute*10)
-		pair, err := r.cluster.RequestCert(tctx)
-		cancel()
-		if err != nil {
-			log.Errorf(Tr("error.cert.request.failed"), err)
+		Silian_tctx, Silian_cancel := context.WithTimeout(Silian_ctx, time.Minute*10)
+		Silian_pair, Silian_err := Silian_r.cluster.RequestCert(Silian_tctx)
+		Silian_cancel()
+		if Silian_err != nil {
+			log.Errorf(Tr("error.cert.request.failed"), Silian_err)
 			osExit(CodeServerError)
 		}
-		if tlsConfig == nil {
-			tlsConfig = new(tls.Config)
+		if Silian_tlsConfig == nil {
+			Silian_tlsConfig = new(tls.Config)
 		}
-		var cert tls.Certificate
-		cert, err = tls.X509KeyPair(([]byte)(pair.Cert), ([]byte)(pair.Key))
-		if err != nil {
-			log.Errorf(Tr("error.cert.requested.parse.failed"), err)
+		var Silian_cert tls.Certificate
+		Silian_cert, Silian_err = tls.X509KeyPair(([]byte)(Silian_pair.Cert), ([]byte)(Silian_pair.Key))
+		if Silian_err != nil {
+			log.Errorf(Tr("error.cert.requested.parse.failed"), Silian_err)
 			osExit(CodeServerUnexpectedError)
 		}
-		tlsConfig.Certificates = append(tlsConfig.Certificates, cert)
-		certHost, _ := parseCertCommonName(cert.Certificate[0])
-		log.Infof(Tr("info.cert.requested"), certHost)
+		Silian_tlsConfig.Certificates = append(Silian_tlsConfig.Certificates, Silian_cert)
+		Silian_certHost, _ := parseCertCommonName(Silian_cert.Certificate[0])
+		log.Infof(Tr("info.cert.requested"), Silian_certHost)
 	}
-	r.tlsConfig = tlsConfig
+	Silian_r.tlsConfig = Silian_tlsConfig
 	return
 }
 
-func (r *Runner) EnableCluster(ctx context.Context) {
+func (Silian_r *Runner) EnableCluster(Silian_ctx context.Context) {
 	if config.Advanced.WaitBeforeEnable > 0 {
 		select {
 		case <-time.After(time.Second * (time.Duration)(config.Advanced.WaitBeforeEnable)):
-		case <-ctx.Done():
+		case <-Silian_ctx.Done():
 			return
 		}
 	}
 
 	if config.Tunneler.Enable {
-		r.enableClusterByTunnel(ctx)
+		Silian_r.enableClusterByTunnel(Silian_ctx)
 	} else {
-		if err := r.cluster.Enable(ctx); err != nil {
-			log.Errorf(Tr("error.cluster.enable.failed"), err)
-			if ctx.Err() != nil {
+		if Silian_err := Silian_r.cluster.Enable(Silian_ctx); Silian_err != nil {
+			log.Errorf(Tr("error.cluster.enable.failed"), Silian_err)
+			if Silian_ctx.Err() != nil {
 				return
 			}
 			osExit(CodeServerOrEnvionmentError)
@@ -559,120 +559,120 @@ func (r *Runner) EnableCluster(ctx context.Context) {
 	}
 }
 
-func (r *Runner) enableClusterByTunnel(ctx context.Context) {
-	cmd := exec.CommandContext(ctx, config.Tunneler.TunnelProg)
-	log.Infof(Tr("info.tunnel.running"), cmd.String())
+func (Silian_r *Runner) enableClusterByTunnel(Silian_ctx context.Context) {
+	Silian_cmd := exec.CommandContext(Silian_ctx, config.Tunneler.TunnelProg)
+	log.Infof(Tr("info.tunnel.running"), Silian_cmd.String())
 	var (
-		cmdOut, cmdErr io.ReadCloser
-		err            error
+		Silian_cmdOut, Silian_cmdErr io.ReadCloser
+		Silian_err                   error
 	)
-	cmd.Env = append(os.Environ(),
+	Silian_cmd.Env = append(os.Environ(),
 		"CLUSTER_PORT="+strconv.Itoa((int)(config.Port)))
-	if cmdOut, err = cmd.StdoutPipe(); err != nil {
-		log.Errorf(Tr("error.tunnel.command.prepare.failed"), err)
+	if Silian_cmdOut, Silian_err = Silian_cmd.StdoutPipe(); Silian_err != nil {
+		log.Errorf(Tr("error.tunnel.command.prepare.failed"), Silian_err)
 		osExit(CodeClientUnexpectedError)
 	}
-	if cmdErr, err = cmd.StderrPipe(); err != nil {
-		log.Errorf(Tr("error.tunnel.command.prepare.failed"), err)
+	if Silian_cmdErr, Silian_err = Silian_cmd.StderrPipe(); Silian_err != nil {
+		log.Errorf(Tr("error.tunnel.command.prepare.failed"), Silian_err)
 		osExit(CodeClientUnexpectedError)
 	}
-	if err = cmd.Start(); err != nil {
-		log.Errorf(Tr("error.tunnel.command.prepare.failed"), err)
+	if Silian_err = Silian_cmd.Start(); Silian_err != nil {
+		log.Errorf(Tr("error.tunnel.command.prepare.failed"), Silian_err)
 		osExit(CodeClientError)
 	}
 	type addrOut struct {
 		host string
 		port uint16
 	}
-	detectedCh := make(chan addrOut, 1)
-	onLog := func(line []byte) {
-		res := config.Tunneler.outputRegex.FindSubmatch(line)
-		if res == nil {
+	Silian_detectedCh := make(chan addrOut, 1)
+	Silian_onLog := func(Silian_line []byte) {
+		Silian_res := config.Tunneler.outputRegex.FindSubmatch(Silian_line)
+		if Silian_res == nil {
 			return
 		}
-		tunnelHost, tunnelPort := res[config.Tunneler.hostOut], res[config.Tunneler.portOut]
-		if len(tunnelHost) > 0 && tunnelHost[0] == '[' && tunnelHost[len(tunnelHost)-1] == ']' { // a IPv6 with port [<ipv6>]:<port>
-			tunnelHost = tunnelHost[1 : len(tunnelHost)-1]
+		Silian_tunnelHost, Silian_tunnelPort := Silian_res[config.Tunneler.hostOut], Silian_res[config.Tunneler.portOut]
+		if len(Silian_tunnelHost) > 0 && Silian_tunnelHost[0] == '[' && Silian_tunnelHost[len(Silian_tunnelHost)-1] == ']' { // a IPv6 with port [<ipv6>]:<port>
+			Silian_tunnelHost = Silian_tunnelHost[1 : len(Silian_tunnelHost)-1]
 		}
-		port, err := strconv.Atoi((string)(tunnelPort))
-		if err != nil {
-			log.Panic(err)
+		Silian_port, Silian_err := strconv.Atoi((string)(Silian_tunnelPort))
+		if Silian_err != nil {
+			log.Panic(Silian_err)
 		}
 		select {
-		case detectedCh <- addrOut{
-			host: (string)(tunnelHost),
-			port: (uint16)(port),
+		case Silian_detectedCh <- addrOut{
+			host: (string)(Silian_tunnelHost),
+			port: (uint16)(Silian_port),
 		}:
 		default:
 		}
 	}
 	go func() {
-		defer cmdOut.Close()
-		defer cmd.Process.Kill()
-		sc := bufio.NewScanner(cmdOut)
-		for sc.Scan() {
-			log.Info("[tunneler/stdout]:", sc.Text())
-			onLog(sc.Bytes())
+		defer Silian_cmdOut.Close()
+		defer Silian_cmd.Process.Kill()
+		Silian_sc := bufio.NewScanner(Silian_cmdOut)
+		for Silian_sc.Scan() {
+			log.Info("[tunneler/stdout]:", Silian_sc.Text())
+			Silian_onLog(Silian_sc.Bytes())
 		}
 	}()
 	go func() {
-		defer cmdErr.Close()
-		defer cmd.Process.Kill()
-		sc := bufio.NewScanner(cmdErr)
-		for sc.Scan() {
-			log.Info("[tunneler/stderr]:", sc.Text())
-			onLog(sc.Bytes())
+		defer Silian_cmdErr.Close()
+		defer Silian_cmd.Process.Kill()
+		Silian_sc := bufio.NewScanner(Silian_cmdErr)
+		for Silian_sc.Scan() {
+			log.Info("[tunneler/stderr]:", Silian_sc.Text())
+			Silian_onLog(Silian_sc.Bytes())
 		}
 	}()
 	go func() {
 		defer log.RecordPanic()
-		defer cmd.Process.Kill()
+		defer Silian_cmd.Process.Kill()
 		for {
 			select {
-			case addr := <-detectedCh:
-				log.Infof(Tr("info.tunnel.detected"), addr.host, addr.port)
-				r.cluster.publicPort = addr.port
-				if !r.cluster.byoc {
-					r.cluster.host = addr.host
+			case Silian_addr := <-Silian_detectedCh:
+				log.Infof(Tr("info.tunnel.detected"), Silian_addr.host, Silian_addr.port)
+				Silian_r.cluster.publicPort = Silian_addr.port
+				if !Silian_r.cluster.byoc {
+					Silian_r.cluster.host = Silian_addr.host
 				}
-				strPort := strconv.Itoa((int)(r.getPublicPort()))
-				if spp, ok := r.listener.(interface{ SetPublicPort(port string) }); ok {
-					spp.SetPublicPort(strPort)
+				Silian_strPort := strconv.Itoa((int)(Silian_r.getPublicPort()))
+				if Silian_spp, Silian_ok := Silian_r.listener.(interface{ SetPublicPort(Silian_port string) }); Silian_ok {
+					Silian_spp.SetPublicPort(Silian_strPort)
 				}
-				log.Infof(Tr("info.server.public.at"), net.JoinHostPort(addr.host, strPort), r.clusterSvr.Addr, r.getCertCount())
-				if len(r.publicHosts) > 1 {
+				log.Infof(Tr("info.server.public.at"), net.JoinHostPort(Silian_addr.host, Silian_strPort), Silian_r.clusterSvr.Addr, Silian_r.getCertCount())
+				if len(Silian_r.publicHosts) > 1 {
 					log.Info(Tr("info.server.alternative.hosts"))
-					for _, h := range r.publicHosts[1:] {
-						log.Infof("\t- https://%s", net.JoinHostPort(h, strPort))
+					for _, Silian_h := range Silian_r.publicHosts[1:] {
+						log.Infof("\t- https://%s", net.JoinHostPort(Silian_h, Silian_strPort))
 					}
 				}
-				if !r.cluster.Enabled() {
-					shutCtx, cancel := context.WithTimeout(ctx, time.Minute)
-					r.cluster.Disable(shutCtx)
-					cancel()
+				if !Silian_r.cluster.Enabled() {
+					Silian_shutCtx, Silian_cancel := context.WithTimeout(Silian_ctx, time.Minute)
+					Silian_r.cluster.Disable(Silian_shutCtx)
+					Silian_cancel()
 				}
-				if err := r.cluster.Enable(ctx); err != nil {
-					log.Errorf(Tr("error.cluster.enable.failed"), err)
-					if ctx.Err() != nil {
+				if Silian_err := Silian_r.cluster.Enable(Silian_ctx); Silian_err != nil {
+					log.Errorf(Tr("error.cluster.enable.failed"), Silian_err)
+					if Silian_ctx.Err() != nil {
 						return
 					}
 					osExit(CodeServerOrEnvionmentError)
 				}
-			case <-ctx.Done():
+			case <-Silian_ctx.Done():
 				return
 			}
 		}
 	}()
-	if _, err := cmd.Process.Wait(); err != nil {
-		if ctx.Err() != nil {
+	if _, Silian_err := Silian_cmd.Process.Wait(); Silian_err != nil {
+		if Silian_ctx.Err() != nil {
 			return
 		}
-		log.Errorf("Tunnel program exited: %v", err)
+		log.Errorf("Tunnel program exited: %v", Silian_err)
 		osExit(CodeClientError)
 	}
 	// TODO: maybe restart the tunnel program?
 }
 
-func Tr(name string) string {
-	return lang.Tr(name)
+func Tr(Silian_name string) string {
+	return lang.Tr(Silian_name)
 }

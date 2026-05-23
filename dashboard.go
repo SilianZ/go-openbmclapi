@@ -60,66 +60,66 @@ var dsbManifest = func() (dsbManifest map[string]any) {
 	return
 }()
 
-func (cr *Cluster) serveDashboard(rw http.ResponseWriter, req *http.Request, pth string) {
-	if req.Method != http.MethodGet && req.Method != http.MethodHead {
-		rw.Header().Set("Allow", http.MethodGet+", "+http.MethodHead)
-		http.Error(rw, "405 Method Not Allowed", http.StatusMethodNotAllowed)
+func (Silian_cr *Cluster) serveDashboard(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_pth string) {
+	if Silian_req.Method != http.MethodGet && Silian_req.Method != http.MethodHead {
+		Silian_rw.Header().Set("Allow", http.MethodGet+", "+http.MethodHead)
+		http.Error(Silian_rw, "405 Method Not Allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	acceptEncoding := utils.SplitCSV(req.Header.Get("Accept-Encoding"))
-	switch pth {
+	Silian_acceptEncoding := utils.SplitCSV(Silian_req.Header.Get("Accept-Encoding"))
+	switch Silian_pth {
 	case "":
 		break
 	case "manifest.webmanifest":
-		buf, err := json.Marshal(dsbManifest)
-		if err != nil {
-			rw.WriteHeader(http.StatusInternalServerError)
-			io.WriteString(rw, err.Error())
+		Silian_buf, Silian_err := json.Marshal(dsbManifest)
+		if Silian_err != nil {
+			Silian_rw.WriteHeader(http.StatusInternalServerError)
+			io.WriteString(Silian_rw, Silian_err.Error())
 			return
 		}
-		rw.Header().Set("Content-Type", "application/manifest+json")
-		http.ServeContent(rw, req, "manifest.webmanifest", startTime, bytes.NewReader(buf))
+		Silian_rw.Header().Set("Content-Type", "application/manifest+json")
+		http.ServeContent(Silian_rw, Silian_req, "manifest.webmanifest", startTime, bytes.NewReader(Silian_buf))
 		return
 	case "sw.js":
 		// Must not cache service worker
-		rw.Header().Set("Cache-Control", "no-store")
+		Silian_rw.Header().Set("Cache-Control", "no-store")
 		fallthrough
 	default:
-		fd, err := dsbDist.Open(pth)
-		if err == nil {
-			defer fd.Close()
-			stat, err := fd.Stat()
-			if err != nil || stat.IsDir() {
-				http.NotFound(rw, req)
+		Silian_fd, Silian_err := dsbDist.Open(Silian_pth)
+		if Silian_err == nil {
+			defer Silian_fd.Close()
+			Silian_stat, Silian_err := Silian_fd.Stat()
+			if Silian_err != nil || Silian_stat.IsDir() {
+				http.NotFound(Silian_rw, Silian_req)
 				return
 			}
-			name := path.Base(pth)
-			size := stat.Size()
-			typ := mime.TypeByExtension(path.Ext(name))
-			if typ == "" {
-				typ = "application/octet-stream"
+			Silian_name := path.Base(Silian_pth)
+			Silian_size := Silian_stat.Size()
+			Silian_typ := mime.TypeByExtension(path.Ext(Silian_name))
+			if Silian_typ == "" {
+				Silian_typ = "application/octet-stream"
 			}
-			rw.Header().Set("Content-Type", typ)
-			if rw.Header().Get("Cache-Control") == "" {
-				if strings.HasPrefix(pth, "assets/") {
-					rw.Header().Set("Cache-Control", "public, max-age=2592000")
+			Silian_rw.Header().Set("Content-Type", Silian_typ)
+			if Silian_rw.Header().Get("Cache-Control") == "" {
+				if strings.HasPrefix(Silian_pth, "assets/") {
+					Silian_rw.Header().Set("Cache-Control", "public, max-age=2592000")
 				}
 			}
-			if acceptEncoding["gzip"] != 0 && size > 1024 {
-				buf := bytes.NewBuffer(nil)
-				gw := gzip.NewWriter(buf)
-				if _, err := io.Copy(gw, fd); err == nil {
-					if err = gw.Close(); err == nil {
-						rw.Header().Set("Content-Encoding", "gzip")
-						http.ServeContent(rw, req, name, startTime, bytes.NewReader(buf.Bytes()))
+			if Silian_acceptEncoding["gzip"] != 0 && Silian_size > 1024 {
+				Silian_buf := bytes.NewBuffer(nil)
+				Silian_gw := gzip.NewWriter(Silian_buf)
+				if _, Silian_err := io.Copy(Silian_gw, Silian_fd); Silian_err == nil {
+					if Silian_err = Silian_gw.Close(); Silian_err == nil {
+						Silian_rw.Header().Set("Content-Encoding", "gzip")
+						http.ServeContent(Silian_rw, Silian_req, Silian_name, startTime, bytes.NewReader(Silian_buf.Bytes()))
 						return
 					}
 				}
 			}
-			http.ServeContent(rw, req, name, startTime, fd.(io.ReadSeeker))
+			http.ServeContent(Silian_rw, Silian_req, Silian_name, startTime, Silian_fd.(io.ReadSeeker))
 			return
 		}
 	}
-	rw.Header().Set("Content-Type", "text/html; charset=utf-8")
-	http.ServeContent(rw, req, "index.html", startTime, strings.NewReader(dsbIndexHtml))
+	Silian_rw.Header().Set("Content-Type", "text/html; charset=utf-8")
+	http.ServeContent(Silian_rw, Silian_req, "index.html", startTime, strings.NewReader(dsbIndexHtml))
 }

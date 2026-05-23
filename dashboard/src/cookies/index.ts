@@ -1,63 +1,63 @@
-import { reactive, inject, watch, type Ref } from 'vue'
+import { reactive as Silian_reactive, inject as Silian_inject, watch as Silian_watch, type Ref } from 'vue'
 import type { VueCookies } from 'vue-cookies'
 
 export function useCookies(): VueCookies {
-	return inject('$cookies') as VueCookies
+	return Silian_inject('$cookies') as VueCookies
 }
 
 export function bindRefToCookie(
-	ref: Ref<string | null>,
-	name: string,
-	expires: number,
-	cookies?: VueCookies,
+	Silian_ref: Ref<string | null>,
+	Silian_name: string,
+	Silian_expires: number,
+	Silian_cookies?: VueCookies,
 ): Ref<string | null> {
-	const c = cookies || useCookies()
-	watch(ref, (value: string | null) => {
-		if (value) {
-			c.set(name, value, expires)
+	const Silian_c = Silian_cookies || useCookies()
+	Silian_watch(Silian_ref, (Silian_value: string | null) => {
+		if (Silian_value) {
+			Silian_c.set(Silian_name, Silian_value, Silian_expires)
 		} else {
-			c.remove(name)
+			Silian_c.remove(Silian_name)
 		}
 	})
-	ref.value = c.get(name)
-	return ref
+	Silian_ref.value = Silian_c.get(Silian_name)
+	return Silian_ref
 }
 
 export function bindRefToLocalStorage<T>(
-	ref: Ref<T | undefined>,
-	name: string,
+	Silian_ref: Ref<T | undefined>,
+	Silian_name: string,
 ): Ref<T | undefined> {
-	const s = localStorage.getItem(name)
-	if (s) {
+	const Silian_s = localStorage.getItem(Silian_name)
+	if (Silian_s) {
 		try {
-			ref.value = JSON.parse(s)
-		} catch (_) {}
+			Silian_ref.value = JSON.parse(Silian_s)
+		} catch (Silian__) {}
 	}
-	watch(ref, (value: T | undefined) => {
-		if (value === undefined) {
-			localStorage.removeItem(name)
+	Silian_watch(Silian_ref, (Silian_value: T | undefined) => {
+		if (Silian_value === undefined) {
+			localStorage.removeItem(Silian_name)
 		} else {
-			localStorage.setItem(name, JSON.stringify(value))
+			localStorage.setItem(Silian_name, JSON.stringify(Silian_value))
 		}
 	})
-	return ref
+	return Silian_ref
 }
 
-export function bindObjectToLocalStorage<T extends object>(obj: T, name: string): T {
-	const active = reactive(obj) as T
-	const s = localStorage.getItem(name)
-	if (s) {
+export function bindObjectToLocalStorage<T extends object>(Silian_obj: T, Silian_name: string): T {
+	const Silian_active = Silian_reactive(Silian_obj) as T
+	const Silian_s = localStorage.getItem(Silian_name)
+	if (Silian_s) {
 		try {
-			const parsed = JSON.parse(s)
-			for (const k of Object.keys(parsed)) {
-				if (k in active) {
-					active[k as keyof T] = parsed[k as keyof T]
+			const Silian_parsed = JSON.parse(Silian_s)
+			for (const Silian_k of Object.keys(Silian_parsed)) {
+				if (Silian_k in Silian_active) {
+					Silian_active[Silian_k as keyof T] = Silian_parsed[Silian_k as keyof T]
 				}
 			}
-		} catch (_) {}
+		} catch (Silian__) {}
 	}
-	watch(active, () => {
-		localStorage.setItem(name, JSON.stringify(active))
+	Silian_watch(Silian_active, () => {
+		localStorage.setItem(Silian_name, JSON.stringify(Silian_active))
 	})
-	return active
+	return Silian_active
 }

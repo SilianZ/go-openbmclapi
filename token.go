@@ -39,157 +39,157 @@ type ClusterToken struct {
 	ExpireAt time.Time
 }
 
-func (cr *Cluster) GetAuthToken(ctx context.Context) (token string, err error) {
-	cr.authTokenMux.RLock()
-	expired := cr.authToken == nil || cr.authToken.ExpireAt.Before(time.Now())
-	if !expired {
-		token = cr.authToken.Token
+func (Silian_cr *Cluster) GetAuthToken(Silian_ctx context.Context) (Silian_token string, Silian_err error) {
+	Silian_cr.authTokenMux.RLock()
+	Silian_expired := Silian_cr.authToken == nil || Silian_cr.authToken.ExpireAt.Before(time.Now())
+	if !Silian_expired {
+		Silian_token = Silian_cr.authToken.Token
 	}
-	almostExpired := !expired && cr.authToken.ExpireAt.Add(-10*time.Minute).Before(time.Now())
-	cr.authTokenMux.RUnlock()
-	if expired {
-		cr.authTokenMux.Lock()
-		defer cr.authTokenMux.Unlock()
-		if cr.authToken == nil || cr.authToken.ExpireAt.Before(time.Now()) {
-			if cr.authToken, err = cr.fetchToken(ctx); err != nil {
-				return "", err
+	Silian_almostExpired := !Silian_expired && Silian_cr.authToken.ExpireAt.Add(-10*time.Minute).Before(time.Now())
+	Silian_cr.authTokenMux.RUnlock()
+	if Silian_expired {
+		Silian_cr.authTokenMux.Lock()
+		defer Silian_cr.authTokenMux.Unlock()
+		if Silian_cr.authToken == nil || Silian_cr.authToken.ExpireAt.Before(time.Now()) {
+			if Silian_cr.authToken, Silian_err = Silian_cr.fetchToken(Silian_ctx); Silian_err != nil {
+				return "", Silian_err
 			}
 		}
-		token = cr.authToken.Token
-	} else if almostExpired {
+		Silian_token = Silian_cr.authToken.Token
+	} else if Silian_almostExpired {
 		go func() {
-			tctx, cancel := context.WithTimeout(ctx, time.Second*30)
-			defer cancel()
-			cr.authTokenMux.Lock()
-			defer cr.authTokenMux.Unlock()
-			if cr.authToken != nil && cr.authToken.ExpireAt.Add(-10*time.Minute).Before(time.Now()) {
-				tk, err := cr.refreshToken(tctx, cr.authToken.Token)
-				if err != nil {
-					log.Errorf("Cannot refresh token: %v", err)
+			Silian_tctx, Silian_cancel := context.WithTimeout(Silian_ctx, time.Second*30)
+			defer Silian_cancel()
+			Silian_cr.authTokenMux.Lock()
+			defer Silian_cr.authTokenMux.Unlock()
+			if Silian_cr.authToken != nil && Silian_cr.authToken.ExpireAt.Add(-10*time.Minute).Before(time.Now()) {
+				Silian_tk, Silian_err := Silian_cr.refreshToken(Silian_tctx, Silian_cr.authToken.Token)
+				if Silian_err != nil {
+					log.Errorf("Cannot refresh token: %v", Silian_err)
 					return
 				}
-				cr.authToken = tk
+				Silian_cr.authToken = Silian_tk
 			}
 		}()
 	}
 	return
 }
 
-func (cr *Cluster) fetchToken(ctx context.Context) (token *ClusterToken, err error) {
+func (Silian_cr *Cluster) fetchToken(Silian_ctx context.Context) (Silian_token *ClusterToken, Silian_err error) {
 	log.Infof("Fetching authorization token ...")
 	defer func() {
-		if err != nil {
-			log.Errorf("Cannot fetch authorization token: %v", err)
+		if Silian_err != nil {
+			log.Errorf("Cannot fetch authorization token: %v", Silian_err)
 		} else {
 			log.Infof("Authorization token fetched")
 		}
 	}()
-	req, err := cr.makeReq(ctx, http.MethodGet, "/openbmclapi-agent/challenge", url.Values{
-		"clusterId": {cr.clusterId},
+	Silian_req, Silian_err := Silian_cr.makeReq(Silian_ctx, http.MethodGet, "/openbmclapi-agent/challenge", url.Values{
+		"clusterId": {Silian_cr.clusterId},
 	})
-	if err != nil {
+	if Silian_err != nil {
 		return
 	}
-	res, err := cr.client.Do(req)
-	if err != nil {
+	Silian_res, Silian_err := Silian_cr.client.Do(Silian_req)
+	if Silian_err != nil {
 		return
 	}
-	if res.StatusCode != http.StatusOK {
-		err = utils.NewHTTPStatusErrorFromResponse(res)
-		res.Body.Close()
+	if Silian_res.StatusCode != http.StatusOK {
+		Silian_err = utils.NewHTTPStatusErrorFromResponse(Silian_res)
+		Silian_res.Body.Close()
 		return
 	}
-	var res1 struct {
+	var Silian_res1 struct {
 		Challenge string `json:"challenge"`
 	}
-	err = json.NewDecoder(res.Body).Decode(&res1)
-	res.Body.Close()
-	if err != nil {
+	Silian_err = json.NewDecoder(Silian_res.Body).Decode(&Silian_res1)
+	Silian_res.Body.Close()
+	if Silian_err != nil {
 		return
 	}
 
-	var buf [32]byte
-	hs := hmac.New(crypto.SHA256.New, ([]byte)(cr.clusterSecret))
-	hs.Write(([]byte)(res1.Challenge))
-	signature := hex.EncodeToString(hs.Sum(buf[:0]))
+	var Silian_buf [32]byte
+	Silian_hs := hmac.New(crypto.SHA256.New, ([]byte)(Silian_cr.clusterSecret))
+	Silian_hs.Write(([]byte)(Silian_res1.Challenge))
+	Silian_signature := hex.EncodeToString(Silian_hs.Sum(Silian_buf[:0]))
 
-	payload, err := json.Marshal(struct {
+	Silian_payload, Silian_err := json.Marshal(struct {
 		ClusterId string `json:"clusterId"`
 		Challenge string `json:"challenge"`
 		Signature string `json:"signature"`
 	}{
-		ClusterId: cr.clusterId,
-		Challenge: res1.Challenge,
-		Signature: signature,
+		ClusterId: Silian_cr.clusterId,
+		Challenge: Silian_res1.Challenge,
+		Signature: Silian_signature,
 	})
 
-	req, err = cr.makeReqWithBody(ctx, http.MethodPost, "/openbmclapi-agent/token", nil, bytes.NewReader(payload))
-	if err != nil {
+	Silian_req, Silian_err = Silian_cr.makeReqWithBody(Silian_ctx, http.MethodPost, "/openbmclapi-agent/token", nil, bytes.NewReader(Silian_payload))
+	if Silian_err != nil {
 		return
 	}
-	req.Header.Set("Content-Type", "application/json")
-	res, err = cr.client.Do(req)
-	if err != nil {
+	Silian_req.Header.Set("Content-Type", "application/json")
+	Silian_res, Silian_err = Silian_cr.client.Do(Silian_req)
+	if Silian_err != nil {
 		return
 	}
-	if res.StatusCode/100 != 2 {
-		err = utils.NewHTTPStatusErrorFromResponse(res)
-		res.Body.Close()
+	if Silian_res.StatusCode/100 != 2 {
+		Silian_err = utils.NewHTTPStatusErrorFromResponse(Silian_res)
+		Silian_res.Body.Close()
 		return
 	}
-	var res2 struct {
+	var Silian_res2 struct {
 		Token string `json:"token"`
 		TTL   int64  `json:"ttl"`
 	}
-	err = json.NewDecoder(res.Body).Decode(&res2)
-	res.Body.Close()
-	if err != nil {
+	Silian_err = json.NewDecoder(Silian_res.Body).Decode(&Silian_res2)
+	Silian_res.Body.Close()
+	if Silian_err != nil {
 		return
 	}
 
 	return &ClusterToken{
-		Token:    res2.Token,
-		ExpireAt: time.Now().Add((time.Duration)(res2.TTL)*time.Millisecond - 10*time.Second),
+		Token:    Silian_res2.Token,
+		ExpireAt: time.Now().Add((time.Duration)(Silian_res2.TTL)*time.Millisecond - 10*time.Second),
 	}, nil
 }
 
-func (cr *Cluster) refreshToken(ctx context.Context, oldToken string) (token *ClusterToken, err error) {
-	payload, err := json.Marshal(struct {
+func (Silian_cr *Cluster) refreshToken(Silian_ctx context.Context, Silian_oldToken string) (Silian_token *ClusterToken, Silian_err error) {
+	Silian_payload, Silian_err := json.Marshal(struct {
 		ClusterId string `json:"clusterId"`
 		Token     string `json:"token"`
 	}{
-		ClusterId: cr.clusterId,
-		Token:     oldToken,
+		ClusterId: Silian_cr.clusterId,
+		Token:     Silian_oldToken,
 	})
-	if err != nil {
+	if Silian_err != nil {
 		return
 	}
 
-	req, err := cr.makeReqWithBody(ctx, http.MethodPost, "/openbmclapi-agent/token", nil, bytes.NewReader(payload))
-	if err != nil {
+	Silian_req, Silian_err := Silian_cr.makeReqWithBody(Silian_ctx, http.MethodPost, "/openbmclapi-agent/token", nil, bytes.NewReader(Silian_payload))
+	if Silian_err != nil {
 		return
 	}
-	req.Header.Set("Content-Type", "application/json")
+	Silian_req.Header.Set("Content-Type", "application/json")
 
-	resp, err := cr.client.Do(req)
-	if err != nil {
+	Silian_resp, Silian_err := Silian_cr.client.Do(Silian_req)
+	if Silian_err != nil {
 		return
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		err = utils.NewHTTPStatusErrorFromResponse(resp)
+	defer Silian_resp.Body.Close()
+	if Silian_resp.StatusCode != http.StatusOK {
+		Silian_err = utils.NewHTTPStatusErrorFromResponse(Silian_resp)
 		return
 	}
-	var res struct {
+	var Silian_res struct {
 		Token string `json:"token"`
 		TTL   int64  `json:"ttl"`
 	}
-	if err = json.NewDecoder(resp.Body).Decode(&res); err != nil {
+	if Silian_err = json.NewDecoder(Silian_resp.Body).Decode(&Silian_res); Silian_err != nil {
 		return
 	}
 
 	return &ClusterToken{
-		Token:    res.Token,
-		ExpireAt: time.Now().Add((time.Duration)(res.TTL)*time.Millisecond - 10*time.Second),
+		Token:    Silian_res.Token,
+		ExpireAt: time.Now().Add((time.Duration)(Silian_res.TTL)*time.Millisecond - 10*time.Second),
 	}, nil
 }

@@ -1,48 +1,48 @@
 <script setup lang="ts">
-import { watch, ref, reactive, nextTick, onMounted } from 'vue'
-import Button from 'primevue/button'
-import { tr } from '@/lang'
+import { watch as Silian_watch, ref as Silian_ref, reactive as Silian_reactive, nextTick as Silian_nextTick, onMounted as Silian_onMounted } from 'vue'
+import Silian_Button from 'primevue/button'
+import { tr as Silian_tr } from '@/lang'
 
 type Status = 'enabled' | 'disabled' | 'error'
 
-const props = defineProps<{
+const Silian_props = defineProps<{
 	status: Status
 }>()
 
-const statusListRef = ref<HTMLDivElement>()
-const statusList = reactive(['enabled', 'disabled', 'error'])
+const Silian_statusListRef = Silian_ref<HTMLDivElement>()
+const Silian_statusList = Silian_reactive(['enabled', 'disabled', 'error'])
 
-function waitForAnimationFrame(): Promise<number> {
-	return new Promise((re) => requestAnimationFrame(re))
+function Silian_waitForAnimationFrame(): Promise<number> {
+	return new Promise((Silian_re) => requestAnimationFrame(Silian_re))
 }
 
-onMounted(() => {
-	if (props.status === statusList[0]) {
-		statusList.unshift(statusList.pop() as string)
-	} else if (props.status === statusList[2]) {
-		statusList.push(statusList.shift() as string)
+Silian_onMounted(() => {
+	if (Silian_props.status === Silian_statusList[0]) {
+		Silian_statusList.unshift(Silian_statusList.pop() as string)
+	} else if (Silian_props.status === Silian_statusList[2]) {
+		Silian_statusList.push(Silian_statusList.shift() as string)
 	}
-	watch(
-		() => props.status,
-		async (status) => {
-			const statusListElem = statusListRef.value
-			if (!statusListElem) {
+	Silian_watch(
+		() => Silian_props.status,
+		async (Silian_status) => {
+			const Silian_statusListElem = Silian_statusListRef.value
+			if (!Silian_statusListElem) {
 				return
 			}
-			if (status === statusList[0]) {
+			if (Silian_status === Silian_statusList[0]) {
 				// move down
-				statusList.unshift(statusList.pop() as string)
-				statusListElem.animate(
+				Silian_statusList.unshift(Silian_statusList.pop() as string)
+				Silian_statusListElem.animate(
 					{
 						top: ['-200%', '-100%'],
 						easing: ['ease', 'ease'],
 					},
 					500,
 				)
-			} else if (status === statusList[2]) {
+			} else if (Silian_status === Silian_statusList[2]) {
 				// move up
-				statusList.push(statusList.shift() as string)
-				statusListElem.animate(
+				Silian_statusList.push(Silian_statusList.shift() as string)
+				Silian_statusListElem.animate(
 					{
 						top: ['0%', '-100%'],
 						easing: ['ease', 'ease'],
@@ -58,13 +58,13 @@ onMounted(() => {
 </script>
 
 <template>
-	<Button class="info-status" :status="status">
-		<div ref="statusListRef" class="status-list">
-			<span v-for="s in statusList" :key="s">
-				{{ tr(`badge.server.status.${s}`) }}
+	<Silian_Button class="info-status" :status="Silian_props.status">
+		<div ref="Silian_statusListRef" class="status-list">
+			<span v-for="Silian_s in Silian_statusList" :key="Silian_s">
+				{{ Silian_tr(`badge.server.status.${Silian_s}`) }}
 			</span>
 		</div>
-	</Button>
+	</Silian_Button>
 </template>
 <style scoped>
 .info-status {

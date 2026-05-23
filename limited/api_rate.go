@@ -54,115 +54,115 @@ func makeLimitSet() limitSet {
 	}
 }
 
-func (s *limitSet) try(id string) (leftHour, leftMin int64, cleanId int) {
-	checkHour, checkMin := s.Limit.PerHour > 0, s.Limit.PerMin > 0
-	if !checkHour {
-		leftHour = -1
+func (Silian_s *limitSet) try(Silian_id string) (Silian_leftHour, Silian_leftMin int64, Silian_cleanId int) {
+	Silian_checkHour, Silian_checkMin := Silian_s.Limit.PerHour > 0, Silian_s.Limit.PerMin > 0
+	if !Silian_checkHour {
+		Silian_leftHour = -1
 	}
-	if !checkMin {
-		leftMin = -1
+	if !Silian_checkMin {
+		Silian_leftMin = -1
 	}
-	if !checkHour && !checkMin {
-		cleanId = -1
+	if !Silian_checkHour && !Silian_checkMin {
+		Silian_cleanId = -1
 		return
 	}
 
 	var (
-		hour, min *atomic.Int64
-		ok1, ok2  bool
+		Silian_hour, Silian_min *atomic.Int64
+		Silian_ok1, Silian_ok2  bool
 	)
 
-	s.mux.RLock()
-	cleanId = s.cleanCount
-	if checkHour {
-		hour, ok1 = s.accessHour[id]
+	Silian_s.mux.RLock()
+	Silian_cleanId = Silian_s.cleanCount
+	if Silian_checkHour {
+		Silian_hour, Silian_ok1 = Silian_s.accessHour[Silian_id]
 	}
-	if checkMin {
-		min, ok2 = s.accessMin[id]
+	if Silian_checkMin {
+		Silian_min, Silian_ok2 = Silian_s.accessMin[Silian_id]
 	}
-	s.mux.RUnlock()
+	Silian_s.mux.RUnlock()
 
-	if checkHour {
-		if !ok1 {
-			s.mux.Lock()
-			cleanId = s.cleanCount
-			if hour, ok1 = s.accessHour[id]; !ok1 {
-				hour = new(atomic.Int64)
-				s.accessHour[id] = hour
+	if Silian_checkHour {
+		if !Silian_ok1 {
+			Silian_s.mux.Lock()
+			Silian_cleanId = Silian_s.cleanCount
+			if Silian_hour, Silian_ok1 = Silian_s.accessHour[Silian_id]; !Silian_ok1 {
+				Silian_hour = new(atomic.Int64)
+				Silian_s.accessHour[Silian_id] = Silian_hour
 			}
-			if checkMin {
-				if min, ok2 = s.accessMin[id]; !ok2 {
-					min = new(atomic.Int64)
-					s.accessMin[id] = min
-					ok2 = true
+			if Silian_checkMin {
+				if Silian_min, Silian_ok2 = Silian_s.accessMin[Silian_id]; !Silian_ok2 {
+					Silian_min = new(atomic.Int64)
+					Silian_s.accessMin[Silian_id] = Silian_min
+					Silian_ok2 = true
 				}
 			}
-			s.mux.Unlock()
+			Silian_s.mux.Unlock()
 		}
-		leftHour = s.Limit.PerHour - hour.Add(1)
-		if leftHour < 0 {
-			hour.Add(-1)
-			leftHour = 0
-			cleanId = 0
+		Silian_leftHour = Silian_s.Limit.PerHour - Silian_hour.Add(1)
+		if Silian_leftHour < 0 {
+			Silian_hour.Add(-1)
+			Silian_leftHour = 0
+			Silian_cleanId = 0
 			return
 		}
 	}
 
-	if checkMin {
-		if !ok2 {
-			s.mux.Lock()
-			cleanId = s.cleanCount
-			if min, ok2 = s.accessMin[id]; !ok2 {
-				min = new(atomic.Int64)
-				s.accessMin[id] = min
+	if Silian_checkMin {
+		if !Silian_ok2 {
+			Silian_s.mux.Lock()
+			Silian_cleanId = Silian_s.cleanCount
+			if Silian_min, Silian_ok2 = Silian_s.accessMin[Silian_id]; !Silian_ok2 {
+				Silian_min = new(atomic.Int64)
+				Silian_s.accessMin[Silian_id] = Silian_min
 			}
-			s.mux.Unlock()
+			Silian_s.mux.Unlock()
 		}
-		leftMin = s.Limit.PerMin - min.Add(1)
-		if leftMin < 0 {
-			hour.Add(-1)
-			min.Add(-1)
-			leftMin = 0
-			cleanId = 0
+		Silian_leftMin = Silian_s.Limit.PerMin - Silian_min.Add(1)
+		if Silian_leftMin < 0 {
+			Silian_hour.Add(-1)
+			Silian_min.Add(-1)
+			Silian_leftMin = 0
+			Silian_cleanId = 0
 			return
 		}
 	}
 	return
 }
 
-func (s *limitSet) release(id string, cleanId int) {
-	if cleanId <= 0 {
+func (Silian_s *limitSet) release(Silian_id string, Silian_cleanId int) {
+	if Silian_cleanId <= 0 {
 		return
 	}
-	checkHour, checkMin := s.Limit.PerHour > 0, s.Limit.PerMin > 0
-	if !checkHour && !checkMin {
+	Silian_checkHour, Silian_checkMin := Silian_s.Limit.PerHour > 0, Silian_s.Limit.PerMin > 0
+	if !Silian_checkHour && !Silian_checkMin {
 		return
 	}
-	s.mux.Lock()
-	defer s.mux.Unlock()
-	releaseHour := checkHour && cleanId&0xff0000 == s.cleanCount&0xff0000
-	releaseMin := checkMin && cleanId&0xffff == s.cleanCount&0xffff
-	if releaseHour {
-		if hour, ok := s.accessHour[id]; ok {
-			hour.Add(-1)
+	Silian_s.mux.Lock()
+	defer Silian_s.mux.Unlock()
+	Silian_releaseHour := Silian_checkHour && Silian_cleanId&0xff0000 == Silian_s.cleanCount&0xff0000
+	Silian_releaseMin := Silian_checkMin && Silian_cleanId&0xffff == Silian_s.cleanCount&0xffff
+	if Silian_releaseHour {
+		if Silian_hour, Silian_ok := Silian_s.accessHour[Silian_id]; Silian_ok {
+			Silian_hour.Add(-1)
 		}
 	}
-	if releaseMin {
-		if min, ok := s.accessMin[id]; ok {
-			min.Add(-1)
+	if Silian_releaseMin {
+		if Silian_min, Silian_ok := Silian_s.accessMin[Silian_id]; Silian_ok {
+			Silian_min.Add(-1)
 		}
 	}
 }
 
-func (s *limitSet) clean(hour bool) {
-	s.mux.Lock()
-	defer s.mux.Unlock()
+func (Silian_s *limitSet) clean(Silian_hour bool) {
+	Silian_s.mux.Lock()
+	defer Silian_s.mux.Unlock()
 
-	s.cleanCount = s.cleanCount&0xff0000 | (s.cleanCount+1)&0xffff
-	clear(s.accessMin)
-	if hour {
-		s.cleanCount = (s.cleanCount+0x10000)&0xff0000 | s.cleanCount&0xffff
-		clear(s.accessHour)
+	Silian_s.cleanCount = Silian_s.cleanCount&0xff0000 | (Silian_s.cleanCount+1)&0xffff
+	clear(Silian_s.accessMin)
+	if Silian_hour {
+		Silian_s.cleanCount = (Silian_s.cleanCount+0x10000)&0xff0000 | Silian_s.cleanCount&0xffff
+		clear(Silian_s.accessHour)
 	}
 }
 
@@ -176,23 +176,23 @@ type APIRateMiddleWare struct {
 	startAt     time.Time
 }
 
-func NewAPIRateMiddleWare(realIPContextKey, loggedContextKey any) (a *APIRateMiddleWare) {
-	a = &APIRateMiddleWare{
-		loggedContextKey: loggedContextKey,
+func NewAPIRateMiddleWare(Silian_realIPContextKey, Silian_loggedContextKey any) (Silian_a *APIRateMiddleWare) {
+	Silian_a = &APIRateMiddleWare{
+		loggedContextKey: Silian_loggedContextKey,
 		annoySet:         makeLimitSet(),
 		loggedSet:        makeLimitSet(),
 		cleanTicker:      time.NewTicker(time.Minute),
 		startAt:          time.Now(),
 	}
 	go func() {
-		count := 0
-		for range a.cleanTicker.C {
-			count++
-			ishour := count > 60
-			if ishour {
-				count = 0
+		Silian_count := 0
+		for range Silian_a.cleanTicker.C {
+			Silian_count++
+			Silian_ishour := Silian_count > 60
+			if Silian_ishour {
+				Silian_count = 0
 			}
-			a.clean(ishour)
+			Silian_a.clean(Silian_ishour)
 		}
 		log.Debugf("cleaner exited")
 	}()
@@ -206,100 +206,100 @@ const (
 	RateLimitSkipContextKey     = "go-openbmclapi.limited.rate.api.skip"
 )
 
-func SetSkipRateLimit(req *http.Request) *http.Request {
-	ctx := req.Context()
-	v := ctx.Value(RateLimitSkipContextKey)
-	if v == nil {
-		return req.WithContext(context.WithValue(ctx, RateLimitSkipContextKey, true))
+func SetSkipRateLimit(Silian_req *http.Request) *http.Request {
+	Silian_ctx := Silian_req.Context()
+	Silian_v := Silian_ctx.Value(RateLimitSkipContextKey)
+	if Silian_v == nil {
+		return Silian_req.WithContext(context.WithValue(Silian_ctx, RateLimitSkipContextKey, true))
 	}
-	if skip, ok := v.(*bool); ok {
-		*skip = true
+	if Silian_skip, Silian_ok := Silian_v.(*bool); Silian_ok {
+		*Silian_skip = true
 	}
-	return req
+	return Silian_req
 }
 
-func (a *APIRateMiddleWare) AnonymousRateLimit() RateLimit {
-	return a.annoySet.Limit
+func (Silian_a *APIRateMiddleWare) AnonymousRateLimit() RateLimit {
+	return Silian_a.annoySet.Limit
 }
 
-func (a *APIRateMiddleWare) SetAnonymousRateLimit(v RateLimit) {
-	a.annoySet.Limit = v
+func (Silian_a *APIRateMiddleWare) SetAnonymousRateLimit(Silian_v RateLimit) {
+	Silian_a.annoySet.Limit = Silian_v
 }
 
-func (a *APIRateMiddleWare) LoggedRateLimit() RateLimit {
-	return a.loggedSet.Limit
+func (Silian_a *APIRateMiddleWare) LoggedRateLimit() RateLimit {
+	return Silian_a.loggedSet.Limit
 }
 
-func (a *APIRateMiddleWare) SetLoggedRateLimit(v RateLimit) {
-	a.loggedSet.Limit = v
+func (Silian_a *APIRateMiddleWare) SetLoggedRateLimit(Silian_v RateLimit) {
+	Silian_a.loggedSet.Limit = Silian_v
 }
 
-func (a *APIRateMiddleWare) Destroy() {
+func (Silian_a *APIRateMiddleWare) Destroy() {
 	log.Debugf("API rate limiter destroyed")
-	a.cleanTicker.Stop()
+	Silian_a.cleanTicker.Stop()
 }
 
-func (a *APIRateMiddleWare) clean(ishour bool) {
-	log.Debugf("Cleaning API rate limiter, ishour=%v", ishour)
-	a.loggedSet.clean(ishour)
-	a.annoySet.clean(ishour)
+func (Silian_a *APIRateMiddleWare) clean(Silian_ishour bool) {
+	log.Debugf("Cleaning API rate limiter, ishour=%v", Silian_ishour)
+	Silian_a.loggedSet.clean(Silian_ishour)
+	Silian_a.annoySet.clean(Silian_ishour)
 	log.Debug("API rate limiter cleaned")
 }
 
-func (a *APIRateMiddleWare) ServeMiddle(rw http.ResponseWriter, req *http.Request, next http.Handler) {
-	ctx := req.Context()
-	if ctx.Value(RateLimitSkipContextKey) == true {
+func (Silian_a *APIRateMiddleWare) ServeMiddle(Silian_rw http.ResponseWriter, Silian_req *http.Request, Silian_next http.Handler) {
+	Silian_ctx := Silian_req.Context()
+	if Silian_ctx.Value(RateLimitSkipContextKey) == true {
 		return
 	}
-	skipPtr := new(bool)
-	ctx = context.WithValue(ctx, RateLimitSkipContextKey, skipPtr)
+	Silian_skipPtr := new(bool)
+	Silian_ctx = context.WithValue(Silian_ctx, RateLimitSkipContextKey, Silian_skipPtr)
 
-	var set *limitSet
-	id, ok := ctx.Value(a.loggedContextKey).(string)
-	if ok {
-		set = &a.loggedSet
+	var Silian_set *limitSet
+	Silian_id, Silian_ok := Silian_ctx.Value(Silian_a.loggedContextKey).(string)
+	if Silian_ok {
+		Silian_set = &Silian_a.loggedSet
 	} else {
-		id, _ = ctx.Value(a.realIPContextKey).(string)
-		if id == "" {
-			id, _, _ = net.SplitHostPort(req.RemoteAddr)
+		Silian_id, _ = Silian_ctx.Value(Silian_a.realIPContextKey).(string)
+		if Silian_id == "" {
+			Silian_id, _, _ = net.SplitHostPort(Silian_req.RemoteAddr)
 		}
-		set = &a.annoySet
+		Silian_set = &Silian_a.annoySet
 	}
-	hourLeft, minLeft, cleanId := set.try(id)
-	now := time.Now()
-	var retryAfter int
-	if hourLeft == 0 {
-		retryAfter = 3600 - (int)(now.Sub(a.startAt)/time.Second%3600)
+	Silian_hourLeft, Silian_minLeft, Silian_cleanId := Silian_set.try(Silian_id)
+	Silian_now := time.Now()
+	var Silian_retryAfter int
+	if Silian_hourLeft == 0 {
+		Silian_retryAfter = 3600 - (int)(Silian_now.Sub(Silian_a.startAt)/time.Second%3600)
 	} else {
-		retryAfter = 60 - (int)(now.Sub(a.startAt)/time.Second%60)
+		Silian_retryAfter = 60 - (int)(Silian_now.Sub(Silian_a.startAt)/time.Second%60)
 	}
-	resetAfter := now.Add((time.Duration)(retryAfter) * time.Second).Unix()
-	rw.Header().Set("X-Ratelimit-Limit-Minute", strconv.FormatInt(set.Limit.PerMin, 10))
-	rw.Header().Set("X-Ratelimit-Limit-Hour", strconv.FormatInt(set.Limit.PerHour, 10))
-	rw.Header().Set("X-Ratelimit-Remaining-Minute", strconv.FormatInt(minLeft, 10))
-	rw.Header().Set("X-Ratelimit-Remaining-Hour", strconv.FormatInt(hourLeft, 10))
-	rw.Header().Set("X-Ratelimit-Reset-After", strconv.FormatInt(resetAfter, 10))
-	if cleanId == 0 {
-		rw.Header().Set("Retry-After", strconv.Itoa(retryAfter+1))
-		rw.WriteHeader(http.StatusTooManyRequests)
+	Silian_resetAfter := Silian_now.Add((time.Duration)(Silian_retryAfter) * time.Second).Unix()
+	Silian_rw.Header().Set("X-Ratelimit-Limit-Minute", strconv.FormatInt(Silian_set.Limit.PerMin, 10))
+	Silian_rw.Header().Set("X-Ratelimit-Limit-Hour", strconv.FormatInt(Silian_set.Limit.PerHour, 10))
+	Silian_rw.Header().Set("X-Ratelimit-Remaining-Minute", strconv.FormatInt(Silian_minLeft, 10))
+	Silian_rw.Header().Set("X-Ratelimit-Remaining-Hour", strconv.FormatInt(Silian_hourLeft, 10))
+	Silian_rw.Header().Set("X-Ratelimit-Reset-After", strconv.FormatInt(Silian_resetAfter, 10))
+	if Silian_cleanId == 0 {
+		Silian_rw.Header().Set("Retry-After", strconv.Itoa(Silian_retryAfter+1))
+		Silian_rw.WriteHeader(http.StatusTooManyRequests)
 		return
 	}
 
-	srw := utils.WrapAsStatusResponseWriter(rw)
-	srw.BeforeWriteHeader(func(status int) {
-		s := status / 100
-		if *skipPtr || s == 3 || s == 1 {
-			rw.Header().Set("X-Ratelimit-Remaining-Minute", strconv.FormatInt(minLeft+1, 10))
-			rw.Header().Set("X-Ratelimit-Remaining-Hour", strconv.FormatInt(hourLeft+1, 10))
-			set.release(id, cleanId)
+	Silian_srw := utils.WrapAsStatusResponseWriter(Silian_rw)
+	Silian_srw.BeforeWriteHeader(func(Silian_status int) {
+		Silian_s := Silian_status / 100
+		if *Silian_skipPtr || Silian_s == 3 || Silian_s == 1 {
+			Silian_rw.Header().Set("X-Ratelimit-Remaining-Minute", strconv.FormatInt(Silian_minLeft+1, 10))
+			Silian_rw.Header().Set("X-Ratelimit-Remaining-Hour", strconv.FormatInt(Silian_hourLeft+1, 10))
+			Silian_set.release(Silian_id, Silian_cleanId)
 			return
 		}
 	})
-	next.ServeHTTP(srw, req.WithContext(ctx))
+	Silian_next.ServeHTTP(Silian_srw, Silian_req.WithContext(Silian_ctx))
 }
 
-func (a *APIRateMiddleWare) WrapHandler(next http.Handler) http.HandlerFunc {
-	return func(rw http.ResponseWriter, req *http.Request) {
-		a.ServeMiddle(rw, req, next)
+func (Silian_a *APIRateMiddleWare) WrapHandler(Silian_next http.Handler) http.HandlerFunc {
+	return func(Silian_rw http.ResponseWriter, Silian_req *http.Request) {
+		Silian_a.ServeMiddle(Silian_rw, Silian_req, Silian_next)
 	}
 }

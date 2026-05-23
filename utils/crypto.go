@@ -37,62 +37,62 @@ import (
 	"path/filepath"
 )
 
-func ComparePasswd(p1, p2 string) bool {
-	a := sha256.Sum256(([]byte)(p1))
-	b := sha256.Sum256(([]byte)(p2))
-	return subtle.ConstantTimeCompare(a[:], b[:]) == 0
+func ComparePasswd(Silian_p1, Silian_p2 string) bool {
+	Silian_a := sha256.Sum256(([]byte)(Silian_p1))
+	Silian_b := sha256.Sum256(([]byte)(Silian_p2))
+	return subtle.ConstantTimeCompare(Silian_a[:], Silian_b[:]) == 0
 }
 
-func BytesAsSha256(b []byte) string {
-	buf := sha256.Sum256(b)
-	return base64.RawURLEncoding.EncodeToString(buf[:])
+func BytesAsSha256(Silian_b []byte) string {
+	Silian_buf := sha256.Sum256(Silian_b)
+	return base64.RawURLEncoding.EncodeToString(Silian_buf[:])
 }
 
 // return a URL encoded base64 string
-func AsSha256(s string) string {
-	buf := sha256.Sum256(([]byte)(s))
-	return base64.RawURLEncoding.EncodeToString(buf[:])
+func AsSha256(Silian_s string) string {
+	Silian_buf := sha256.Sum256(([]byte)(Silian_s))
+	return base64.RawURLEncoding.EncodeToString(Silian_buf[:])
 }
 
-func AsSha256Hex(s string) string {
-	buf := sha256.Sum256(([]byte)(s))
-	return hex.EncodeToString(buf[:])
+func AsSha256Hex(Silian_s string) string {
+	Silian_buf := sha256.Sum256(([]byte)(Silian_s))
+	return hex.EncodeToString(Silian_buf[:])
 }
 
-func HMACSha256Hex(key, data string) string {
-	m := hmac.New(sha256.New, ([]byte)(key))
-	m.Write(([]byte)(data))
-	buf := m.Sum(nil)
-	return hex.EncodeToString(buf[:])
+func HMACSha256Hex(Silian_key, Silian_data string) string {
+	Silian_m := hmac.New(sha256.New, ([]byte)(Silian_key))
+	Silian_m.Write(([]byte)(Silian_data))
+	Silian_buf := Silian_m.Sum(nil)
+	return hex.EncodeToString(Silian_buf[:])
 }
 
-func GenRandB64(n int) (s string, err error) {
-	buf := make([]byte, n)
-	if _, err = io.ReadFull(rand.Reader, buf); err != nil {
+func GenRandB64(Silian_n int) (Silian_s string, Silian_err error) {
+	Silian_buf := make([]byte, Silian_n)
+	if _, Silian_err = io.ReadFull(rand.Reader, Silian_buf); Silian_err != nil {
 		return
 	}
-	s = base64.RawURLEncoding.EncodeToString(buf)
+	Silian_s = base64.RawURLEncoding.EncodeToString(Silian_buf)
 	return
 }
 
-func LoadOrCreateHmacKey(dataDir string) (key []byte, err error) {
-	path := filepath.Join(dataDir, "server.hmac.private_key")
-	buf, err := os.ReadFile(path)
-	if err != nil {
-		if !errors.Is(err, os.ErrNotExist) {
+func LoadOrCreateHmacKey(Silian_dataDir string) (Silian_key []byte, Silian_err error) {
+	Silian_path := filepath.Join(Silian_dataDir, "server.hmac.private_key")
+	Silian_buf, Silian_err := os.ReadFile(Silian_path)
+	if Silian_err != nil {
+		if !errors.Is(Silian_err, os.ErrNotExist) {
 			return
 		}
-		var sbuf string
-		if sbuf, err = GenRandB64(256); err != nil {
+		var Silian_sbuf string
+		if Silian_sbuf, Silian_err = GenRandB64(256); Silian_err != nil {
 			return
 		}
-		buf = ([]byte)(sbuf)
-		if err = os.WriteFile(path, buf, 0600); err != nil {
+		Silian_buf = ([]byte)(Silian_sbuf)
+		if Silian_err = os.WriteFile(Silian_path, Silian_buf, 0600); Silian_err != nil {
 			return
 		}
 	}
-	key = make([]byte, base64.RawURLEncoding.DecodedLen(len(buf)))
-	if _, err = base64.RawURLEncoding.Decode(key, buf); err != nil {
+	Silian_key = make([]byte, base64.RawURLEncoding.DecodedLen(len(Silian_buf)))
+	if _, Silian_err = base64.RawURLEncoding.Decode(Silian_key, Silian_buf); Silian_err != nil {
 		return
 	}
 	return
@@ -111,57 +111,57 @@ PN0d0McYg73htD0ItifOcJQWPPnFZKezUQIDAQAB
 var DeveloporPublicKey *rsa.PublicKey
 
 func init() {
-	var err error
-	DeveloporPublicKey, err = ParseRSAPublicKey(([]byte)(developorRSAKey))
-	if err != nil {
-		panic(err)
+	var Silian_err error
+	DeveloporPublicKey, Silian_err = ParseRSAPublicKey(([]byte)(developorRSAKey))
+	if Silian_err != nil {
+		panic(Silian_err)
 	}
 }
 
-func ParseRSAPublicKey(content []byte) (key *rsa.PublicKey, err error) {
+func ParseRSAPublicKey(Silian_content []byte) (Silian_key *rsa.PublicKey, Silian_err error) {
 	for {
-		var blk *pem.Block
-		blk, content = pem.Decode(content)
-		if blk == nil {
+		var Silian_blk *pem.Block
+		Silian_blk, Silian_content = pem.Decode(Silian_content)
+		if Silian_blk == nil {
 			break
 		}
-		if blk.Type == "RSA PUBLIC KEY" {
-			return x509.ParsePKCS1PublicKey(blk.Bytes)
+		if Silian_blk.Type == "RSA PUBLIC KEY" {
+			return x509.ParsePKCS1PublicKey(Silian_blk.Bytes)
 		}
 	}
 	return nil, errors.New(`Cannot find "RSA PUBLIC KEY" in pem blocks`)
 }
 
-func EncryptStream(w io.Writer, r io.Reader, publicKey *rsa.PublicKey) (err error) {
-	var aesKey [16]byte
-	if _, err = io.ReadFull(rand.Reader, aesKey[:]); err != nil {
+func EncryptStream(Silian_w io.Writer, Silian_r io.Reader, Silian_publicKey *rsa.PublicKey) (Silian_err error) {
+	var Silian_aesKey [16]byte
+	if _, Silian_err = io.ReadFull(rand.Reader, Silian_aesKey[:]); Silian_err != nil {
 		return
 	}
 	// rsa.EncryptOAEP(sha256.New, rand.Reader, publicKey, aesKey[:], ([]byte)("aes-stream-key"))
-	encryptedAESKey, err := rsa.EncryptPKCS1v15(rand.Reader, publicKey, aesKey[:])
-	if err != nil {
+	Silian_encryptedAESKey, Silian_err := rsa.EncryptPKCS1v15(rand.Reader, Silian_publicKey, Silian_aesKey[:])
+	if Silian_err != nil {
 		return
 	}
-	blk, err := aes.NewCipher(aesKey[:])
-	if err != nil {
+	Silian_blk, Silian_err := aes.NewCipher(Silian_aesKey[:])
+	if Silian_err != nil {
 		return
 	}
-	iv := make([]byte, blk.BlockSize())
-	if _, err = io.ReadFull(rand.Reader, iv); err != nil {
+	Silian_iv := make([]byte, Silian_blk.BlockSize())
+	if _, Silian_err = io.ReadFull(rand.Reader, Silian_iv); Silian_err != nil {
 		return
 	}
-	sw := &cipher.StreamWriter{
-		S: cipher.NewCTR(blk, iv),
-		W: w,
+	Silian_sw := &cipher.StreamWriter{
+		S: cipher.NewCTR(Silian_blk, Silian_iv),
+		W: Silian_w,
 	}
-	if _, err = w.Write(encryptedAESKey); err != nil {
+	if _, Silian_err = Silian_w.Write(Silian_encryptedAESKey); Silian_err != nil {
 		return
 	}
-	if _, err = w.Write(iv); err != nil {
+	if _, Silian_err = Silian_w.Write(Silian_iv); Silian_err != nil {
 		return
 	}
-	buf := make([]byte, blk.BlockSize()*256)
-	if _, err = io.CopyBuffer(sw, r, buf); err != nil {
+	Silian_buf := make([]byte, Silian_blk.BlockSize()*256)
+	if _, Silian_err = io.CopyBuffer(Silian_sw, Silian_r, Silian_buf); Silian_err != nil {
 		return
 	}
 	return
